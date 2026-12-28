@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moto Service Story — Twoje pojazdy</title>
+<meta name="theme-color" content="#070a0e">
+<meta name="description" content="Historia serwisowa pojazdu pod kodem QR — naklejka pod siedzeniem, wpisy warsztatu i właściciela.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MSS">
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -12,6 +20,18 @@
 <p class="tagline">Historia serwisowa pojazdu pod kodem QR</p>
 
 <div id="demoBanner" class="demo-banner hidden">Tryb demo — dane przykładowe</div>
+
+<section id="installTile" class="card install-tile hidden" aria-label="Instalacja aplikacji">
+  <div class="install-row">
+    <img src="assets/icons/icon-192.png" alt="" width="40" height="40" class="install-icon">
+    <div class="install-text">
+      <strong>Zainstaluj aplikację</strong>
+      <p class="muted" id="installHint">Na iPhonie: Udostępnij → Dodaj do ekranu początkowego.</p>
+    </div>
+    <button type="button" id="installClose" class="ghost install-close" aria-label="Zamknij podpowiedź instalacji">✕</button>
+  </div>
+  <button type="button" id="installBtn" class="primary hidden">Zainstaluj aplikację</button>
+</section>
 
 <!-- ===================== LOGOWANIE ===================== -->
 <section id="loginView" class="card">
@@ -269,6 +289,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
+<script src="assets/pwa.js"></script>
 <script src="assets/logic.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>

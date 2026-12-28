@@ -367,3 +367,12 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 12
 .history-scroll { max-height: 224px; overflow-y: auto; }
 
 .footer-links a { display: inline-block; padding: 8px 8px; }
+
+/* Kafelek instalacji PWA — dyskretny, w stylu ciemnych kafli. */
+.install-tile { padding: 10px 12px; }
+.install-row { display: flex; align-items: center; gap: 10px; }
+.install-icon { border-radius: 9px; flex: none; }
+.install-text { flex: 1; min-width: 0; }
+.install-text p { margin: 0; }
+.install-close { flex: none; min-height: 44px; min-width: 44px; padding: 0; }
+.install-tile .primary { margin-top: 10px; width: 100%; }
