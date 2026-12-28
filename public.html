@@ -2,245 +2,508 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<title>MotoServiceStory – Historia pojazdu</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
-
-:root {
-  --black-deep: #010203;
-  --black-soft: #070a0e;
-  --panel-bg: rgba(14, 18, 22, 0.92);
-
-  --accent: #7f9db4;
-  --text-main: #e6ebef;
-  --text-muted: #aab3bb;
-  --line-soft: rgba(255,255,255,0.06);
-}
-
-body {
-  margin: 0;
-  padding: 40px 22px 72px;
-  max-width: 420px;
-  margin-inline: auto;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--text-main);
-  background:
-    radial-gradient(140% 70% at 50% -25%, rgba(140,180,210,0.07), transparent 60%),
-    linear-gradient(135deg, #010203 0%, #04070b 40%, #010203 80%);
-  background-color: var(--black-deep);
-  background-attachment: fixed;
-}
-
-h2 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 22px;
-  text-align: center;
-  margin-bottom: 38px;
-}
-
-.card {
-  background: var(--panel-bg);
-  border-radius: 22px;
-  padding: 28px;
-  margin-bottom: 40px;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,0.05),
-    0 30px 60px rgba(0,0,0,0.65);
-}
-
-#vehicleTitle {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 18px;
-  text-align: center;
-  margin-bottom: 30px;
-  color: var(--accent);
-}
-
-input, select, textarea {
-  display: block;
-  width: calc(100% - 16px);
-  margin: 0 auto 24px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid var(--line-soft);
-  background: rgba(6, 8, 10, 0.95);
-  color: var(--text-main);
-  font-size: 15px;
-  box-sizing: border-box;
-}
-
-button {
-  width: 100%;
-  padding: 14px 0;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #1a1f25, #0c1015);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: var(--text-main);
-  font-weight: 500;
-  margin-bottom: 28px;
-  cursor: pointer;
-}
-
-#historyList .card {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-#historyList .card:last-child {
-  border-bottom: none;
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Service Story — historia pojazdu</title>
+<link rel="stylesheet" href="assets/app.css">
 </head>
-
 <body>
 
-<h2>MotoServiceStory</h2>
+<h1>Moto Service Story</h1>
+<p class="tagline">Historia serwisowa pojazdu</p>
 
-<div id="vehicleView" class="card">
-  <h3 id="vehicleTitle"></h3>
+<div id="demoBanner" class="demo-banner hidden">Tryb demo — dane przykładowe</div>
 
-  <div class="tabs">
-    <button onclick="showTab('entry')">Wpis</button>
-    <button onclick="showTab('history')">Historia</button>
-  </div>
-
-  <div id="entryTab">
-    <select id="type">
-      <option value="olej">Olej</option>
-      <option value="naped">Napęd</option>
-      <option value="opony">Opony</option>
-      <option value="tarcze">Tarcze hamulcowe</option>
-      <option value="klocki">Klocki hamulcowe</option>
-      <option value="plyn">Płyn hamulcowy</option>
-      <option value="lagi">Olej w lagach</option>
-      <option value="mechaniczne">Naprawy mechaniczne</option>
-    </select>
-
-    <input id="title" placeholder="Tytuł">
-    <input id="mileage" type="number" placeholder="Przebieg">
-    <input id="date" type="date">
-    <textarea id="note" placeholder="Notatka"></textarea>
-
-    <button onclick="addEntry()">Zapisz wpis</button>
-    <p id="status"></p>
-  </div>
-
-  <div id="historyTab" class="hidden">
-    <div id="historyList"></div>
-  </div>
+<div id="loadingView" class="loading">
+  <div class="spinner" aria-hidden="true"></div>
+  <p>Ładowanie historii pojazdu…</p>
 </div>
 
+<section id="errorView" class="card hidden">
+  <h2 id="errorTitle">Nie znaleziono pojazdu</h2>
+  <p id="errorText" class="muted"></p>
+  <button id="retryBtn" class="hidden">Spróbuj ponownie</button>
+</section>
+
+<main id="vehicleView" class="hidden">
+  <section class="card">
+    <h2 class="screen-title" id="vehicleTitle"></h2>
+    <p id="vehicleMeta" class="muted"></p>
+    <nav class="menu-list" aria-label="Opcje historii pojazdu">
+      <button type="button" class="menu-btn menu-wide" id="menuHistoryBtn" aria-pressed="true"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuPinBtn" aria-pressed="false"><span class="menu-label">Wpis z PIN-em</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuSubmitBtn" aria-pressed="false"><span class="menu-label">Zgłoś bez konta</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
+
+  <section id="screen-history" class="card screen" data-screen="history">
+    <h2 class="screen-title">Historia serwisowa</h2>
+    <div id="historyList" class="history-scroll"></div>
+    <button id="pdfBtn">Pobierz historię (PDF)</button>
+    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
+    <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-entry" class="card screen hidden" data-screen="entry">
+    <button type="button" class="back-btn" id="entryBackBtn">← Wróć do historii</button>
+    <h2 class="screen-title" id="entryTitleHeading">Wpis warsztatu z PIN-em</h2>
+    <p id="modeInfo" class="screen-intro"></p>
+<div id="pinFields">
+      <label for="pinInput">PIN warsztatu (6 cyfr)</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6"
+             autocomplete="off" placeholder="••••••">
+      <p class="field-error" id="err-pinInput"></p>
+    </div>
+
+    
+<div id="workshopNameFields" class="hidden">
+      <label for="workshopNameInput">Nazwa warsztatu</label>
+      <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
+      <p class="field-error" id="err-workshopNameInput"></p>
+    </div>
+
+    
+<label for="entryType">Rodzaj usługi</label>
+    <select id="entryType"></select>
+    <p class="field-error" id="err-entryType"></p>
+
+    <label for="entryTitle">Tytuł</label>
+    <input id="entryTitle" type="text" maxlength="120" placeholder="np. Wymiana oleju i filtra">
+    <p class="field-error" id="err-entryTitle"></p>
+
+    <label for="entryMileage">Przebieg (km)</label>
+    <input id="entryMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+    <p class="field-error" id="err-entryMileage"></p>
+
+    <label for="entryDate">Data usługi</label>
+    <input id="entryDate" type="date">
+    <p class="field-error" id="err-entryDate"></p>
+
+    <label for="entryNote">Notatka</label>
+    <textarea id="entryNote" maxlength="1000" placeholder="Szczegóły, użyte części…"></textarea>
+    <p class="field-error" id="err-entryNote"></p>
+
+    <button id="submitEntryBtn" class="primary">Zapisz wpis</button>
+    <p id="entryMessage" class="message" role="status" aria-live="polite"></p>
+  
+  </section>
+</main>
+
+<footer class="footer-links">
+  <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a>|
+  <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
+</footer>
+
+<script src="assets/logic.js"></script>
 <script>
-const SUPABASE_URL = 'https://thmcpoehpycqfbgpdjyf.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRobWNwb2VocHljcWZiZ3BkanlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg4Njc5NTYsImV4cCI6MjA4NDQ0Mzk1Nn0.m4CHKbi6nDSlY_WZdiCZCXKt97tY9uICsbAGSvYHFBw';
+'use strict';
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* Konfiguracja Supabase — bez zmian względem dotychczasowego frontendu
+   (anon key jest kluczem publicznym; dostępu broni RLS i funkcje). */
+var SUPABASE_URL = 'https://thmcpoehpycqfbgpdjyf.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRobWNwb2VocHljcWZiZ3BkanlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg4Njc5NTYsImV4cCI6MjA4NDQ0Mzk1Nn0.m4CHKbi6nDSlY_WZdiCZCXKt97tY9uICsbAGSvYHFBw';
 
-const params = new URLSearchParams(window.location.search);
-const token = params.get("token");
+var L = window.MSSLogic;
+var params = new URLSearchParams(window.location.search);
+var DEMO = params.get('demo') === '1';
+var token = params.get('token');
 
-let vehicleId = null;
+var db = null;
+var mode = 'pin'; /* 'pin' = warsztat z PIN-em, 'submit' = zgłoszenie bez konta */
+var demoReports = [];
 
-// Łapiemy element status JEDEN RAZ
-const statusEl = document.getElementById("status");
+function $(id) { return document.getElementById(id); }
 
-async function init() {
+function el(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
 
-  if (!token) {
-    document.body.innerHTML = "<h2>Brak tokenu</h2>";
+function setMessage(id, text, kind) {
+  var node = $(id);
+  node.textContent = text || '';
+  node.className = 'message' + (text && kind ? ' ' + kind : '');
+}
+
+function setFieldError(inputId, message) {
+  var err = $('err-' + inputId);
+  if (err) err.textContent = message || '';
+  var input = $(inputId);
+  if (input) {
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+}
+
+function show(id, visible) { $(id).classList.toggle('hidden', !visible); }
+
+function busy(button, isBusy, busyText) {
+  if (!button) return;
+  if (isBusy) {
+    button.dataset.label = button.textContent;
+    button.textContent = busyText || 'Chwila…';
+    button.disabled = true;
+  } else {
+    if (button.dataset.label) button.textContent = button.dataset.label;
+    button.disabled = false;
+  }
+}
+
+function showError(title, text, canRetry) {
+  show('loadingView', false);
+  show('vehicleView', false);
+  $('errorTitle').textContent = title;
+  $('errorText').textContent = text;
+  show('retryBtn', !!canRetry);
+  show('errorView', true);
+}
+
+/* Wywołanie Edge Function bez logowania: apikey, błąd z pola "error". */
+async function callFunction(name, body) {
+  var res;
+  try {
+    res = await fetch(SUPABASE_URL + '/functions/v1/' + name, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY
+      },
+      body: JSON.stringify(body || {})
+    });
+  } catch (e) {
+    throw new Error('Błąd połączenia. Sprawdź internet i spróbuj ponownie.');
+  }
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    throw new Error((data && data.error) || 'Coś poszło nie tak. Spróbuj ponownie.');
+  }
+  return data || {};
+}
+
+/* ---------------- historia ---------------- */
+function entryCard(report) {
+  var card = el('article', 'entry');
+  var head = el('div', 'entry-head');
+  head.appendChild(el('span', 'entry-title', report.title || L.typeLabel(report.type)));
+  if (report.status === 'disputed') {
+    head.appendChild(el('span', 'badge badge-disputed', L.statusLabel('disputed')));
+  }
+  head.appendChild(el('span',
+    'badge badge-author' + (report.author_type === 'workshop_unverified' ? ' badge-author-unverified' : ''),
+    L.authorLabel(report.author_type, report.workshop_name)));
+  card.appendChild(head);
+
+  var serviceDate = report.service_date || report.date;
+  var meta = [
+    L.typeLabel(report.type),
+    serviceDate ? 'data usługi: ' + L.formatDate(serviceDate) : null,
+    report.mileage !== null && report.mileage !== undefined
+      ? 'przebieg: ' + L.formatMileage(report.mileage) : null,
+    report.created_at ? 'dodano: ' + L.formatDateTime(report.created_at) : null
+  ].filter(Boolean).join(' · ');
+  card.appendChild(el('div', 'entry-meta', meta));
+
+  if (report.note) card.appendChild(el('p', 'entry-note', report.note));
+  if (report.status === 'disputed') {
+    card.appendChild(el('div', 'entry-dispute',
+      'Właściciel pojazdu oznaczył ten wpis jako sporny.'));
+  }
+  return card;
+}
+
+function renderHistory(reports) {
+  var list = $('historyList');
+  list.replaceChildren();
+  if (!reports || !reports.length) {
+    list.appendChild(el('p', 'muted', 'Ten pojazd nie ma jeszcze wpisów w historii.'));
     return;
   }
+  reports.forEach(function (report) { list.appendChild(entryCard(report)); });
+}
 
-  const { data: vehicle } = await db
-    .from("vehicles")
-    .select("*")
-    .eq("public_token", token)
-    .single();
-
-  if (!vehicle) {
-    document.body.innerHTML = "<h2>Nie znaleziono pojazdu</h2>";
-    return;
-  }
-
-  vehicleId = vehicle.id;
-  vehicleTitle.innerText = vehicle.name;
-
-  loadHistory();
+function renderVehicle(vehicle, reports) {
+  show('loadingView', false);
+  show('errorView', false);
+  $('vehicleTitle').textContent = vehicle.name || 'Pojazd';
+  $('vehicleMeta').textContent = [vehicle.model,
+    vehicle.current_mileage !== null && vehicle.current_mileage !== undefined
+      ? 'przebieg: ' + L.formatMileage(vehicle.current_mileage) : null]
+    .filter(Boolean).join(' · ');
+  renderHistory(reports);
+  show('vehicleView', true);
 }
 
 async function loadHistory() {
-  const { data } = await db
-    .from("service_reports")
-    .select("*")
-    .eq("vehicle_id", vehicleId)
-    .order("date", { ascending: false });
-
-  historyList.innerHTML = (data || []).map(r => `
-    <div class="card">
-      <b>${r.date}</b> – ${r.type}<br>
-      ${r.note || ''}
-    </div>
-  `).join("");
+  if (DEMO) return;
+  var result = await db.rpc('get_public_history', { p_token: token });
+  if (result.error) throw result.error;
+  if (!result.data || !result.data.vehicle) return null;
+  return result.data;
 }
 
-async function addEntry() {
+/* ---------------- nawigacja: jeden ekran = jedno zadanie ----------------
+   Menu na górze: Historia / Wpis warsztatu z PIN-em / Zgłoś wpis bez konta.
+   Widoczny jest tylko wybrany ekran; formularz PIN osiągalny w 1 kliknięciu. */
+var nav = L.createNavigator(['history', 'entry'], 'history');
 
-  statusEl.innerText = "Zapisywanie...";
+function showScreen(name) {
+  if (name === 'history') nav.reset('history');
+  else if (!nav.go(name)) return;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== nav.current());
+  });
+  $('menuHistoryBtn').setAttribute('aria-pressed',
+    nav.current() === 'history' ? 'true' : 'false');
+  $('menuPinBtn').setAttribute('aria-pressed',
+    nav.current() === 'entry' && mode === 'pin' ? 'true' : 'false');
+  $('menuSubmitBtn').setAttribute('aria-pressed',
+    nav.current() === 'entry' && mode === 'submit' ? 'true' : 'false');
+  window.scrollTo(0, 0);
+}
 
+function openEntryForm(nextMode) {
+  mode = nextMode;
+  show('pinFields', mode === 'pin');
+  show('workshopNameFields', mode === 'submit');
+  $('entryTitleHeading').textContent = mode === 'pin'
+    ? 'Wpis warsztatu z PIN-em' : 'Zgłoś wpis bez konta';
+  $('modeInfo').textContent = mode === 'pin'
+    ? 'Wpisz PIN swojego warsztatu, a wpis trafi do historii od razu, podpisany nazwą warsztatu.'
+    : 'Zgłoszenie trafi do właściciela pojazdu i pojawi się w historii po jego akceptacji.';
+  $('submitEntryBtn').textContent = mode === 'pin' ? 'Zapisz wpis' : 'Wyślij zgłoszenie';
+  setMessage('entryMessage', '');
+  showScreen('entry');
+}
+
+async function submitEntry() {
+  var ids = ['pinInput', 'workshopNameInput', 'entryType', 'entryTitle',
+    'entryMileage', 'entryDate', 'entryNote'];
+  ids.forEach(function (id) { setFieldError(id, ''); });
+  setMessage('entryMessage', '');
+
+  var check = L.validateEntry({
+    type: $('entryType').value,
+    title: $('entryTitle').value,
+    mileage: $('entryMileage').value,
+    date: $('entryDate').value,
+    note: $('entryNote').value
+  });
+  var valid = check.ok;
+  if (check.errors.type) setFieldError('entryType', check.errors.type);
+  if (check.errors.title) setFieldError('entryTitle', check.errors.title);
+  if (check.errors.mileage) setFieldError('entryMileage', check.errors.mileage);
+  if (check.errors.date) setFieldError('entryDate', check.errors.date);
+  if (check.errors.note) setFieldError('entryNote', check.errors.note);
+
+  var pinCheck = null;
+  var nameCheck = null;
+  if (mode === 'pin') {
+    pinCheck = L.validatePin($('pinInput').value);
+    if (!pinCheck.ok) { setFieldError('pinInput', pinCheck.error); valid = false; }
+  } else {
+    nameCheck = L.validateWorkshopName($('workshopNameInput').value);
+    if (!nameCheck.ok) { setFieldError('workshopNameInput', nameCheck.error); valid = false; }
+  }
+  if (!valid) return;
+
+  var payload = {
+    token: token,
+    type: check.values.type,
+    title: check.values.title,
+    note: check.values.note,
+    mileage: check.values.mileage,
+    date: check.values.date
+  };
+
+  busy($('submitEntryBtn'), true, 'Zapisywanie…');
   try {
-
-    const res = await fetch(
-      `${SUPABASE_URL}/functions/v1/add-public-entry`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          token,
-          type: type.value,
-          title: type.value === 'mechaniczne' ? title.value : null,
-          mileage: mileage.value,
-          date: date.value,
-          note: note.value
-        })
+    if (DEMO) {
+      if (mode === 'pin') {
+        demoReports.unshift({
+          type: check.values.type, title: check.values.title, note: check.values.note,
+          mileage: check.values.mileage, service_date: check.values.date,
+          created_at: new Date().toISOString(), status: 'approved',
+          author_type: 'workshop', workshop_name: 'Warsztat demo'
+        });
+        renderHistory(demoReports);
+        showScreen('history');
+        setMessage('historyMessage', 'Wpis zapisany w historii pojazdu (demo).', 'success');
+      } else {
+        showScreen('history');
+        setMessage('historyMessage',
+          'Zgłoszenie wysłane (demo). Pojawi się w historii po akceptacji właściciela pojazdu.',
+          'success');
       }
-    );
-
-    const text = await res.text();
-
-    if (!res.ok) {
-      statusEl.innerText = text || "Błąd zapisu";
-      return;
+    } else if (mode === 'pin') {
+      payload.pin = pinCheck.value;
+      var data = await callFunction('add-workshop-entry', payload);
+      $('pinInput').value = '';
+      var refreshed = await loadHistory();
+      if (refreshed) renderVehicle(refreshed.vehicle, refreshed.reports);
+      showScreen('history');
+      setMessage('historyMessage',
+        'Wpis zapisany w historii pojazdu' +
+        (data.workshop_name ? ' jako ' + data.workshop_name : '') + '.',
+        'success');
+    } else {
+      payload.workshop_name = nameCheck.value;
+      await callFunction('submit-entry', payload);
+      showScreen('history');
+      setMessage('historyMessage',
+        'Zgłoszenie wysłane. Pojawi się w historii po akceptacji właściciela pojazdu.',
+        'success');
     }
-
-    statusEl.innerText = "Zapisano ✔";
-    type.value = mileage.value = date.value = note.value = title.value = "";
-    loadHistory();
-
-  } catch (err) {
-    console.error(err);
-    statusEl.innerText = "Błąd połączenia";
+    $('entryTitle').value = '';
+    $('entryMileage').value = '';
+    $('entryNote').value = '';
+    $('entryDate').value = L.todayString();
+  } catch (e) {
+    setMessage('entryMessage', e.message, 'error');
+  } finally {
+    busy($('submitEntryBtn'), false);
   }
 }
 
-function showTab(tab) {
-  entryTab.classList.toggle('hidden', tab !== 'entry');
-  historyTab.classList.toggle('hidden', tab !== 'history');
+/* ---------------- PDF po tokenie ---------------- */
+async function downloadPdf() {
+  if (DEMO) {
+    setMessage('pdfMessage', 'W trybie demo PDF nie jest generowany — to tylko dane przykładowe.', 'info');
+    return;
+  }
+  busy($('pdfBtn'), true, 'Generowanie PDF…');
+  setMessage('pdfMessage', '');
+  try {
+    var res = await fetch(SUPABASE_URL + '/functions/v1/generate-vehicle-pdf-v2', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY
+      },
+      body: JSON.stringify({ token: token })
+    });
+    if (!res.ok) {
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      throw new Error((data && data.error) || 'Nie udało się wygenerować PDF.');
+    }
+    var blob = await res.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'historia-pojazdu.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    setMessage('pdfMessage', 'PDF pobrany.', 'success');
+  } catch (e) {
+    setMessage('pdfMessage', e.message || 'Nie udało się pobrać PDF.', 'error');
+  } finally {
+    busy($('pdfBtn'), false);
+  }
+}
+
+/* ---------------- dane demo (zero sieci) ---------------- */
+function daysFromNow(days) {
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  return L.todayString(d);
+}
+
+function initDemo() {
+  show('demoBanner', true);
+  demoReports = [
+    {
+      type: 'olej', title: 'Wymiana oleju i filtra', note: 'Motul 7100 10W40, filtr HF204.',
+      mileage: 24000, service_date: daysFromNow(-30),
+      created_at: new Date().toISOString(), status: 'approved',
+      author_type: 'workshop', workshop_name: 'Moto Serwis Kowalski'
+    },
+    {
+      type: 'opony', title: 'Nowe opony przód i tył', note: 'Michelin Road 6.',
+      mileage: 23100, service_date: daysFromNow(-90),
+      created_at: new Date().toISOString(), status: 'approved',
+      author_type: 'owner', workshop_name: null
+    },
+    {
+      type: 'klocki', title: 'Klocki hamulcowe przód', note: 'Wpis kwestionowany przez właściciela.',
+      mileage: 22800, service_date: daysFromNow(-120),
+      created_at: new Date().toISOString(), status: 'disputed',
+      author_type: 'workshop', workshop_name: 'Szybki Serwis'
+    }
+  ];
+  renderVehicle(
+    { name: 'Mój motocykl', model: 'Yamaha MT-07', current_mileage: 24500 },
+    demoReports
+  );
+}
+
+/* ---------------- start ---------------- */
+function loadSupabaseSdk() {
+  /* SDK z CDN ładujemy dynamicznie, żeby tryb demo nie robił żadnych wywołań sieci. */
+  return new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = resolve;
+    script.onerror = function () {
+      reject(new Error('Nie udało się załadować strony. Sprawdź połączenie i spróbuj ponownie.'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+async function init() {
+  var select = $('entryType');
+  L.SERVICE_TYPES.forEach(function (t) {
+    var option = document.createElement('option');
+    option.value = t.value;
+    option.textContent = t.label;
+    select.appendChild(option);
+  });
+  $('entryDate').value = L.todayString();
+  $('menuHistoryBtn').addEventListener('click', function () { showScreen('history'); });
+  $('menuPinBtn').addEventListener('click', function () { openEntryForm('pin'); });
+  $('menuSubmitBtn').addEventListener('click', function () { openEntryForm('submit'); });
+  $('entryBackBtn').addEventListener('click', function () { showScreen('history'); });
+  $('submitEntryBtn').addEventListener('click', submitEntry);
+  $('pdfBtn').addEventListener('click', downloadPdf);
+  $('retryBtn').addEventListener('click', function () { window.location.reload(); });
+  showScreen('history');
+
+  if (DEMO) {
+    initDemo();
+    return;
+  }
+
+  if (!token) {
+    showError('Brak kodu pojazdu',
+      'Ten link nie zawiera kodu pojazdu. Zeskanuj kod QR z naklejki na pojeździe jeszcze raz.',
+      false);
+    return;
+  }
+
+  try {
+    await loadSupabaseSdk();
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var data = await loadHistory();
+    if (!data) {
+      showError('Nie znaleziono pojazdu',
+        'Kod z tego linku jest nieprawidłowy albo został unieważniony przez właściciela pojazdu.',
+        false);
+      return;
+    }
+    renderVehicle(data.vehicle, data.reports);
+  } catch (e) {
+    console.error(e);
+    showError('Nie udało się wczytać historii',
+      'Wystąpił problem z połączeniem. Sprawdź internet i spróbuj ponownie.',
+      true);
+  }
 }
 
 init();
 </script>
-
-
-
 </body>
 </html>
-

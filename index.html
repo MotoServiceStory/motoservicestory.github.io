@@ -2,1121 +2,1221 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<title>Moto Historia</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
-
-:root {
-  --black-deep: #010203;
-  --black-soft: #070a0e;
-  --panel-bg: rgba(14, 18, 22, 0.92);
-
-  --accent: #7f9db4;
-  --accent-soft: #5f7688;
-
-  --text-main: #e6ebef;
-  --text-muted: #aab3bb;
-  --text-soft: #7f8891;
-
-  --line-soft: rgba(255,255,255,0.06);
-
-  --warn-bg: rgba(180,140,40,0.12);
-  --warn-border: rgba(180,140,40,0.35);
-
-  --danger-bg: rgba(160,60,60,0.18);
-  --danger-border: rgba(160,60,60,0.45);
-}
-
-/* ================================================= */
-/* BODY */
-/* ================================================= */
-body {
-  margin: 0;
-  padding: 40px 22px 72px;
-  max-width: 420px;
-  margin-inline: auto;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--text-main);
-
-  background:
-    radial-gradient(140% 70% at 50% -25%, rgba(140,180,210,0.07), transparent 60%),
-    linear-gradient(135deg, #010203 0%, #04070b 40%, #010203 80%);
-  background-color: var(--black-deep);
-  background-attachment: fixed;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: -30%;
-  background:
-    linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.05) 50%, transparent 65%),
-    linear-gradient(300deg, transparent 40%, rgba(255,255,255,0.04) 55%, transparent 70%);
-  filter: blur(26px);
-  opacity: 0.45;
-  animation: waveFloat 28s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes waveFloat {
-  0% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-160px) rotate(0.6deg); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
-
-/* ================================================= */
-/* HEADERS */
-/* ================================================= */
-h2 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 22px;
-  text-align: center;
-  margin-bottom: 38px;
-}
-
-h3 { margin-bottom: 26px; }
-
-/* ================================================= */
-/* PANELS */
-/* ================================================= */
-.card,
-#vehicleListView,
-#vehicleView {
-  background: var(--panel-bg);
-  border-radius: 22px;
-  padding: 28px;
-  margin-bottom: 40px;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,0.05),
-    0 30px 60px rgba(0,0,0,0.65);
-}
-
-/* ================================================= */
-/* VEHICLE TITLE */
-/* ================================================= */
-#vehicleTitle {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  text-align: center;
-  letter-spacing: 1.2px;
-  margin: 10px 0 20px;
-  color: var(--accent);
-}
-
-/* ================================================= */
-/* ACTION ROW – NOWE */
-/* ================================================= */
-.action-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 28px;
-}
-
-.action-btn {
-  padding: 10px 0;
-  font-size: 12px;
-  border-radius: 14px;
-  margin: 0;
-  background: linear-gradient(180deg, #1a1f25, #0c1015);
-  border: 1px solid rgba(255,255,255,0.12);
-  transition: 0.2s ease;
-}
-
-.action-btn:hover {
-  background: linear-gradient(180deg, #222831, #12161b);
-}
-
-.action-btn.active {
-  border: 1px solid var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-/* ================================================= */
-/* TEXT */
-/* ================================================= */
-p, small, li {
-  font-size: 10px;
-  line-height: 1.8;
-  color: var(--text-muted);
-}
-
-/* ================================================= */
-/* INPUTS */
-/* ================================================= */
-input, select, textarea {
-  display: block;
-  width: calc(100% - 16px);
-  margin: 0 auto 24px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid var(--line-soft);
-  background: rgba(6, 8, 10, 0.95);
-  color: var(--text-main);
-  font-size: 15px;
-  box-sizing: border-box;
-}
-
-/* ================================================= */
-/* CHECKBOX ROW */
-/* ================================================= */
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  margin: 18px 0;
-  line-height: 1.4;
-}
-
-.checkbox-row input[type="checkbox"] {
-  width: auto;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-  transform: scale(1.1);
-}
-
-.checkbox-row a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.checkbox-row a:hover {
-  text-decoration: underline;
-}
-
-/* ================================================= */
-/* BUTTONS */
-/* ================================================= */
-button {
-  width: 100%;
-  padding: 14px 0;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #1a1f25, #0c1015);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: var(--text-main);
-  font-weight: 500;
-  margin-bottom: 20px;
-  cursor: pointer;
-}
-
-/* ================================================= */
-/* GOOGLE BUTTON */
-/* ================================================= */
-.google-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: #ffffff;
-  color: #000000;
-  border: 1px solid #dcdcdc;
-  font-weight: 500;
-  transition: 0.2s ease;
-}
-
-.google-btn:hover {
-  background: #f5f5f5;
-}
-
-.google-btn img {
-  width: 18px;
-  height: 18px;
-}
-
-/* ================================================= */
-/* VEHICLE LIST */
-/* ================================================= */
-#vehicles .card {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 16px 0;
-  margin-bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-#vehicles .card:last-child { border-bottom: none; }
-
-#vehicles .card button {
-  width: auto;
-  padding: 10px 16px;
-  font-size: 13px;
-  border-radius: 14px;
-}
-
-/* ================================================= */
-/* HISTORY */
-/* ================================================= */
-#historyList .card {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-soft);
-  cursor: pointer;
-}
-
-#historyList .card:last-child { border-bottom: none; }
-
-/* ================================================= */
-/* HISTORY DELETE ICON */
-/* ================================================= */
-.history-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.history-content {
-  flex: 1;
-}
-
-.history-delete {
-  cursor: pointer;
-  font-size: 20px;
-  color: #ff3b3b;
-  opacity: 0.7;
-  transition: 0.2s ease;
-}
-
-.history-delete:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-/* ================================================= */
-/* LOGOUT */
-/* ================================================= */
-#logoutBtn {
-  background: transparent;
-  border: 1px solid var(--danger-border);
-  color: var(--danger-border);
-}
-/* ================= STATUS BOX ================= */
-
-.status-box {
-  margin-bottom: 25px;
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--line-soft);
-}
-
-.status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  font-size: 14px;
-}
-
-.status-row:last-child {
-  margin-bottom: 0;
-}
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #555;
-  margin: 0 10px;
-  transition: 0.2s ease;
-}
-
-.status-dot.ok {
-  background: #2ecc71;
-}
-
-.status-dot.alert {
-  background: #ff3b3b;
-}
-
-.status-row button {
-  width: auto;
-  padding: 6px 14px;
-  font-size: 12px;
-  border-radius: 12px;
-}
-
-  .mini-btn {
-  width: auto;
-  padding: 6px 14px;
-  font-size: 12px;
-  border-radius: 12px;
-}
-
-.date-input {
-  width: auto;
-  padding: 6px 10px;
-  border-radius: 10px;
-  font-size: 13px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--line-soft);
-  color: var(--text-main);
-}
-
-.hidden { display: none; }
-</style>
-
-
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Service Story — Twoje pojazdy</title>
+<link rel="stylesheet" href="assets/app.css">
 </head>
-
 <body>
 
-<h2>MotoServiceStory</h2>
+<h1>Moto Service Story</h1>
+<p class="tagline">Historia serwisowa pojazdu pod kodem QR</p>
 
-<div id="login">
-  <input id="email" type="email" placeholder="Email">
+<div id="demoBanner" class="demo-banner hidden">Tryb demo — dane przykładowe</div>
 
-  <label class="checkbox-row">
-    <input type="checkbox" id="acceptLoginTerms">
-    <span>
-      Akceptuję 
-      <a href="/regulamin.html" target="_blank">Regulamin</a> 
-      oraz 
-      <a href="/polityka-prywatnosci.html" target="_blank">Politykę prywatności</a>
-    </span>
+<!-- ===================== LOGOWANIE ===================== -->
+<section id="loginView" class="card">
+  <h2>Logowanie</h2>
+  <label for="emailInput">Adres e-mail</label>
+  <input id="emailInput" type="email" autocomplete="email" placeholder="np. jan@example.pl">
+
+  <label class="checkbox-row" for="termsCheckbox">
+    <input type="checkbox" id="termsCheckbox">
+    <span>Akceptuję <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a>
+      oraz <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Politykę prywatności</a></span>
   </label>
 
-  <!-- GOOGLE LOGIN -->
-  <button id="googleLoginBtn" class="google-btn">
-    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" />
-    Zaloguj przez Google
-  </button>
+  <button id="magicLinkBtn" class="primary" disabled>Wyślij link logowania na e-mail</button>
+  <button id="googleBtn" class="google-btn" disabled>Zaloguj przez Google</button>
+  <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+</section>
 
-
-  <!-- MAGIC LINK -->
-  <button id="loginBtn">Zaloguj przez email</button>
-
-  <p id="loginStatus"></p>
+<div id="loadingView" class="loading hidden">
+  <div class="spinner" aria-hidden="true"></div>
+  <p>Ładowanie…</p>
 </div>
 
+<!-- ===================== APLIKACJA ===================== -->
+<main id="appView" class="hidden">
 
+  <section id="screen-home" class="card screen" data-screen="home">
+    <h2 class="screen-title">Twoje pojazdy</h2>
+    <div id="vehicleList" class="vehicle-list"></div>
+    <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
+    <nav class="menu-list" aria-label="Opcje konta">
+      <button type="button" class="menu-btn" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button id="logoutBtn" class="menu-btn danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+    <p class="muted" id="accountInfo" style="margin-top:10px"></p>
+  </section>
 
+  <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Dodaj pojazd</h2>
+<label for="newVehicleName">Nazwa pojazdu</label>
+    <input id="newVehicleName" type="text" maxlength="80" placeholder="np. Mój motocykl">
+    <p class="field-error" id="err-newVehicleName"></p>
 
-<div id="app" class="hidden">
+    <label for="newVehicleModel">Model</label>
+    <input id="newVehicleModel" type="text" maxlength="80" placeholder="np. Yamaha MT-07">
+    <p class="field-error" id="err-newVehicleModel"></p>
 
-<div id="paywall" class="paywall hidden">
-  <b>🔒 Konto FREE</b><br><br>
+    <label for="newVehicleMileage">Aktualny przebieg (km)</label>
+    <input id="newVehicleMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+    <p class="field-error" id="err-newVehicleMileage"></p>
 
-  <label class="checkbox-row">
-    <input type="checkbox" id="acceptTerms">
-    <span>
-      Akceptuję 
-      <a href="/regulamin.html" target="_blank">Regulamin</a> 
-      oraz 
-      <a href="/polityka-prywatnosci.html" target="_blank">Politykę prywatności</a>
-    </span>
-  </label>
+    <label for="newVehicleVin">VIN (opcjonalnie)</label>
+    <input id="newVehicleVin" type="text" maxlength="17" autocomplete="off" placeholder="Numer VIN">
+    <p class="field-error" id="err-newVehicleVin"></p>
 
-  <button onclick="startSubscription()">
-    Odblokuj PREMIUM – subskrypcja roczna
-  </button>
+    <button id="addVehicleBtn" class="primary">Dodaj pojazd</button>
+    <p id="addVehicleMessage" class="message" role="status" aria-live="polite"></p>
+  
+  </section>
 
-  <p id="paymentStatus"></p>
-</div>
+  <section id="screen-accept" class="card screen hidden" data-screen="accept">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Przyjmij pojazd</h2>
+<p class="muted">Kupujesz pojazd z historią w Moto Service Story? Wpisz kod przekazania
+      otrzymany od sprzedającego, a pojazd wraz z historią przejdzie na Twoje konto.</p>
+    <label for="acceptCodeInput">Kod przekazania (10 znaków)</label>
+    <input id="acceptCodeInput" type="text" maxlength="10" autocomplete="off"
+           autocapitalize="characters" placeholder="np. AB12CD34EF">
+    <p class="field-error" id="err-acceptCodeInput"></p>
+    <button id="acceptVehicleBtn">Przyjmij pojazd</button>
+    <p id="acceptMessage" class="message" role="status" aria-live="polite"></p>
+  
+  </section>
 
+  <section id="screen-workshop" class="card screen hidden" data-screen="workshop">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Mój warsztat</h2>
+<p class="muted">Masz warsztat? Utwórz go i ustaw 6-cyfrowy PIN. Mechanik po zeskanowaniu
+      kodu QR pojazdu wpisze tylko PIN, a wpis trafi do historii od razu, podpisany nazwą warsztatu.
+      Ponowne wysłanie formularza z nowym PIN-em zmienia PIN istniejącego warsztatu.</p>
+    <label for="workshopNameInput">Nazwa warsztatu</label>
+    <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
+    <p class="field-error" id="err-workshopNameInput"></p>
 
-<div id="vehicleListView">
-  <h3>Twoje pojazdy</h3>
-  <input id="vehicleName" placeholder="Nazwa pojazdu">
-  <input id="vehicleMileage" type="number" placeholder="Aktualny przebieg">
-  <button id="addVehicleBtn">Dodaj pojazd</button>
-  <div id="vehicles"></div>
-</div>
+    <label for="workshopPinInput">PIN warsztatu (6 cyfr)</label>
+    <input id="workshopPinInput" type="password" inputmode="numeric" maxlength="6"
+           autocomplete="off" placeholder="••••••">
+    <p class="field-error" id="err-workshopPinInput"></p>
 
+    <button id="createWorkshopBtn">Utwórz warsztat / zmień PIN</button>
+    <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
+  
+  </section>
 
-<div id="vehicleView" class="hidden">
+  <section id="screen-vehicleMenu" class="card screen hidden" data-screen="vehicleMenu">
+    <button type="button" class="back-btn" data-back>← Wróć do listy pojazdów</button>
+    <h2 class="screen-title" id="vehicleTitle"></h2>
+    <p id="vehicleMeta" class="muted"></p>
+    <nav class="menu-list" aria-label="Zadania pojazdu">
+      <button type="button" class="menu-btn menu-wide" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Akceptacja <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod QR</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
 
-  <button class="back" id="backBtn" onclick="closeVehicle()">
-    ← Wróć do listy
-  </button>
-
-  <h3 id="vehicleTitle"></h3>
-
-
- <!-- STATUS BOX -->
-<div id="vehicleStatus" class="status-box">
-
-  <div class="status-row">
-    <strong>PT</strong>
-
-    <input type="date" id="inspectionInput" class="date-input">
-
-    <span id="inspectionDot" class="status-dot"></span>
-  </div>
-
-  <div class="status-row">
-    <strong>OC</strong>
-
-    <input type="date" id="ocInput" class="date-input">
-
-    <span id="ocDot" class="status-dot"></span>
-  </div>
-
-  <div class="status-row">
-    <strong>AC</strong>
-
-    <input type="date" id="acInput" class="date-input">
-
-    <span id="acDot" class="status-dot"></span>
-  </div>
-
-</div>
-
-
-  <!-- ACTION BUTTONS -->
-  <div class="action-row">
-    <button class="action-btn" onclick="generateQR()">QR</button>
-    <button class="action-btn" onclick="downloadVehiclePdf()">PDF</button>
-    <button class="action-btn" onclick="showTab('entry')">Wpis</button>
-    <button class="action-btn" onclick="showTab('history')">Historia</button>
-  </div>
-
-
-  <!-- QR BOX -->
-  <div id="qrBox" class="qr-box hidden"></div>
-
-
-  <!-- ENTRY TAB -->
-  <div id="entryTab">
-
-    <select id="type">
-      <option value="olej">Olej</option>
-      <option value="naped">Napęd</option>
-      <option value="opony">Opony</option>
-      <option value="tarcze">Tarcze hamulcowe</option>
-      <option value="klocki">Klocki hamulcowe</option>
-      <option value="plyn">Płyn hamulcowy</option>
-      <option value="lagi">Olej w lagach</option>
-      <option value="mechaniczne">Naprawy mechaniczne</option>
-    </select>
-
-    <input id="title" placeholder="Tytuł">
-    <input id="mileage" type="number" placeholder="Przebieg">
-    <input id="date" type="date">
-    <textarea id="note" placeholder="Notatka"></textarea>
-
-    <button onclick="saveEntry()">Zapisz wpis</button>
-
-  </div>
-
-
-  <!-- HISTORY TAB -->
-  <div id="historyTab" class="hidden">
+  <section id="screen-history" class="card screen hidden" data-screen="history">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Historia pojazdu</h2>
     <div id="historyList"></div>
-  </div>
-
-</div>
-
-
-
-  <div style="text-align:center; font-size:12px; margin-top:30px; opacity:0.7;">
-  <a href="/regulamin.html" target="_blank" style="color:#aab3bb; text-decoration:none; margin-right:10px;">
-    Regulamin
-  </a>
-  |
-  <a href="/polityka-prywatnosci.html" target="_blank" style="color:#aab3bb; text-decoration:none; margin-left:10px;">
-    Polityka prywatności
-
-    <script>
-const SUPABASE_URL = 'https://thmcpoehpycqfbgpdjyf.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRobWNwb2VocHljcWZiZ3BkanlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg4Njc5NTYsImV4cCI6MjA4NDQ0Mzk1Nn0.m4CHKbi6nDSlY_WZdiCZCXKt97tY9uICsbAGSvYHFBw';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let currentUser = null;
-let currentVehicleId = null;
-let currentVehicleName = null; // ← DODAJ TO
-let historyData = [];
-let userPlan = 'free';
-
-/* ===== LOGIN ===== */
-
-loginBtn.onclick = async () => {
-
-  const acceptCheckbox = document.getElementById("acceptLoginTerms");
-
-  // 1️⃣ Sprawdzenie akceptacji regulaminu
-  if (!acceptCheckbox || !acceptCheckbox.checked) {
-    loginStatus.innerText = "Musisz zaakceptować Regulamin i Politykę prywatności.";
-    loginStatus.style.color = "#ff0000";
-    loginStatus.style.fontWeight = "700";
-    return;
-  }
-
-  if (!email.value) {
-    loginStatus.innerText = "Podaj adres email.";
-    loginStatus.style.color = "#ff0000";
-    loginStatus.style.fontWeight = "700";
-    return;
-  }
-
-  loginStatus.innerText = "Wysyłanie linku logowania...";
-  loginStatus.style.color = "#ffffff";
-  loginStatus.style.fontWeight = "500";
-
-  const { error } = await db.auth.signInWithOtp({
-    email: email.value
-  });
-
-  loginStatus.innerText = error ? error.message : "Sprawdź email";
-};
-
-
-
-/* ===== GOOGLE LOGIN ===== */
-
-googleLoginBtn.onclick = async () => {
-
-  const acceptCheckbox = document.getElementById("acceptLoginTerms");
-
-  // 1️⃣ Sprawdzenie akceptacji regulaminu
-  if (!acceptCheckbox || !acceptCheckbox.checked) {
-    loginStatus.innerText = "Musisz zaakceptować Regulamin i Politykę prywatności.";
-    loginStatus.style.color = "#ff0000";
-    loginStatus.style.fontWeight = "700";
-    return;
-  }
-
-  loginStatus.innerText = "Przekierowanie do Google...";
-  loginStatus.style.color = "#ffffff";
-  loginStatus.style.fontWeight = "500";
-
-  const { error } = await db.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: window.location.origin
-    }
-  });
-
-  if (error) {
-    loginStatus.innerText = "Błąd logowania Google.";
-    loginStatus.style.color = "#ff0000";
-    loginStatus.style.fontWeight = "700";
-    console.error(error);
-  }
-};
-
-/* ===== BOOTSTRAP ===== */
-async function bootstrap() {
-  const { data } = await db.auth.getSession();
-  if (data.session?.user) initApp(data.session.user);
-}
-bootstrap();
-
-
-db.auth.onAuthStateChange((_, session) => {
-  if (session?.user) initApp(session.user);
-});
-
-
-/* ===== INIT APP ===== */
-async function initApp(user) {
-
-  currentUser = user;
-
-  login.classList.add('hidden');
-  app.classList.remove('hidden');
-
-  // 🔐 Sprawdzenie i zapis akceptacji regulaminu
-  const { data: profileData } = await db
-    .from("profiles")
-    .select("plan, terms_accepted")
-    .eq("id", user.id)
-    .single();
-
-  if (!profileData?.terms_accepted) {
-    await db
-      .from("profiles")
-      .update({
-        terms_accepted: true,
-        terms_accepted_at: new Date().toISOString()
-      })
-      .eq("id", user.id);
-  }
-
-  userPlan = profileData?.plan || 'free';
-
-  paywall.classList.toggle('hidden', userPlan === 'premium');
-
-  loadVehicles();
-}
-
-/* ===== VEHICLES ===== */
-async function loadVehicles() {
-
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return;
-
-  const userId = session.user.id;
-
-  const { data, error } = await db
-    .from('vehicles')
-    .select('id, name, current_mileage, inspection_date, insurance_oc_date, insurance_ac_date')
-    .eq('user_id', userId);
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  vehicles.innerHTML = '';
-
-  (data || []).forEach(v => {
-
-    // 🔴 sprawdzamy czy którykolwiek termin <= 30 dni
-    const today = new Date();
-
-    const dates = [
-      v.inspection_date,
-      v.insurance_oc_date,
-      v.insurance_ac_date
-    ].filter(Boolean);
-
-    let alert = false;
-
-    dates.forEach(d => {
-      const diff = Math.ceil((new Date(d) - today) / (1000 * 60 * 60 * 24));
-      if (diff <= 30) alert = true;
-    });
-
-    const statusDot = `
-      <span style="
-        display:inline-block;
-        width:8px;
-        height:8px;
-        border-radius:50%;
-        margin-left:8px;
-        background:${alert ? '#ff3b3b' : '#2ecc71'};
-      "></span>
-    `;
-
-    vehicles.innerHTML += `
-      <div class="card">
-        <b>${v.name}</b>${statusDot}
-        (${v.current_mileage} km)<br>
-
-        <div style="margin-top:10px; display:flex; gap:10px;">
-          <button onclick="openVehicle(${JSON.stringify(v).replace(/"/g,'&quot;')})">
-            Otwórz
-          </button>
-
-          <button onclick="deleteVehicle('${v.id}')" 
-            style="background:#1a0f12;border:1px solid #ff3b3b;color:#ff3b3b;">
-            Usuń
-          </button>
-        </div>
-      </div>
-    `;
-  });
-}
-
-
-/* ===== DELETE VEHICLE ===== */
-async function deleteVehicle(vehicleId) {
-
-  const confirmDelete = confirm(
-    "Czy na pewno chcesz usunąć pojazd?\n\nTa operacja usunie również wszystkie wpisy serwisowe."
-  );
-
-  if (!confirmDelete) return;
-
-  const { error } = await db
-    .from('vehicles')
-    .delete()
-    .eq('id', vehicleId);
-
-  if (error) {
-    console.error(error);
-    alert("Błąd usuwania pojazdu");
-    return;
-  }
-
-  loadVehicles();
-}
-
-
-
-addVehicleBtn.onclick = async () => {
-
-  const { data: { session } } = await db.auth.getSession();
-
-  if (!session) {
-    alert("Brak sesji użytkownika");
-    return;
-  }
-
-  const userId = session.user.id;
-
-  if (!vehicleName.value || !vehicleMileage.value) {
-    alert("Uzupełnij nazwę i przebieg");
-    return;
-  }
-
-  // LIMIT FREE – tylko 1 pojazd
-  if (userPlan === 'free') {
-    const { data, error } = await db
-      .from('vehicles')
-      .select('id')
-      .eq('user_id', userId);
-
-    if (error) {
-      console.error(error);
-      alert("Błąd sprawdzania limitu");
-      return;
-    }
-
-    if ((data?.length || 0) >= 1) {
-      alert('Konto FREE: maksymalnie 1 pojazd');
-      return;
-    }
-  }
-
-  const { error } = await db
-    .from('vehicles')
-    .insert({
-      name: vehicleName.value,
-      current_mileage: vehicleMileage.value,
-      user_id: userId
-    });
-
-  if (error) {
-    console.error(error);
-    alert(error.message);
-    return;
-  }
-
-  vehicleName.value = '';
-  vehicleMileage.value = '';
-
-  await loadVehicles();
-};
-
-
-/* ===== QR ADD ===== */
-async function generateQR() {
-
-  if (!currentVehicleId) {
-    alert("Brak pojazdu");
-    return;
-  }
-
-  // Pobieramy public_token z bazy
-  const { data: vehicle, error } = await db
-    .from("vehicles")
-    .select("public_token")
-    .eq("id", currentVehicleId)
-    .single();
-
-  if (!vehicle || error) {
-    alert("Nie można pobrać tokenu");
-    return;
-  }
-
-  const publicUrl = `${location.origin}/public.html?token=${vehicle.public_token}`;
-
-  qrBox.innerHTML = `
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(publicUrl)}">
-    <small>Zeskanuj – publiczna historia pojazdu</small>
-    <div style="margin-top:10px;font-size:12px;word-break:break-all;">
-      ${publicUrl}
+    <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-pending" class="card screen hidden" data-screen="pending">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Wpisy do akceptacji</h2>
+    <p class="screen-intro">Zgłoszenia warsztatów bez konta. Zaakceptuj tylko usługi, które faktycznie się odbyły.</p>
+    <div id="pendingList"></div>
+    <p id="pendingMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-addEntry" class="card screen hidden" data-screen="addEntry">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Dodaj wpis</h2>
+<label for="entryType">Rodzaj usługi</label>
+    <select id="entryType"></select>
+    <p class="field-error" id="err-entryType"></p>
+
+    <label for="entryTitle">Tytuł</label>
+    <input id="entryTitle" type="text" maxlength="120" placeholder="np. Wymiana oleju i filtra">
+    <p class="field-error" id="err-entryTitle"></p>
+
+    <label for="entryMileage">Przebieg (km)</label>
+    <input id="entryMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+    <p class="field-error" id="err-entryMileage"></p>
+
+    <label for="entryDate">Data usługi</label>
+    <input id="entryDate" type="date">
+    <p class="field-error" id="err-entryDate"></p>
+
+    <label for="entryNote">Notatka</label>
+    <textarea id="entryNote" maxlength="1000" placeholder="Szczegóły, użyte części…"></textarea>
+    <p class="field-error" id="err-entryNote"></p>
+
+    <button id="addEntryBtn" class="primary">Zapisz wpis</button>
+    <p id="entryMessage" class="message" role="status" aria-live="polite"></p>
+
+    
+    <button type="button" class="ghost" data-go="history" data-replace="1">Zobacz historię</button>
+  </section>
+
+  <section id="screen-deadlines" class="card screen hidden" data-screen="deadlines">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Terminy PT / OC / AC</h2>
+<div class="deadline-row">
+      <span class="kind">PT</span>
+      <input type="date" id="inspectionInput" aria-label="Data ważności przeglądu technicznego">
+      <span class="deadline-state none" id="inspectionState"></span>
     </div>
-  `;
-
-  qrBox.classList.remove('hidden');
-}
-
-/* ===== VEHICLE VIEW ===== */
-function openVehicle(vehicle) {
-  currentVehicleId = vehicle.id;
-  currentVehicleName = vehicle.name; // ← KLUCZOWA LINIJKA
-  vehicleTitle.innerText = vehicle.name;
-  vehicleListView.classList.add('hidden');
-  vehicleView.classList.remove('hidden');
-  showTab('entry');
-}
-
-
-function closeVehicle() {
-  vehicleView.classList.add('hidden');
-  vehicleListView.classList.remove('hidden');
-}
-/* ===== HISTORY ===== */
-async function loadHistory() {
-
-  const { data, error } = await db
-    .from('service_reports')
-    .select('*')
-    .eq('vehicle_id', currentVehicleId)
-    .order('date', { ascending: false });
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  historyData = data || [];
-
-  historyList.innerHTML = historyData.map(r => `
-    <div class="card history-row">
-      
-      <div class="history-content">
-        <b>${r.date}</b> – ${r.type}<br>
-        ${r.note || ''}
-      </div>
-
-      <div class="history-delete" onclick="deleteEntry('${r.id}')">
-        🗑
-      </div>
-
+    <div class="deadline-row">
+      <span class="kind">OC</span>
+      <input type="date" id="ocInput" aria-label="Data ważności ubezpieczenia OC">
+      <span class="deadline-state none" id="ocState"></span>
     </div>
-  `).join('');
-}
+    <div class="deadline-row">
+      <span class="kind">AC</span>
+      <input type="date" id="acInput" aria-label="Data ważności ubezpieczenia AC">
+      <span class="deadline-state none" id="acState"></span>
+    </div>
+    <button id="saveDeadlinesBtn">Zapisz terminy</button>
+    <p id="deadlinesMessage" class="message" role="status" aria-live="polite"></p>
 
+    
+  </section>
 
-/* ===== DELETE ENTRY ===== */
-async function deleteEntry(entryId) {
+  <section id="screen-qr" class="card screen hidden" data-screen="qr">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Kod QR pojazdu</h2>
+<p class="muted">Naklejka z tym kodem (np. pod siedzeniem) prowadzi do publicznej historii
+      pojazdu. Kod generowany jest lokalnie w Twojej przeglądarce.</p>
+    <div class="qr-box">
+      <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
+      <p class="qr-link" id="qrLink"></p>
+    </div>
+    <div class="btn-row">
+      <button id="copyLinkBtn" class="small">Kopiuj link</button>
+      <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
+    </div>
+    <p class="muted">Nowy kod unieważnia poprzednią naklejkę — przyda się po sprzedaży
+      albo gdy link trafił w niepowołane ręce.</p>
+    <p id="qrMessage" class="message" role="status" aria-live="polite"></p>
 
-  const confirmDelete = confirm("Czy na pewno chcesz usunąć ten wpis?");
-  if (!confirmDelete) return;
+    
+  </section>
 
-  const { error } = await db
-    .from('service_reports')
-    .delete()
-    .eq('id', entryId);
+  <section id="screen-pdf" class="card screen hidden" data-screen="pdf">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Historia w PDF</h2>
+    <p class="screen-intro">Cała historia pojazdu w jednym pliku PDF — do wydruku albo wysłania kupującemu.</p>
+    <button id="pdfBtn" class="primary">Pobierz historię (PDF)</button>
+    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-  if (error) {
-    console.error(error);
-    alert("Błąd usuwania wpisu");
-    return;
-  }
+  <section id="screen-transfer" class="card screen hidden" data-screen="transfer">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Przekaż pojazd</h2>
+<p class="muted">Wygeneruj jednorazowy kod ważny 7 dni i podaj go kupującemu.
+      Po przyjęciu kodu pojazd wraz z historią przejdzie na jego konto.</p>
+    <div id="transferCodeBox" class="hidden">
+      <div class="transfer-code" id="transferCode"></div>
+      <p class="muted" id="transferExpires" style="text-align:center"></p>
+    </div>
+    <div class="btn-row">
+      <button id="createTransferBtn">Generuj kod przekazania</button>
+      <button id="cancelTransferBtn" class="danger hidden">Anuluj kod</button>
+    </div>
+    <p id="transferMessage" class="message" role="status" aria-live="polite"></p>
+  
+  </section>
 
-  loadHistory();
-}
+</main>
 
+<footer class="footer-links">
+  <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a>|
+  <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
+</footer>
 
+<script src="assets/logic.js"></script>
+<script src="assets/qrcode.js"></script>
+<script>
+'use strict';
 
-/* ===== TABS ===== */
-function showTab(tab) {
-  entryTab.classList.toggle('hidden', tab !== 'entry');
-  historyTab.classList.toggle('hidden', tab !== 'history');
-  if (tab === 'history') loadHistory();
-}
+/* Konfiguracja Supabase — bez zmian względem dotychczasowego frontendu
+   (anon key jest kluczem publicznym; dostępu broni RLS i funkcje). */
+var SUPABASE_URL = 'https://thmcpoehpycqfbgpdjyf.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRobWNwb2VocHljcWZiZ3BkanlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg4Njc5NTYsImV4cCI6MjA4NDQ0Mzk1Nn0.m4CHKbi6nDSlY_WZdiCZCXKt97tY9uICsbAGSvYHFBw';
 
-/* ===== ENTRY ===== */
-async function saveEntry() {
-  if (userPlan === 'free') {
-    const { data } = await db
-      .from('service_reports')
-      .select('id')
-      .eq('vehicle_id', currentVehicleId);
+var L = window.MSSLogic;
+var params = new URLSearchParams(window.location.search);
+var DEMO = params.get('demo') === '1';
 
-    if (data.length >= 2) {
-      alert('Konto FREE: maksymalnie 2 wpisy historii');
-      return;
-    }
-  }
+var db = null;
+var currentUser = null;
+var vehicles = [];
+var currentVehicle = null;
+var reports = [];
 
-  await db.from('service_reports').insert({
-    vehicle_id: currentVehicleId,
-    type: type.value,
-    title: type.value === 'mechaniczne' ? title.value : null,
-    mileage: mileage.value,
-    date: date.value,
-    note: note.value
+/* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
+   [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
+var nav = L.createNavigator(
+  ['home', 'addVehicle', 'accept', 'workshop', 'vehicleMenu',
+   'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
+  'home');
+
+function showScreen(name) {
+  if (!nav.go(name)) return;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== nav.current());
   });
-
-  title.value = mileage.value = date.value = note.value = '';
-  loadHistory();
+  window.scrollTo(0, 0);
 }
 
-/* ===== STRIPE ===== */
-async function startSubscription() {
+function goBack() {
+  var target = nav.back();
+  if (target === 'home') currentVehicle = null;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== target);
+  });
+  window.scrollTo(0, 0);
+}
 
-  const acceptCheckbox = document.getElementById("acceptTerms");
+/* ---------------- pomocnicze ---------------- */
+function $(id) { return document.getElementById(id); }
 
-  // 1️⃣ Sprawdzenie akceptacji regulaminu
-  if (!acceptCheckbox || !acceptCheckbox.checked) {
-    paymentStatus.innerText = "Musisz zaakceptować Regulamin i Politykę prywatności.";
-    paymentStatus.style.color = "#ff0000";
-    paymentStatus.style.fontWeight = "900";
-    return;
+function el(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function setMessage(id, text, kind) {
+  var node = $(id);
+  node.textContent = text || '';
+  node.className = 'message' + (text && kind ? ' ' + kind : '');
+}
+
+function setFieldError(inputId, message) {
+  var err = $('err-' + inputId);
+  if (err) err.textContent = message || '';
+  var input = $(inputId);
+  if (input) {
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
   }
+}
 
-  // 2️⃣ Informacja o przekierowaniu
-  paymentStatus.innerText = "Przekierowanie do płatności…";
-  paymentStatus.style.color = "#ffffff";
-  paymentStatus.style.fontWeight = "500";
+function clearFieldErrors(ids) {
+  ids.forEach(function (id) { setFieldError(id, ''); });
+}
 
+function show(id, visible) { $(id).classList.toggle('hidden', !visible); }
+
+function publicUrlFor(vehicle) {
+  var url = new URL('public.html', window.location.href);
+  url.searchParams.set('token', vehicle.public_token || '');
+  if (DEMO) url.searchParams.set('demo', '1');
+  return url.toString();
+}
+
+function randomTokenHex() {
+  var bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  return Array.prototype.map.call(bytes, function (b) {
+    return b.toString(16).padStart(2, '0');
+  }).join('');
+}
+
+/* Wywołanie Edge Function: POST JSON, apikey zawsze, JWT gdy zalogowany.
+   Błąd bierzemy z pola "error" odpowiedzi (komunikat po polsku z backendu). */
+async function callFunction(name, body, withAuth) {
+  var headers = {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_KEY
+  };
+  if (withAuth) {
+    var sessionResult = await db.auth.getSession();
+    var token = sessionResult.data && sessionResult.data.session
+      ? sessionResult.data.session.access_token : null;
+    if (!token) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+    headers['Authorization'] = 'Bearer ' + token;
+  }
+  var res;
   try {
+    res = await fetch(SUPABASE_URL + '/functions/v1/' + name, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body || {})
+    });
+  } catch (e) {
+    throw new Error('Błąd połączenia. Sprawdź internet i spróbuj ponownie.');
+  }
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    throw new Error((data && data.error) || 'Coś poszło nie tak. Spróbuj ponownie.');
+  }
+  return data || {};
+}
 
-    const { data, error } = await db.functions.invoke("create_checkout");
+function busy(button, isBusy, busyText) {
+  if (!button) return;
+  if (isBusy) {
+    button.dataset.label = button.textContent;
+    button.textContent = busyText || 'Chwila…';
+    button.disabled = true;
+  } else {
+    if (button.dataset.label) button.textContent = button.dataset.label;
+    button.disabled = false;
+  }
+}
 
-    if (error) {
-      console.error(error);
-      paymentStatus.innerText = "Błąd płatności. Spróbuj ponownie.";
-      paymentStatus.style.color = "#ff0000";
-      paymentStatus.style.fontWeight = "900";
+/* ---------------- dane demo (zero sieci) ---------------- */
+function daysFromNow(days) {
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  return L.todayString(d);
+}
+
+function demoData() {
+  vehicles = [
+    {
+      id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: null,
+      current_mileage: 24500, public_token: 'demo-token-motocykl',
+      inspection_date: daysFromNow(12),
+      insurance_oc_date: daysFromNow(210),
+      insurance_ac_date: daysFromNow(-5)
+    },
+    {
+      id: 'demo-2', name: 'Auto rodzinne', model: 'Skoda Octavia', vin: null,
+      current_mileage: 118300, public_token: 'demo-token-auto',
+      inspection_date: daysFromNow(160),
+      insurance_oc_date: daysFromNow(95),
+      insurance_ac_date: null
+    }
+  ];
+  reports = [
+    {
+      id: 'demo-r1', vehicle_id: 'demo-1', type: 'mechaniczne',
+      title: 'Wymiana łańcucha i zębatek', note: 'Zestaw DID, smarowanie po 500 km.',
+      mileage: 24300, date: daysFromNow(-3), created_at: new Date().toISOString(),
+      status: 'pending', author_type: 'workshop_unverified',
+      workshop_name: 'Warsztat u Marka', disputed_reason: null
+    },
+    {
+      id: 'demo-r2', vehicle_id: 'demo-1', type: 'olej',
+      title: 'Wymiana oleju i filtra', note: 'Motul 7100 10W40, filtr HF204.',
+      mileage: 24000, date: daysFromNow(-30), created_at: new Date().toISOString(),
+      status: 'approved', author_type: 'workshop',
+      workshop_name: 'Moto Serwis Kowalski', disputed_reason: null
+    },
+    {
+      id: 'demo-r3', vehicle_id: 'demo-1', type: 'opony',
+      title: 'Nowe opony przód i tył', note: 'Michelin Road 6.',
+      mileage: 23100, date: daysFromNow(-90), created_at: new Date().toISOString(),
+      status: 'approved', author_type: 'owner',
+      workshop_name: null, disputed_reason: null
+    },
+    {
+      id: 'demo-r4', vehicle_id: 'demo-1', type: 'klocki',
+      title: 'Klocki hamulcowe przód', note: 'Wpis kwestionowany przez właściciela.',
+      mileage: 22800, date: daysFromNow(-120), created_at: new Date().toISOString(),
+      status: 'disputed', author_type: 'workshop',
+      workshop_name: 'Szybki Serwis', disputed_reason: 'Klocki nie były wymieniane podczas tej wizyty.'
+    }
+  ];
+}
+
+/* ---------------- logowanie ---------------- */
+function updateLoginButtons() {
+  var accepted = $('termsCheckbox').checked;
+  $('magicLinkBtn').disabled = !accepted;
+  $('googleBtn').disabled = !accepted;
+}
+
+async function sendMagicLink() {
+  clearFieldErrors([]);
+  if (!$('termsCheckbox').checked) {
+    setMessage('loginMessage', 'Musisz zaakceptować Regulamin i Politykę prywatności.', 'error');
+    return;
+  }
+  var email = $('emailInput').value.trim();
+  if (!L.isValidEmail(email)) {
+    setMessage('loginMessage', 'Podaj poprawny adres e-mail.', 'error');
+    return;
+  }
+  busy($('magicLinkBtn'), true, 'Wysyłanie…');
+  try {
+    var result = await db.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (result.error) throw result.error;
+    setMessage('loginMessage',
+      'Wysłaliśmy link logowania na adres ' + email + '. Sprawdź skrzynkę (także folder spam).',
+      'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('loginMessage', 'Nie udało się wysłać linku. Sprawdź adres e-mail i spróbuj ponownie.', 'error');
+  } finally {
+    busy($('magicLinkBtn'), false);
+    updateLoginButtons();
+  }
+}
+
+async function loginWithGoogle() {
+  if (!$('termsCheckbox').checked) {
+    setMessage('loginMessage', 'Musisz zaakceptować Regulamin i Politykę prywatności.', 'error');
+    return;
+  }
+  busy($('googleBtn'), true, 'Przekierowanie…');
+  try {
+    var result = await db.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (result.error) throw result.error;
+  } catch (e) {
+    console.error(e);
+    setMessage('loginMessage', 'Nie udało się zalogować przez Google. Spróbuj ponownie.', 'error');
+    busy($('googleBtn'), false);
+    updateLoginButtons();
+  }
+}
+
+async function recordTermsAcceptance(user) {
+  /* Zapis akceptacji regulaminu w profilu; błąd nie blokuje aplikacji. */
+  try {
+    var result = await db.from('profiles').select('terms_accepted_at').eq('id', user.id).single();
+    if (result.data && !result.data.terms_accepted_at) {
+      await db.from('profiles')
+        .update({ terms_accepted_at: new Date().toISOString() })
+        .eq('id', user.id);
+    }
+  } catch (e) { /* celowo ignorujemy */ }
+}
+
+function enterApp(user) {
+  currentUser = user;
+  show('loginView', false);
+  show('loadingView', false);
+  show('appView', true);
+  $('accountInfo').textContent = DEMO
+    ? 'Konto demo (dane przykładowe, nic nie jest zapisywane).'
+    : 'Zalogowano jako ' + (user.email || 'użytkownik') + '.';
+  if (DEMO) $('logoutBtn').querySelector('.menu-label').textContent = 'Zakończ demo';
+  nav.reset('home');
+  showScreen('home');
+  loadVehicles();
+}
+
+/* ---------------- pojazdy ---------------- */
+async function loadVehicles() {
+  setMessage('vehicleListMessage', '');
+  if (DEMO) { renderVehicles(); return; }
+  $('vehicleList').replaceChildren(el('p', 'muted', 'Ładowanie pojazdów…'));
+  var result = await db.from('vehicles')
+    .select('id, name, model, vin, current_mileage, public_token, inspection_date, insurance_oc_date, insurance_ac_date, created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: true });
+  if (result.error) {
+    console.error(result.error);
+    $('vehicleList').replaceChildren();
+    setMessage('vehicleListMessage', 'Nie udało się pobrać listy pojazdów. Odśwież stronę.', 'error');
+    return;
+  }
+  vehicles = result.data || [];
+  renderVehicles();
+}
+
+function renderVehicles() {
+  var list = $('vehicleList');
+  list.replaceChildren();
+  if (!vehicles.length) {
+    list.appendChild(el('p', 'muted', 'Nie masz jeszcze żadnego pojazdu. Dodaj pierwszy przyciskiem poniżej.'));
+    return;
+  }
+  vehicles.forEach(function (vehicle) {
+    var item = el('button', 'vehicle-btn');
+    item.type = 'button';
+    var info = el('span');
+    info.appendChild(el('span', 'vehicle-name', vehicle.name));
+    var meta = [vehicle.model, L.formatMileage(vehicle.current_mileage)]
+      .filter(Boolean).join(' · ');
+    info.appendChild(el('span', 'vehicle-meta', meta));
+    var soon = [vehicle.inspection_date, vehicle.insurance_oc_date, vehicle.insurance_ac_date]
+      .map(function (d) { return L.deadlineState(d); })
+      .filter(function (s) { return s.state === 'soon' || s.state === 'overdue'; });
+    if (soon.length) {
+      info.appendChild(el('span', 'vehicle-warn', '⚠ Zbliża się lub minął termin PT/OC/AC'));
+    }
+    item.appendChild(info);
+    item.appendChild(el('span', 'menu-arrow', '›'));
+    item.addEventListener('click', function () { openVehicle(vehicle); });
+    list.appendChild(item);
+  });
+}
+
+async function addVehicle() {
+  var ids = ['newVehicleName', 'newVehicleModel', 'newVehicleMileage', 'newVehicleVin'];
+  clearFieldErrors(ids);
+  setMessage('addVehicleMessage', '');
+  var check = L.validateVehicle({
+    name: $('newVehicleName').value,
+    model: $('newVehicleModel').value,
+    mileage: $('newVehicleMileage').value,
+    vin: $('newVehicleVin').value
+  });
+  if (!check.ok) {
+    if (check.errors.name) setFieldError('newVehicleName', check.errors.name);
+    if (check.errors.model) setFieldError('newVehicleModel', check.errors.model);
+    if (check.errors.mileage) setFieldError('newVehicleMileage', check.errors.mileage);
+    if (check.errors.vin) setFieldError('newVehicleVin', check.errors.vin);
+    return;
+  }
+  busy($('addVehicleBtn'), true, 'Dodawanie…');
+  try {
+    if (DEMO) {
+      vehicles.push(Object.assign({}, check.values, {
+        id: 'demo-' + Date.now(),
+        public_token: 'demo-token-' + Date.now(),
+        inspection_date: null, insurance_oc_date: null, insurance_ac_date: null
+      }));
+      renderVehicles();
+    } else {
+      var result = await db.from('vehicles').insert({
+        name: check.values.name,
+        model: check.values.model,
+        vin: check.values.vin,
+        current_mileage: check.values.current_mileage,
+        user_id: currentUser.id
+      });
+      if (result.error) throw result.error;
+      await loadVehicles();
+    }
+    ids.forEach(function (id) { $(id).value = ''; });
+    setMessage('addVehicleMessage', '');
+    showScreen('home');
+    setMessage('vehicleListMessage', 'Pojazd dodany. Wybierz go z listy.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('addVehicleMessage', 'Nie udało się dodać pojazdu. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('addVehicleBtn'), false);
+  }
+}
+
+/* ---------------- widok pojazdu ---------------- */
+function openVehicle(vehicle) {
+  currentVehicle = vehicle;
+  $('vehicleTitle').textContent = vehicle.name;
+  $('vehicleMeta').textContent = [vehicle.model, L.formatMileage(vehicle.current_mileage),
+    vehicle.vin ? 'VIN: ' + vehicle.vin : null].filter(Boolean).join(' · ');
+  $('inspectionInput').value = vehicle.inspection_date || '';
+  $('ocInput').value = vehicle.insurance_oc_date || '';
+  $('acInput').value = vehicle.insurance_ac_date || '';
+  renderDeadlineStates();
+  renderQr();
+  show('transferCodeBox', false);
+  show('cancelTransferBtn', false);
+  setMessage('transferMessage', '');
+  setMessage('entryMessage', '');
+  $('entryDate').value = L.todayString();
+  loadHistory();
+  showScreen('vehicleMenu');
+}
+
+function renderDeadlineStates() {
+  [['inspectionInput', 'inspectionState'], ['ocInput', 'ocState'], ['acInput', 'acState']]
+    .forEach(function (pair) {
+      var state = L.deadlineState($(pair[0]).value || null);
+      var node = $(pair[1]);
+      node.textContent = state.label;
+      node.className = 'deadline-state ' + state.state;
+    });
+}
+
+async function saveDeadlines() {
+  if (!currentVehicle) return;
+  var values = {
+    inspection_date: $('inspectionInput').value || null,
+    insurance_oc_date: $('ocInput').value || null,
+    insurance_ac_date: $('acInput').value || null
+  };
+  busy($('saveDeadlinesBtn'), true, 'Zapisywanie…');
+  try {
+    if (!DEMO) {
+      var result = await db.from('vehicles').update(values).eq('id', currentVehicle.id);
+      if (result.error) throw result.error;
+    }
+    Object.assign(currentVehicle, values);
+    renderDeadlineStates();
+    renderVehicles();
+    setMessage('deadlinesMessage', 'Terminy zapisane.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('deadlinesMessage', 'Nie udało się zapisać terminów. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('saveDeadlinesBtn'), false);
+  }
+}
+
+/* ---------------- QR i rotacja tokenu ---------------- */
+function renderQr() {
+  if (!currentVehicle) return;
+  var url = publicUrlFor(currentVehicle);
+  try {
+    window.MSSQR.drawToCanvas($('qrCanvas'), url, { size: 264 });
+  } catch (e) {
+    console.error(e);
+    setMessage('qrMessage', 'Nie udało się wygenerować kodu QR.', 'error');
+  }
+  $('qrLink').textContent = url;
+}
+
+async function copyLink() {
+  if (!currentVehicle) return;
+  try {
+    await navigator.clipboard.writeText(publicUrlFor(currentVehicle));
+    setMessage('qrMessage', 'Link skopiowany.', 'success');
+  } catch (e) {
+    setMessage('qrMessage', 'Nie udało się skopiować. Link znajdziesz pod kodem QR.', 'error');
+  }
+}
+
+async function rotateToken() {
+  if (!currentVehicle) return;
+  if (!window.confirm('Wygenerować nowy kod QR? Poprzednia naklejka przestanie działać.')) return;
+  busy($('rotateTokenBtn'), true, 'Generowanie…');
+  try {
+    var token = randomTokenHex();
+    if (!DEMO) {
+      var result = await db.from('vehicles')
+        .update({ public_token: token, public_token_rotated_at: new Date().toISOString() })
+        .eq('id', currentVehicle.id);
+      if (result.error) {
+        /* Kolumna znacznika rotacji może jeszcze nie istnieć — próbujemy bez niej. */
+        result = await db.from('vehicles')
+          .update({ public_token: token })
+          .eq('id', currentVehicle.id);
+      }
+      if (result.error) throw result.error;
+    }
+    currentVehicle.public_token = token;
+    renderQr();
+    setMessage('qrMessage', 'Nowy kod QR gotowy. Poprzedni link już nie działa.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('qrMessage', 'Nie udało się wygenerować nowego kodu QR.', 'error');
+  } finally {
+    busy($('rotateTokenBtn'), false);
+  }
+}
+
+/* ---------------- historia ---------------- */
+async function loadHistory() {
+  if (!currentVehicle) return;
+  setMessage('historyMessage', '');
+  if (DEMO) { renderHistory(); return; }
+  $('historyList').replaceChildren(el('p', 'muted', 'Ładowanie historii…'));
+  var columns = 'id, vehicle_id, type, title, note, mileage, date, created_at, status, author_type, workshop_name, disputed_reason';
+  var result = await db.from('service_reports')
+    .select(columns)
+    .eq('vehicle_id', currentVehicle.id)
+    .in('status', ['approved', 'disputed', 'pending'])
+    .order('created_at', { ascending: false });
+  if (result.error) {
+    /* Awaryjnie bez disputed_reason, gdyby kolumny jeszcze nie było. */
+    result = await db.from('service_reports')
+      .select('id, vehicle_id, type, title, note, mileage, date, created_at, status, author_type, workshop_name')
+      .eq('vehicle_id', currentVehicle.id)
+      .in('status', ['approved', 'disputed', 'pending'])
+      .order('created_at', { ascending: false });
+  }
+  if (result.error) {
+    console.error(result.error);
+    $('historyList').replaceChildren();
+    setMessage('historyMessage', 'Nie udało się pobrać historii pojazdu.', 'error');
+    return;
+  }
+  reports = result.data || [];
+  renderHistory();
+}
+
+function entryCard(report) {
+  var card = el('article', 'entry' + (report.status === 'pending' ? ' entry-pending' : ''));
+
+  var head = el('div', 'entry-head');
+  head.appendChild(el('span', 'entry-title', report.title || L.typeLabel(report.type)));
+  head.appendChild(el('span', 'badge badge-' + report.status, L.statusLabel(report.status)));
+  var authorBadge = el('span',
+    'badge badge-author' + (report.author_type === 'workshop_unverified' ? ' badge-author-unverified' : ''),
+    L.authorLabel(report.author_type, report.workshop_name));
+  head.appendChild(authorBadge);
+  card.appendChild(head);
+
+  var meta = [
+    L.typeLabel(report.type),
+    report.date ? 'data usługi: ' + L.formatDate(report.date) : null,
+    report.mileage !== null && report.mileage !== undefined
+      ? 'przebieg: ' + L.formatMileage(report.mileage) : null,
+    'dodano: ' + L.formatDateTime(report.created_at)
+  ].filter(Boolean).join(' · ');
+  card.appendChild(el('div', 'entry-meta', meta));
+
+  if (report.note) card.appendChild(el('p', 'entry-note', report.note));
+
+  if (report.status === 'disputed') {
+    card.appendChild(el('div', 'entry-dispute',
+      'Wpis oznaczony jako sporny' +
+      (report.disputed_reason ? ': ' + report.disputed_reason : '.')));
+  }
+
+  if (report.status === 'pending') {
+    card.appendChild(el('p', 'muted',
+      'Zgłoszenie warsztatu bez konta. Zaakceptuj, jeśli usługa faktycznie się odbyła.'));
+    var row = el('div', 'btn-row');
+    var approveBtn = el('button', 'small primary', 'Akceptuj wpis');
+    var rejectBtn = el('button', 'small danger', 'Odrzuć');
+    approveBtn.addEventListener('click', function () {
+      reviewEntry(report, 'approve', null, approveBtn);
+    });
+    rejectBtn.addEventListener('click', function () {
+      reviewEntry(report, 'reject', null, rejectBtn);
+    });
+    row.appendChild(approveBtn);
+    row.appendChild(rejectBtn);
+    card.appendChild(row);
+  }
+
+  if (report.status === 'approved') {
+    var disputeBtn = el('button', 'small ghost', 'Oznacz jako sporny');
+    var box = el('div', 'hidden');
+    var label = el('label', null, 'Powód oznaczenia jako sporny');
+    var reasonInput = document.createElement('textarea');
+    reasonInput.maxLength = L.LIMITS.disputeReasonMax;
+    reasonInput.placeholder = 'np. Usługa nie została wykonana podczas tej wizyty.';
+    var reasonError = el('p', 'field-error', '');
+    var confirmRow = el('div', 'btn-row');
+    var confirmBtn = el('button', 'small danger', 'Potwierdź oznaczenie');
+    var cancelBtn = el('button', 'small', 'Anuluj');
+    confirmRow.appendChild(confirmBtn);
+    confirmRow.appendChild(cancelBtn);
+    box.appendChild(label);
+    box.appendChild(reasonInput);
+    box.appendChild(reasonError);
+    box.appendChild(confirmRow);
+    disputeBtn.addEventListener('click', function () {
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) reasonInput.focus();
+    });
+    cancelBtn.addEventListener('click', function () { box.classList.add('hidden'); });
+    confirmBtn.addEventListener('click', function () {
+      var check = L.validateDisputeReason(reasonInput.value);
+      if (!check.ok) { reasonError.textContent = check.error; return; }
+      reasonError.textContent = '';
+      reviewEntry(report, 'dispute', check.value, confirmBtn);
+    });
+    card.appendChild(disputeBtn);
+    card.appendChild(box);
+  }
+
+  return card;
+}
+
+function renderHistory() {
+  var mine = reports.filter(function (r) {
+    return !currentVehicle || r.vehicle_id === currentVehicle.id;
+  });
+  var pending = mine.filter(function (r) { return r.status === 'pending'; });
+  var settled = mine.filter(function (r) { return r.status !== 'pending'; })
+    .sort(function (a, b) {
+      return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+    });
+
+  var count = $('pendingCount');
+  count.textContent = pending.length ? String(pending.length) : '';
+  count.classList.toggle('hidden', pending.length === 0);
+
+  var historyList = $('historyList');
+  historyList.replaceChildren();
+  if (!settled.length) {
+    historyList.appendChild(el('p', 'muted',
+      'Brak wpisów. Dodaj pierwszy wpis albo pokaż warsztatowi kod QR pojazdu.'));
+  } else {
+    settled.forEach(function (report) { historyList.appendChild(entryCard(report)); });
+  }
+
+  var pendingList = $('pendingList');
+  pendingList.replaceChildren();
+  if (!pending.length) {
+    pendingList.appendChild(el('p', 'muted', 'Brak wpisów oczekujących na akceptację.'));
+  } else {
+    pending.forEach(function (report) { pendingList.appendChild(entryCard(report)); });
+  }
+}
+
+async function reviewEntry(report, action, reason, button) {
+  busy(button, true, 'Chwila…');
+  try {
+    if (DEMO) {
+      report.status = action === 'approve' ? 'approved'
+        : action === 'reject' ? 'rejected' : 'disputed';
+      if (action === 'dispute') report.disputed_reason = reason;
+      if (action === 'reject') {
+        reports = reports.filter(function (r) { return r.id !== report.id; });
+      }
+      renderHistory();
+      setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage',
+        action === 'approve' ? 'Wpis zaakceptowany (demo). Jest już w historii.'
+          : action === 'reject' ? 'Wpis odrzucony (demo).'
+          : 'Wpis oznaczony jako sporny (demo).', 'success');
       return;
     }
+    var body = { report_id: report.id, action: action };
+    if (reason) body.reason = reason;
+    await callFunction('review-entry', body, true);
+    await loadHistory();
+    setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage',
+      action === 'approve' ? 'Wpis zaakceptowany. Jest już w historii.'
+        : action === 'reject' ? 'Wpis odrzucony.'
+        : 'Wpis oznaczony jako sporny.', 'success');
+  } catch (e) {
+    setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage', e.message, 'error');
+    busy(button, false);
+  }
+}
 
-    if (data?.url) {
-      location.href = data.url;
+async function addOwnerEntry() {
+  if (!currentVehicle) return;
+  var ids = ['entryType', 'entryTitle', 'entryMileage', 'entryDate', 'entryNote'];
+  clearFieldErrors(ids);
+  setMessage('entryMessage', '');
+  var check = L.validateEntry({
+    type: $('entryType').value,
+    title: $('entryTitle').value,
+    mileage: $('entryMileage').value,
+    date: $('entryDate').value,
+    note: $('entryNote').value
+  });
+  if (!check.ok) {
+    if (check.errors.type) setFieldError('entryType', check.errors.type);
+    if (check.errors.title) setFieldError('entryTitle', check.errors.title);
+    if (check.errors.mileage) setFieldError('entryMileage', check.errors.mileage);
+    if (check.errors.date) setFieldError('entryDate', check.errors.date);
+    if (check.errors.note) setFieldError('entryNote', check.errors.note);
+    return;
+  }
+  busy($('addEntryBtn'), true, 'Zapisywanie…');
+  try {
+    if (DEMO) {
+      reports.unshift({
+        id: 'demo-' + Date.now(),
+        vehicle_id: currentVehicle.id,
+        type: check.values.type,
+        title: check.values.title,
+        note: check.values.note,
+        mileage: check.values.mileage,
+        date: check.values.date,
+        created_at: new Date().toISOString(),
+        status: 'approved',
+        author_type: 'owner',
+        workshop_name: null,
+        disputed_reason: null
+      });
+      renderHistory();
     } else {
-      paymentStatus.innerText = "Nie udało się rozpocząć płatności.";
-      paymentStatus.style.color = "#ff0000";
-      paymentStatus.style.fontWeight = "900";
+      var result = await db.from('service_reports').insert({
+        vehicle_id: currentVehicle.id,
+        type: check.values.type,
+        title: check.values.title,
+        note: check.values.note,
+        mileage: check.values.mileage,
+        date: check.values.date,
+        author_type: 'owner',
+        status: 'approved',
+        created_by: currentUser.id
+      });
+      if (result.error) throw result.error;
+      await loadHistory();
     }
-
-  } catch (err) {
-    console.error(err);
-    paymentStatus.innerText = "Wystąpił błąd połączenia.";
-    paymentStatus.style.color = "#ff0000";
-    paymentStatus.style.fontWeight = "900";
+    $('entryTitle').value = '';
+    $('entryMileage').value = '';
+    $('entryNote').value = '';
+    $('entryDate').value = L.todayString();
+    setMessage('entryMessage', 'Wpis zapisany.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('entryMessage', 'Nie udało się zapisać wpisu. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('addEntryBtn'), false);
   }
 }
 
-/* ===== PDF DOWNLOAD ===== */
-async function downloadVehiclePdf() {
-  if (!currentVehicleId) {
-    alert('Brak pojazdu');
+/* ---------------- PDF ---------------- */
+async function downloadPdf() {
+  if (!currentVehicle) return;
+  if (DEMO) {
+    setMessage('pdfMessage', 'W trybie demo PDF nie jest generowany — to tylko dane przykładowe.', 'info');
+    return;
+  }
+  busy($('pdfBtn'), true, 'Generowanie PDF…');
+  setMessage('pdfMessage', '');
+  try {
+    var sessionResult = await db.auth.getSession();
+    var token = sessionResult.data && sessionResult.data.session
+      ? sessionResult.data.session.access_token : null;
+    if (!token) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+    var res = await fetch(SUPABASE_URL + '/functions/v1/generate-vehicle-pdf-v2', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ vehicle_id: currentVehicle.id })
+    });
+    if (!res.ok) {
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      throw new Error((data && data.error) || 'Nie udało się wygenerować PDF.');
+    }
+    var blob = await res.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'historia-pojazdu.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    setMessage('pdfMessage', 'PDF pobrany.', 'success');
+  } catch (e) {
+    setMessage('pdfMessage', e.message || 'Nie udało się pobrać PDF.', 'error');
+  } finally {
+    busy($('pdfBtn'), false);
+  }
+}
+
+/* ---------------- przekazanie pojazdu ---------------- */
+async function createTransfer() {
+  if (!currentVehicle) return;
+  busy($('createTransferBtn'), true, 'Generowanie…');
+  setMessage('transferMessage', '');
+  try {
+    var data;
+    if (DEMO) {
+      data = { code: 'DEMO123456', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() };
+    } else {
+      data = await callFunction('vehicle-transfer',
+        { action: 'create', vehicle_id: currentVehicle.id }, true);
+    }
+    $('transferCode').textContent = data.code || '';
+    $('transferExpires').textContent = data.expires_at
+      ? 'Kod ważny do ' + L.formatDateTime(data.expires_at) + '. Podaj go nowemu właścicielowi.'
+      : 'Podaj kod nowemu właścicielowi.';
+    show('transferCodeBox', true);
+    show('cancelTransferBtn', true);
+    setMessage('transferMessage', 'Kod przekazania wygenerowany.', 'success');
+  } catch (e) {
+    setMessage('transferMessage', e.message, 'error');
+  } finally {
+    busy($('createTransferBtn'), false);
+  }
+}
+
+async function cancelTransfer() {
+  if (!currentVehicle) return;
+  busy($('cancelTransferBtn'), true, 'Anulowanie…');
+  try {
+    if (!DEMO) {
+      await callFunction('vehicle-transfer',
+        { action: 'cancel', vehicle_id: currentVehicle.id }, true);
+    }
+    show('transferCodeBox', false);
+    show('cancelTransferBtn', false);
+    setMessage('transferMessage', 'Kod przekazania anulowany.', 'success');
+  } catch (e) {
+    setMessage('transferMessage', e.message, 'error');
+  } finally {
+    busy($('cancelTransferBtn'), false);
+  }
+}
+
+async function acceptVehicle() {
+  clearFieldErrors(['acceptCodeInput']);
+  setMessage('acceptMessage', '');
+  var check = L.validateTransferCode($('acceptCodeInput').value);
+  if (!check.ok) { setFieldError('acceptCodeInput', check.error); return; }
+  busy($('acceptVehicleBtn'), true, 'Przyjmowanie…');
+  try {
+    var data;
+    if (DEMO) {
+      data = { ok: true, vehicle_name: 'Przyjęty pojazd (demo)' };
+      vehicles.push({
+        id: 'demo-accepted-' + Date.now(), name: data.vehicle_name, model: null, vin: null,
+        current_mileage: 0, public_token: 'demo-token-' + Date.now(),
+        inspection_date: null, insurance_oc_date: null, insurance_ac_date: null
+      });
+      renderVehicles();
+    } else {
+      data = await callFunction('vehicle-transfer',
+        { action: 'accept', code: check.value }, true);
+      await loadVehicles();
+    }
+    $('acceptCodeInput').value = '';
+    setMessage('acceptMessage', '');
+    showScreen('home');
+    setMessage('vehicleListMessage',
+      'Pojazd „' + (data.vehicle_name || '') + '” jest już na Twoim koncie wraz z historią.',
+      'success');
+  } catch (e) {
+    setMessage('acceptMessage', e.message, 'error');
+  } finally {
+    busy($('acceptVehicleBtn'), false);
+  }
+}
+
+/* ---------------- warsztat ---------------- */
+async function createWorkshop() {
+  clearFieldErrors(['workshopNameInput', 'workshopPinInput']);
+  setMessage('workshopMessage', '');
+  var check = L.validateWorkshop({
+    name: $('workshopNameInput').value,
+    pin: $('workshopPinInput').value
+  });
+  if (!check.ok) {
+    if (check.errors.name) setFieldError('workshopNameInput', check.errors.name);
+    if (check.errors.pin) setFieldError('workshopPinInput', check.errors.pin);
+    return;
+  }
+  busy($('createWorkshopBtn'), true, 'Zapisywanie…');
+  try {
+    if (!DEMO) {
+      await callFunction('create-workshop',
+        { name: check.values.name, pin: check.values.pin }, true);
+    }
+    $('workshopPinInput').value = '';
+    setMessage('workshopMessage',
+      'Warsztat „' + check.values.name + '” zapisany. Mechanik dodaje wpisy samym PIN-em po zeskanowaniu kodu QR pojazdu.',
+      'success');
+  } catch (e) {
+    setMessage('workshopMessage', e.message, 'error');
+  } finally {
+    busy($('createWorkshopBtn'), false);
+  }
+}
+
+/* ---------------- start ---------------- */
+function fillEntryTypes() {
+  var select = $('entryType');
+  L.SERVICE_TYPES.forEach(function (t) {
+    var option = document.createElement('option');
+    option.value = t.value;
+    option.textContent = t.label;
+    select.appendChild(option);
+  });
+}
+
+function bindEvents() {
+  $('termsCheckbox').addEventListener('change', updateLoginButtons);
+  $('magicLinkBtn').addEventListener('click', sendMagicLink);
+  $('googleBtn').addEventListener('click', loginWithGoogle);
+  $('addVehicleBtn').addEventListener('click', addVehicle);
+  $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
+  $('createWorkshopBtn').addEventListener('click', createWorkshop);
+  document.querySelectorAll('[data-go]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (button.dataset.replace) nav.back();
+      showScreen(button.dataset.go);
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (button) {
+    button.addEventListener('click', goBack);
+  });
+  $('saveDeadlinesBtn').addEventListener('click', saveDeadlines);
+  ['inspectionInput', 'ocInput', 'acInput'].forEach(function (id) {
+    $(id).addEventListener('change', renderDeadlineStates);
+  });
+  $('copyLinkBtn').addEventListener('click', copyLink);
+  $('rotateTokenBtn').addEventListener('click', rotateToken);
+  $('pdfBtn').addEventListener('click', downloadPdf);
+  $('addEntryBtn').addEventListener('click', addOwnerEntry);
+  $('createTransferBtn').addEventListener('click', createTransfer);
+  $('cancelTransferBtn').addEventListener('click', cancelTransfer);
+  $('logoutBtn').addEventListener('click', async function () {
+    if (DEMO) {
+      window.location.href = window.location.pathname;
+      return;
+    }
+    await db.auth.signOut();
+    window.location.reload();
+  });
+}
+
+function loadSupabaseSdk() {
+  /* SDK z CDN ładujemy dynamicznie, żeby tryb demo nie robił żadnych wywołań sieci. */
+  return new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = resolve;
+    script.onerror = function () {
+      reject(new Error('Nie udało się załadować aplikacji. Sprawdź połączenie i odśwież stronę.'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+async function init() {
+  fillEntryTypes();
+  bindEvents();
+  updateLoginButtons();
+
+  if (DEMO) {
+    show('demoBanner', true);
+    demoData();
+    enterApp({ id: 'demo-user', email: 'demo@example.pl' });
     return;
   }
 
-  // Supabase SDK zajmuje się auth i CORS
-  const { data, error } = await db.functions.invoke(
-    'generate-vehicle-pdf-v2',
-    {
-      body: {
-        vehicle_id: currentVehicleId,
-        vehicle_name: currentVehicleName
+  show('loginView', false);
+  show('loadingView', true);
+  try {
+    await loadSupabaseSdk();
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var sessionResult = await db.auth.getSession();
+    var user = sessionResult.data && sessionResult.data.session
+      ? sessionResult.data.session.user : null;
+    if (user) {
+      enterApp(user);
+      recordTermsAcceptance(user);
+    } else {
+      show('loadingView', false);
+      show('loginView', true);
+    }
+    db.auth.onAuthStateChange(function (event, session) {
+      if (session && session.user && !currentUser) {
+        enterApp(session.user);
+        recordTermsAcceptance(session.user);
       }
-    }
-  );
-
-  if (error) {
-    console.error('PDF ERROR:', error);
-    alert('Błąd generowania PDF');
-    return;
-  }
-
-  // invoke() zwraca ArrayBuffer dla binary
-  const blob = new Blob([data], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'historia-pojazdu.pdf';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  URL.revokeObjectURL(url);
-}
-
-
-
-
-
-/* ===== LOGOUT ===== */
-async function logout() {
-  await db.auth.signOut();
-  location.reload();
-}
-  /* ===== VEHICLE STATUS ===== */
-
-async function loadVehicleStatus() {
-
-  const { data, error } = await db
-    .from('vehicles')
-    .select('inspection_date, insurance_oc_date, insurance_ac_date')
-    .eq('id', currentVehicleId)
-    .single();
-
-  if (error || !data) return;
-
-  document.getElementById("vehicleStatus").classList.remove("hidden");
-
-  updateStatus("inspection", data.inspection_date);
-  updateStatus("oc", data.insurance_oc_date);
-  updateStatus("ac", data.insurance_ac_date);
-}
-
-function updateStatus(type, dateValue) {
-
-  const dateEl = document.getElementById(
-    type === "inspection" ? "inspectionDate" :
-    type === "oc" ? "ocDate" :
-    "acDate"
-  );
-
-  const dotEl = document.getElementById(
-    type === "inspection" ? "inspectionDot" :
-    type === "oc" ? "ocDot" :
-    "acDot"
-  );
-
-  if (!dateValue) {
-    dateEl.innerText = "—";
-    dotEl.className = "status-dot";
-    return;
-  }
-
-  dateEl.innerText = dateValue;
-
-  const today = new Date();
-  const target = new Date(dateValue);
-
-  // różnica w dniach
-  const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-
-  if (diff <= 30) {
-    dotEl.className = "status-dot alert";
-  } else {
-    dotEl.className = "status-dot ok";
+    });
+  } catch (e) {
+    show('loadingView', false);
+    show('loginView', true);
+    setMessage('loginMessage', e.message, 'error');
   }
 }
 
-async function setDate(type) {
-
-  const value = prompt("Podaj datę (YYYY-MM-DD)");
-  if (!value) return;
-
-  const column =
-    type === "inspection" ? "inspection_date" :
-    type === "oc" ? "insurance_oc_date" :
-    "insurance_ac_date";
-
-  const { error } = await db
-    .from("vehicles")
-    .update({ [column]: value })
-    .eq("id", currentVehicleId);
-
-  if (!error) {
-    loadVehicleStatus();
-  }
-}
-      
+init();
 </script>
-
 </body>
 </html>
-
