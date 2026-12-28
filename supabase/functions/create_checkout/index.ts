@@ -3,7 +3,8 @@
 // Premium roczne: mode=subscription, istniejąca cena 24,99 zł/rok
 // z sekretu STRIPE_PRICE_ID (produkt „MotoServiceStory - Premium”);
 // STRIPE_PRICE_PREMIUM_YEAR, jeśli ustawiony, ma pierwszeństwo.
-// Założyciele: mode=payment, cena z STRIPE_PRICE_LIFETIME (49,99 zł raz).
+// Założyciele: mode=payment, cena z STRIPE_PRICE_LIFETIME (49,99 zł raz),
+// tylko dla pierwszych 50 kont (decyzja Kuby 2026-12-28).
 // Sesja powiązana z kontem: client_reference_id=user_id oraz metadata
 // {user_id, plan}; webhook rapid-processor nadaje Premium po płatności.
 // Sekrety wyłącznie z env. verify_jwt=false, JWT weryfikowany w kodzie
@@ -61,9 +62,36 @@ serve(async (req) => {
     // żeby subskrypcje i faktury trzymały się jednego customer.
     const { data: profile } = await supabase
       .from("profiles")
-      .select("stripe_customer_id")
+      .select("stripe_customer_id, plan, subscription_expires_at")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (plan === "lifetime") {
+      if (
+        profile?.plan === "premium" && !profile.subscription_expires_at
+      ) {
+        return errorResponse(
+          "Masz już Premium na zawsze — nie musisz kupować ponownie.",
+          409,
+        );
+      }
+      // Pula założycielska: pierwsze 50 kont z opłaconym lifetime
+      // (wiersze subscriptions plan='lifetime' zapisuje webhook).
+      const { data: lifetimeRows, error: countError } = await supabase
+        .from("subscriptions")
+        .select("user_id")
+        .eq("plan", "lifetime");
+      if (countError) throw new Error(countError.message);
+      const lifetimeCount = new Set(
+        (lifetimeRows ?? []).map((r: { user_id: string }) => r.user_id),
+      ).size;
+      if (lifetimeCount >= 50) {
+        return errorResponse(
+          "Pula Premium na zawsze wyczerpana. Dostępne jest Premium 24,99 zł/rok.",
+          409,
+        );
+      }
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: plan === "lifetime" ? "payment" : "subscription",
