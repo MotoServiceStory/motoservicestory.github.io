@@ -468,6 +468,48 @@ function authorLabel(report: {
   return "Warsztat";
 }
 
+// ---------------------------------------------------------------------------
+// Plan Premium (sprzedaż B2C: 24,99 zł/rok, założyciele 49,99 zł na zawsze)
+// Premium aktywne: plan='premium' i (brak daty końca = lifetime albo
+// data końca >= dziś). Data końca jest datą (kolumna date), więc Premium
+// działa do końca tego dnia włącznie.
+// ---------------------------------------------------------------------------
+
+interface ProfilePlan {
+  plan: string | null;
+  subscription_expires_at: string | null;
+}
+
+function isPremiumProfile(
+  profile: ProfilePlan | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!profile || profile.plan !== "premium") return false;
+  if (!profile.subscription_expires_at) return true; // lifetime
+  const today = now.toISOString().slice(0, 10);
+  return String(profile.subscription_expires_at).slice(0, 10) >= today;
+}
+
+/** Czy użytkownik ma aktywne Premium (odczyt profilu przez service_role). */
+async function userIsPremium(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("plan, subscription_expires_at")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) {
+    console.error("userIsPremium error:", error.message);
+    return false;
+  }
+  return isPremiumProfile(data as ProfilePlan | null);
+}
+
+const PREMIUM_REQUIRED_MESSAGE =
+  "Ta funkcja jest dostępna w Premium (24,99 zł/rok). Włącz Premium w aplikacji, aby kontynuować.";
+
 // ---- submit-entry/index.ts ----
 // submit-entry — zgłoszenie wpisu przez warsztat bez konta (kontrakt pkt 2).
 // POST {token, workshop_name, type, title, note, mileage, date}

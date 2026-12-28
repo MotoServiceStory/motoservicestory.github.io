@@ -24,6 +24,8 @@ const FUNCTIONS = [
   'create-workshop',
   'vehicle-transfer',
   'generate-vehicle-pdf-v2',
+  'create_checkout',
+  'rapid-processor',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)

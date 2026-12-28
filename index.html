@@ -46,6 +46,7 @@
       <button type="button" class="menu-btn" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="premium"><span class="menu-label">Premium · 24,99 zł/rok</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
     <p class="muted" id="accountInfo" style="margin-top:10px"></p>
@@ -107,6 +108,21 @@
     <button id="createWorkshopBtn">Utwórz warsztat / zmień PIN</button>
     <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
   
+  </section>
+
+  <section id="screen-premium" class="card screen hidden" data-screen="premium">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Premium</h2>
+    <p class="muted" id="planStatus">Plan darmowy (Free)</p>
+    <p class="muted">Free: 1 pojazd, wpisy właściciela i warsztatu, historia po kodzie QR,
+      terminy PT/OC/AC. Naklejkę QR drukujesz sam z aplikacji.</p>
+    <p class="muted">Premium za <strong>24,99 zł/rok</strong>: do 5 pojazdów, historia w PDF
+      dla kupującego i przekazanie pojazdu wraz z historią przy sprzedaży.</p>
+    <button id="buyPremiumBtn" class="primary">Kup Premium — 24,99 zł/rok</button>
+    <button id="buyLifetimeBtn" disabled>Założyciele: Premium na zawsze — 49,99 zł (wkrótce)</button>
+    <p class="muted">Płatność przez Stripe. Subskrypcję roczną możesz anulować w każdej chwili;
+      Premium działa wtedy do końca opłaconego okresu. Szczegóły: <a href="oferta.html">oferta</a>.</p>
+    <p id="premiumMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-vehicleMenu" class="card screen hidden" data-screen="vehicleMenu">
@@ -202,6 +218,9 @@
       <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
       <p class="qr-link" id="qrLink"></p>
     </div>
+    <button id="stickerBtn" class="primary">Pobierz naklejkę do druku</button>
+    <p class="muted">Plik PNG z kodem QR i nazwą pojazdu. Wydrukuj na folii wodoodpornej
+      (w domu albo w punkcie druku) i przyklej pod siedzeniem.</p>
     <div class="btn-row">
       <button id="copyLinkBtn" class="small">Kopiuj link</button>
       <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
@@ -241,6 +260,7 @@
 </main>
 
 <footer class="footer-links">
+  <a href="oferta.html">Oferta</a>|
   <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a>|
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
@@ -264,11 +284,12 @@ var currentUser = null;
 var vehicles = [];
 var currentVehicle = null;
 var reports = [];
+var profile = null;
 
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
-  ['home', 'addVehicle', 'accept', 'workshop', 'vehicleMenu',
+  ['home', 'addVehicle', 'accept', 'workshop', 'premium', 'vehicleMenu',
    'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
 
@@ -388,6 +409,7 @@ function daysFromNow(days) {
 }
 
 function demoData() {
+  profile = { plan: 'premium', subscription_expires_at: null };
   vehicles = [
     {
       id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: null,
@@ -516,7 +538,56 @@ function enterApp(user) {
   if (DEMO) $('logoutBtn').querySelector('.menu-label').textContent = 'Zakończ demo';
   nav.reset('home');
   showScreen('home');
+  loadProfile();
   loadVehicles();
+  handlePaymentReturn();
+}
+
+/* ---------------- plan Premium ---------------- */
+async function loadProfile() {
+  if (DEMO) { renderPlan(); return; }
+  var result = await db.from('profiles')
+    .select('plan, subscription_expires_at')
+    .eq('id', currentUser.id)
+    .maybeSingle();
+  if (!result.error && result.data) profile = result.data;
+  renderPlan();
+}
+
+function renderPlan() {
+  $('planStatus').textContent = L.planLabel(profile) +
+    ' · pojazdy: ' + vehicles.length + '/' + L.vehicleLimit(profile);
+}
+
+function handlePaymentReturn() {
+  var payment = params.get('payment');
+  if (payment === 'success') {
+    showScreen('premium');
+    setMessage('premiumMessage',
+      'Płatność przyjęta. Premium włącza się automatycznie — jeśli status się nie zmienił, odśwież stronę za chwilę.',
+      'success');
+    setTimeout(loadProfile, 3000);
+  } else if (payment === 'cancel') {
+    showScreen('premium');
+    setMessage('premiumMessage', 'Płatność anulowana. Nic nie zostało pobrane.', 'info');
+  }
+}
+
+async function buyPremium(plan, button) {
+  if (DEMO) {
+    setMessage('premiumMessage', 'W trybie demo płatności są wyłączone.', 'info');
+    return;
+  }
+  busy(button, true, 'Przekierowanie do płatności…');
+  setMessage('premiumMessage', '');
+  try {
+    var data = await callFunction('create_checkout', { plan: plan }, true);
+    if (!data.url) throw new Error('Nie udało się rozpocząć płatności.');
+    window.location.href = data.url;
+  } catch (e) {
+    setMessage('premiumMessage', e.message, 'error');
+    busy(button, false);
+  }
 }
 
 /* ---------------- pojazdy ---------------- */
@@ -539,6 +610,7 @@ async function loadVehicles() {
 }
 
 function renderVehicles() {
+  renderPlan();
   var list = $('vehicleList');
   list.replaceChildren();
   if (!vehicles.length) {
@@ -583,6 +655,13 @@ async function addVehicle() {
     if (check.errors.vin) setFieldError('newVehicleVin', check.errors.vin);
     return;
   }
+  if (!DEMO && !L.canAddVehicle(profile, vehicles.length)) {
+    setMessage('addVehicleMessage',
+      'Masz już ' + vehicles.length + ' pojazd(y) — limit planu darmowego to 1. ' +
+      'Włącz Premium (24,99 zł/rok), aby dodać kolejny (do 5).', 'error');
+    showScreen('premium');
+    return;
+  }
   busy($('addVehicleBtn'), true, 'Dodawanie…');
   try {
     if (DEMO) {
@@ -609,7 +688,10 @@ async function addVehicle() {
     setMessage('vehicleListMessage', 'Pojazd dodany. Wybierz go z listy.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('addVehicleMessage', 'Nie udało się dodać pojazdu. Spróbuj ponownie.', 'error');
+    setMessage('addVehicleMessage',
+      String(e.message || '').indexOf('PREMIUM_LIMIT') !== -1
+        ? 'Limit pojazdów dla Twojego planu został osiągnięty. Włącz Premium (24,99 zł/rok), aby dodać kolejny.'
+        : 'Nie udało się dodać pojazdu. Spróbuj ponownie.', 'error');
   } finally {
     busy($('addVehicleBtn'), false);
   }
@@ -681,6 +763,45 @@ function renderQr() {
     setMessage('qrMessage', 'Nie udało się wygenerować kodu QR.', 'error');
   }
   $('qrLink').textContent = url;
+}
+
+function downloadSticker() {
+  if (!currentVehicle) return;
+  try {
+    var qr = $('qrCanvas');
+    var canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1180;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#111111';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText('Moto Service Story', 450, 90);
+    ctx.font = '36px sans-serif';
+    ctx.fillText('Historia serwisowa pojazdu', 450, 145);
+    ctx.drawImage(qr, 90, 190, 720, 720);
+    ctx.font = 'bold 44px sans-serif';
+    var name = String(currentVehicle.name || 'Pojazd').slice(0, 34);
+    ctx.fillText(name, 450, 985);
+    ctx.font = '32px sans-serif';
+    ctx.fillText('Zeskanuj kod, aby zobaczyć historię', 450, 1045);
+    ctx.fillText('i dodać wpis serwisowy.', 450, 1090);
+    ctx.font = '26px sans-serif';
+    ctx.fillStyle = '#555555';
+    ctx.fillText('Wydrukuj na folii wodoodpornej, przyklej pod siedzeniem.', 450, 1145);
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'naklejka-qr-' + name.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setMessage('qrMessage', 'Naklejka pobrana. Wydrukuj ją na folii wodoodpornej.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('qrMessage', 'Nie udało się przygotować naklejki. Spróbuj ponownie.', 'error');
+  }
 }
 
 async function copyLink() {
@@ -965,6 +1086,12 @@ async function addOwnerEntry() {
 /* ---------------- PDF ---------------- */
 async function downloadPdf() {
   if (!currentVehicle) return;
+  if (!DEMO && !L.premiumFeatureAllowed('pdf', profile)) {
+    setMessage('pdfMessage',
+      'Historia w PDF jest dostępna w Premium (24,99 zł/rok).', 'error');
+    showScreen('premium');
+    return;
+  }
   if (DEMO) {
     setMessage('pdfMessage', 'W trybie demo PDF nie jest generowany — to tylko dane przykładowe.', 'info');
     return;
@@ -1010,6 +1137,12 @@ async function downloadPdf() {
 /* ---------------- przekazanie pojazdu ---------------- */
 async function createTransfer() {
   if (!currentVehicle) return;
+  if (!DEMO && !L.premiumFeatureAllowed('transfer', profile)) {
+    setMessage('transferMessage',
+      'Przekazanie pojazdu z historią jest dostępne w Premium (24,99 zł/rok).', 'error');
+    showScreen('premium');
+    return;
+  }
   busy($('createTransferBtn'), true, 'Generowanie…');
   setMessage('transferMessage', '');
   try {
@@ -1148,6 +1281,9 @@ function bindEvents() {
     $(id).addEventListener('change', renderDeadlineStates);
   });
   $('copyLinkBtn').addEventListener('click', copyLink);
+  $('stickerBtn').addEventListener('click', downloadSticker);
+  $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
+  $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });
   $('rotateTokenBtn').addEventListener('click', rotateToken);
   $('pdfBtn').addEventListener('click', downloadPdf);
   $('addEntryBtn').addEventListener('click', addOwnerEntry);

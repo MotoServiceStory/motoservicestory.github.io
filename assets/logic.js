@@ -451,8 +451,57 @@
     };
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Plan Free / Premium (sprzedaż B2C)                                  */
+  /* Free: 1 pojazd. Premium 24,99 zł/rok: do 5 pojazdów, PDF historii,  */
+  /* przekazanie pojazdu. Założyciele: 49,99 zł na zawsze. Limit tylko   */
+  /* na dodawanie nowych pojazdów — istniejące zawsze zostają.           */
+  /* ------------------------------------------------------------------ */
+  var PRICING = {
+    premiumYearPln: 24.99,
+    lifetimePln: 49.99,
+    freeVehicleLimit: 1,
+    premiumVehicleLimit: 5
+  };
+
+  /* profile: {plan, subscription_expires_at} albo null. */
+  function isPremium(profile, now) {
+    if (!profile || profile.plan !== 'premium') return false;
+    if (!profile.subscription_expires_at) return true; // lifetime
+    return String(profile.subscription_expires_at).slice(0, 10) >= todayString(now);
+  }
+
+  function vehicleLimit(profile, now) {
+    return isPremium(profile, now)
+      ? PRICING.premiumVehicleLimit
+      : PRICING.freeVehicleLimit;
+  }
+
+  function canAddVehicle(profile, vehicleCount, now) {
+    return Number(vehicleCount || 0) < vehicleLimit(profile, now);
+  }
+
+  /* Funkcje Premium: 'pdf' i 'transfer'. Reszta (wpisy, QR, PT/OC/AC,
+     akceptacja) jest darmowa dla każdego. */
+  function premiumFeatureAllowed(feature, profile, now) {
+    if (feature !== 'pdf' && feature !== 'transfer') return true;
+    return isPremium(profile, now);
+  }
+
+  function planLabel(profile, now) {
+    if (!isPremium(profile, now)) return 'Plan darmowy (Free)';
+    if (!profile.subscription_expires_at) return 'Premium na zawsze';
+    return 'Premium do ' + formatDate(profile.subscription_expires_at);
+  }
+
   return {
     LIMITS: LIMITS,
+    PRICING: PRICING,
+    isPremium: isPremium,
+    vehicleLimit: vehicleLimit,
+    canAddVehicle: canAddVehicle,
+    premiumFeatureAllowed: premiumFeatureAllowed,
+    planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,
     STATUS_LABELS: STATUS_LABELS,
     AUTHOR_LABELS: AUTHOR_LABELS,

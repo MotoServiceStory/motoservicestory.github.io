@@ -19,6 +19,8 @@ import {
   randomTransferCode,
   requirePost,
   requireUser,
+  userIsPremium,
+  PREMIUM_REQUIRED_MESSAGE,
   type SupabaseClient,
   transferCodeHash,
 } from "../_shared/helpers.ts";
@@ -79,6 +81,12 @@ serve(async (req) => {
 
       const owned = await findOwnedVehicle(supabase, vehicleId, user.id);
       if (!owned.ok) return errorResponse(owned.error, owned.status);
+
+      // Przekazanie pojazdu z historią to funkcja Premium (sprzedający).
+      // Anulowanie kodu i przyjęcie pojazdu przez kupującego są darmowe.
+      if (action === "create" && !(await userIsPremium(supabase, user.id))) {
+        return errorResponse(PREMIUM_REQUIRED_MESSAGE, 403);
+      }
 
       if (action === "cancel") {
         const { error } = await supabase

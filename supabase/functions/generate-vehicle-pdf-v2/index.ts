@@ -25,6 +25,8 @@ import {
   parseJsonBody,
   requirePost,
   requireUser,
+  userIsPremium,
+  PREMIUM_REQUIRED_MESSAGE,
   transliteratePolish,
   type VehicleRow,
 } from "../_shared/helpers.ts";
@@ -103,6 +105,12 @@ serve(async (req) => {
         return errorResponse("Nie znaleziono pojazdu.", 404);
       }
       vehicle = data as VehicleRow;
+    }
+
+    // PDF historii to funkcja Premium właściciela pojazdu (także przez QR:
+    // kupujący pobiera PDF, gdy sprzedający ma Premium).
+    if (!(await userIsPremium(supabase, vehicle.user_id))) {
+      return errorResponse(PREMIUM_REQUIRED_MESSAGE, 403);
     }
 
     // --- Historia: tylko approved+disputed, błędy jawne -------------------

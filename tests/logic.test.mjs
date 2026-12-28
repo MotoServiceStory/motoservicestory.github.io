@@ -489,3 +489,59 @@ test('createNavigator: zły ekran startowy spada na pierwszy z listy', () => {
   const nav = L.createNavigator(['history', 'pin'], 'brak');
   assert.equal(nav.current(), 'history');
 });
+
+
+/* ------------------------------------------------------------------ */
+/* Plan Free / Premium i ceny                                          */
+/* ------------------------------------------------------------------ */
+
+test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, limity 1/5', () => {
+  assert.equal(L.PRICING.premiumYearPln, 24.99);
+  assert.equal(L.PRICING.lifetimePln, 49.99);
+  assert.equal(L.PRICING.freeVehicleLimit, 1);
+  assert.equal(L.PRICING.premiumVehicleLimit, 5);
+});
+
+test('isPremium: free, premium aktywne, wygasłe i lifetime', () => {
+  const now = new Date(2026, 11, 28);
+  assert.equal(L.isPremium(null, now), false);
+  assert.equal(L.isPremium({ plan: 'free', subscription_expires_at: null }, now), false);
+  assert.equal(L.isPremium({ plan: 'premium', subscription_expires_at: '2027-12-28' }, now), true);
+  assert.equal(L.isPremium({ plan: 'premium', subscription_expires_at: '2026-12-28' }, now), true);
+  assert.equal(L.isPremium({ plan: 'premium', subscription_expires_at: '2026-12-27' }, now), false);
+  assert.equal(L.isPremium({ plan: 'premium', subscription_expires_at: null }, now), true);
+});
+
+test('canAddVehicle: Free 1 pojazd, Premium 5, istniejące ponad limit zostają', () => {
+  const now = new Date(2026, 11, 28);
+  const free = { plan: 'free' };
+  const premium = { plan: 'premium', subscription_expires_at: null };
+  assert.equal(L.canAddVehicle(free, 0, now), true);
+  assert.equal(L.canAddVehicle(free, 1, now), false);
+  assert.equal(L.canAddVehicle(free, 3, now), false); // nie dodaje, ale nic nie traci
+  assert.equal(L.canAddVehicle(premium, 4, now), true);
+  assert.equal(L.canAddVehicle(premium, 5, now), false);
+  assert.equal(L.vehicleLimit(free, now), 1);
+  assert.equal(L.vehicleLimit(premium, now), 5);
+});
+
+test('premiumFeatureAllowed: PDF i przekazanie tylko Premium, reszta free', () => {
+  const now = new Date(2026, 11, 28);
+  const free = { plan: 'free' };
+  const premium = { plan: 'premium', subscription_expires_at: '2027-01-01' };
+  assert.equal(L.premiumFeatureAllowed('pdf', free, now), false);
+  assert.equal(L.premiumFeatureAllowed('transfer', free, now), false);
+  assert.equal(L.premiumFeatureAllowed('pdf', premium, now), true);
+  assert.equal(L.premiumFeatureAllowed('transfer', premium, now), true);
+  assert.equal(L.premiumFeatureAllowed('entry', free, now), true);
+  assert.equal(L.premiumFeatureAllowed('qr', free, now), true);
+});
+
+test('planLabel: opis planu dla użytkownika', () => {
+  const now = new Date(2026, 11, 28);
+  assert.equal(L.planLabel({ plan: 'free' }, now), 'Plan darmowy (Free)');
+  assert.equal(L.planLabel({ plan: 'premium', subscription_expires_at: null }, now), 'Premium na zawsze');
+  assert.equal(
+    L.planLabel({ plan: 'premium', subscription_expires_at: '2027-12-28' }, now),
+    'Premium do 28.12.2027');
+});

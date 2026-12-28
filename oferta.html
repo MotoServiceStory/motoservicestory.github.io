@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Service Story — historia serwisowa pod kodem QR</title>
+<meta name="description" content="Historia serwisowa motocykla i auta pod kodem QR pod siedzeniem. Mechanik dopisuje naprawę w 30 sekund, kupujący widzi całą historię. Free na start, Premium 24,99 zł/rok.">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .hero { text-align: center; padding: 10px 4px 2px; }
+  .hero h2 { font-size: 21px; line-height: 1.25; }
+  .steps { display: grid; gap: 8px; }
+  .step { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .step strong { display: block; margin-bottom: 2px; }
+  .plans { display: grid; gap: 8px; }
+  .plan { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .plan.premium { border-color: var(--accent); }
+  .price { font-size: 22px; font-weight: 700; }
+  .plan ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .cta { display: block; text-align: center; text-decoration: none; padding: 13px; border-radius: 12px;
+         background: var(--accent); color: #0a0f14; font-weight: 700; margin: 10px 0 4px; }
+  details { border-top: 1px solid var(--line); padding: 9px 2px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Moto Service Story</h1>
+<p class="tagline">Historia serwisowa pojazdu pod kodem QR</p>
+
+<section class="card">
+  <div class="hero">
+    <h2>Koniec z kartkami po naprawach.<br>Cała historia pod siedzeniem.</h2>
+    <p class="muted">Naklejka z kodem QR pod siedzeniem motocykla (albo w aucie).
+      Mechanik skanuje i dopisuje naprawę w 30 sekund. Przy sprzedaży pokazujesz
+      kupującemu całą historię zamiast szukać papierów.</p>
+  </div>
+  <a class="cta" href="./">Załóż darmowe konto</a>
+  <p class="muted" style="text-align:center">Bez karty. Naklejkę drukujesz sam z aplikacji.</p>
+</section>
+
+<section class="card">
+  <h2>Jak to działa</h2>
+  <div class="steps">
+    <div class="step"><strong>1. Dodaj pojazd i wydrukuj naklejkę</strong>
+      Zakładasz konto, dodajesz motocykl lub auto i pobierasz gotowy plik naklejki QR.
+      Drukujesz na folii wodoodpornej i przyklejasz pod siedzeniem.</div>
+    <div class="step"><strong>2. Mechanik skanuje i dopisuje wpis</strong>
+      Warsztat z własnym PIN-em dodaje wpis od razu, podpisany nazwą warsztatu.
+      Warsztat bez konta zgłasza wpis, a Ty go akceptujesz. Własne naprawy dopisujesz sam.</div>
+    <div class="step"><strong>3. Historia zostaje z pojazdem</strong>
+      Każdy, kto zeskanuje kod, widzi historię. W Premium pobierzesz ją w PDF
+      i przekażesz pojazd wraz z historią nowemu właścicielowi.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Cennik</h2>
+  <div class="plans">
+    <div class="plan">
+      <strong>Free</strong>
+      <div class="price">0 zł</div>
+      <ul>
+        <li>1 pojazd</li>
+        <li>wpisy właściciela i warsztatu</li>
+        <li>historia po kodzie QR</li>
+        <li>terminy PT / OC / AC</li>
+        <li>naklejka QR do samodzielnego wydruku</li>
+      </ul>
+    </div>
+    <div class="plan premium">
+      <strong>Premium</strong>
+      <div class="price">24,99 zł <small>/ rok</small></div>
+      <ul>
+        <li>do 5 pojazdów</li>
+        <li>historia w PDF dla kupującego</li>
+        <li>przekazanie pojazdu wraz z historią przy sprzedaży</li>
+        <li>wszystko z planu Free</li>
+      </ul>
+      <a class="cta" href="./">Włącz Premium w aplikacji</a>
+      <p class="muted">Płatność przez Stripe. Subskrypcję możesz anulować w każdej chwili —
+        Premium działa wtedy do końca opłaconego okresu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Częste pytania</h2>
+  <details>
+    <summary>Czy muszę kupować naklejkę?</summary>
+    <p>Nie. Aplikacja generuje gotowy plik naklejki z kodem QR Twojego pojazdu.
+      Wydrukuj go w domu albo w punkcie druku na folii wodoodpornej i przyklej pod siedzeniem.</p>
+  </details>
+  <details>
+    <summary>Kto może dopisywać wpisy?</summary>
+    <p>Ty jako właściciel oraz warsztat. Warsztat z własnym PIN-em dodaje wpis od razu,
+      podpisany nazwą warsztatu. Wpis warsztatu bez konta trafia do historii dopiero
+      po Twojej akceptacji. Wpis, z którym się nie zgadzasz, oznaczasz jako sporny —
+      zostaje widoczny wraz z Twoim powodem.</p>
+  </details>
+  <details>
+    <summary>Co widzi osoba skanująca kod QR?</summary>
+    <p>Historię serwisową pojazdu: daty, przebiegi, rodzaje usług i autorów wpisów.
+      Nie widzi Twoich danych konta ani terminów PT/OC/AC.</p>
+  </details>
+  <details>
+    <summary>Co się dzieje przy sprzedaży pojazdu?</summary>
+    <p>W Premium generujesz jednorazowy kod przekazania. Kupujący wpisuje go na swoim
+      koncie i pojazd wraz z całą historią przechodzi do niego. Naklejka może zostać ta sama.</p>
+  </details>
+  <details>
+    <summary>Czy działa też dla auta?</summary>
+    <p>Tak. Dodajesz auto tak samo jak motocykl, a naklejkę przyklejasz np. w schowku
+      albo na słupku drzwi.</p>
+  </details>
+  <details>
+    <summary>Jak anulować Premium?</summary>
+    <p>Subskrypcję roczną anulujesz w każdej chwili; Premium pozostaje aktywne
+      do końca opłaconego okresu, a Twoje pojazdy i historia zostają na koncie.</p>
+  </details>
+</section>
+
+<footer class="footer-links">
+  <a href="./">Aplikacja</a>|
+  <a href="regulamin.html">Regulamin</a>|
+  <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+</footer>
+
+</body>
+</html>
