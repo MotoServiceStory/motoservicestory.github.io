@@ -43,6 +43,10 @@ assets/qrcode.js            generowanie kodu QR lokalnie w przeglądarce
 docs/kontrakt-pilot.md      kontrakt pilota: dane, API, frontend, testy
 docs/model-bezpieczenstwa.md  model bezpieczeństwa i wpisów, stan obecny
 docs/wdrozenie.md           kolejność wdrożenia pilota i cofnięcia
+docs/wdrozenie-kroki.md     dokładne kroki wdrożenia w panelach Supabase/GitHub
+docs/sql/                   backup przed migracją i weryfikacja po migracji
+supabase/functions-panel/   jednoplikowe funkcje do wklejenia w panelu
+                            (generowane: node tools/build-panel-functions.mjs)
 docs/instrukcja-mechanika.md  jedna strona dla mechanika warsztatu pilotażowego
 supabase/migrations/        0000_baseline.sql (rekonstrukcja stanu z panelu,
                             NIE wykonywać na produkcji),

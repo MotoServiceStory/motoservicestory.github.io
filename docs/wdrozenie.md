@@ -1,8 +1,11 @@
 # Wdrożenie pilota Moto Service Story
 
 Status: procedura przygotowana lokalnie 2026-12-28. **Nic z pilota nie
-zostało jeszcze wdrożone.** Każde wdrożenie, publikacja i kasowanie
-danych wymaga osobnej zgody Kuby. Migrację, funkcje i frontend wdrażamy
+zostało jeszcze wdrożone.** Kuba zatwierdził demo i wdrożenie
+2026-12-28 („Jest super. Możemy wprowadzać full opcje.”). Dokładna
+lista kroków dla wykonawcy w panelach: `docs/wdrozenie-kroki.md`
+(backup/weryfikacja SQL w `docs/sql/`, jednoplikowe funkcje do
+wklejenia w panelu w `supabase/functions-panel/`). Migrację, funkcje i frontend wdrażamy
 razem, w jednym oknie — zaostrzenie RLS celowo wyłącza stary frontend
 i starą funkcję `add-public-entry`.
 
@@ -142,18 +145,15 @@ Wdrożyć funkcje: `add-workshop-entry`, `submit-entry`, `review-entry`,
   odwołanie wszystkich PIN-ów naraz (potem każdy warsztat ustawia PIN
   od nowa).
 
-## Decyzje pozostałe dla Kuby
+## Decyzje przyjęte do wdrożenia (Kuba może zmienić)
 
-1. **Osierocone wpisy** (2 szt. wskazujące usunięty pojazd): przypisać
-   do właściwego pojazdu, zarchiwizować poza historią czy usunąć
-   (usunięcie po eksporcie i osobnym „tak”). Dopiero potem
-   `VALIDATE CONSTRAINT service_reports_vehicle_fk` i ograniczeń
-   `NOT VALID`. Los pozostałych istniejących wpisów testowych
-   (dostały `approved`/`owner`) — też do decyzji.
-2. **Brak kasowania wpisów**: w pilocie właściciel nie kasuje wpisu,
-   tylko oznacza go jako sporny z powodem; usunięcie (np. dane osobowe
-   we wpisie) to ręczna procedura z audytem. Do opisania w regulaminie
-   i potwierdzenia, czy taki model zostaje na stałe.
+1. **Osierocone wpisy archiwizujemy, nie kasujemy** — po smoke teście
+   przenosimy je do `service_reports_archive` i dopiero potem
+   `VALIDATE CONSTRAINT` (dokładny SQL w `docs/wdrozenie-kroki.md`,
+   krok 9). Pozostałe wpisy testowe (`approved`/`owner`) zostają.
+2. **Brak kasowania wpisów**: właściciel oznacza wpis jako sporny
+   z powodem; usunięcie (np. dane osobowe we wpisie) to ręczna
+   procedura z audytem. Do opisania w regulaminie.
 3. **Zakres publicznego podglądu**: dziś po tokenie QR widać nazwę
    i model pojazdu, przebieg oraz wpisy approved+disputed z notatkami
    i podpisami warsztatów; nie widać VIN, PT/OC/AC, danych właściciela
@@ -167,5 +167,5 @@ Wdrożyć funkcje: `add-workshop-entry`, `submit-entry`, `review-entry`,
 5. **Nazwa**: „Moto Service Story” — zostaje, czy zmieniamy przed
    pokazaniem warsztatowi/klientom (nazwa wpływa na naklejki, regulamin
    i ewentualną domenę).
-6. Dodatkowo otwarte z kontraktu: czy pilotaż dla warsztatu jest
-   w pełni darmowy i kiedy wraca limit FREE/płatności Stripe.
+6. **Pilot darmowy**: paywall i limit FREE wyłączone; powrót płatności
+   Stripe to osobna decyzja po pilotażu.

@@ -5,6 +5,11 @@ Status: kod pilota zbudowany lokalnie 2026-12-28 wg
 z migracją `0001_security_redesign.sql` i nowym frontendem, w jednym
 oknie, po zgodzie Kuby i teście na kopii bazy.
 
+Do wdrożenia z panelu Supabase służą jednoplikowe wersje
+`supabase/functions-panel/<nazwa>.ts` (helpery wbudowane, generowane
+komendą `node tools/build-panel-functions.mjs`); kroki deployu:
+`docs/wdrozenie-kroki.md`.
+
 Wszystkie funkcje pilota: POST, JSON, CORS `*`, błędy
 `{error: "komunikat po polsku"}` bez szczegółów bazy. Wspólny kod:
 `_shared/helpers.ts` (CORS, odpowiedzi, walidacja pól wpisu, HMAC

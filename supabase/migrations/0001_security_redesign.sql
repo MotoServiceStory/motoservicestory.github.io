@@ -7,9 +7,11 @@
 -- ma tylko service_reports).
 --
 -- OSTRZEŻENIA WDROŻENIOWE (obowiązują przed wykonaniem na produkcji):
--- * Najpierw eksport/backup bazy i test tej migracji na kopii bazy.
---   Środowisko budowy nie miało Postgresa — migracja nie była wykonana
---   na żywej bazie, tylko zweryfikowana statycznie.
+-- * Najpierw eksport/backup bazy (docs/sql/backup-przed-migracja.sql).
+--   Migracja zweryfikowana na lokalnym Postgresie (PGlite, 30/30,
+--   tests/migration-check.mjs) i idempotentna, ale nie wykonana na
+--   kopii prawdziwego projektu Supabase — weryfikacja po wykonaniu:
+--   docs/sql/weryfikacja-po-migracji.sql.
 -- * Wdrażać RAZEM z nowym frontendem i Edge Functions pilota, w jednym
 --   oknie: zaostrzenie RLS celowo wyłącza stary public.html (anonimowy
 --   SELECT/INSERT do service_reports) i starą funkcję add-public-entry
