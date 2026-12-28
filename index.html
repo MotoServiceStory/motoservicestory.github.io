@@ -38,14 +38,23 @@
 <!-- ===================== APLIKACJA ===================== -->
 <main id="appView" class="hidden">
 
-  <!-- Lista pojazdów -->
-  <section id="vehicleListView" class="card">
-    <h2>Twoje pojazdy</h2>
-    <div id="vehicleList"></div>
+  <section id="screen-home" class="card screen" data-screen="home">
+    <h2 class="screen-title">Twoje pojazdy</h2>
+    <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
+    <nav class="menu-list" aria-label="Opcje konta">
+      <button type="button" class="menu-btn" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+    <p class="muted" id="accountInfo" style="margin-top:24px"></p>
+    <button id="logoutBtn" class="danger">Wyloguj się</button>
+  </section>
 
-    <h3 style="margin-top:24px">Dodaj pojazd</h3>
-    <label for="newVehicleName">Nazwa pojazdu</label>
+  <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Dodaj pojazd</h2>
+<label for="newVehicleName">Nazwa pojazdu</label>
     <input id="newVehicleName" type="text" maxlength="80" placeholder="np. Mój motocykl">
     <p class="field-error" id="err-newVehicleName"></p>
 
@@ -63,12 +72,13 @@
 
     <button id="addVehicleBtn" class="primary">Dodaj pojazd</button>
     <p id="addVehicleMessage" class="message" role="status" aria-live="polite"></p>
+  
   </section>
 
-  <!-- Przyjęcie pojazdu kodem -->
-  <section class="card">
-    <h2>Przyjmij pojazd kodem</h2>
-    <p class="muted">Kupujesz pojazd z historią w Moto Service Story? Wpisz kod przekazania
+  <section id="screen-accept" class="card screen hidden" data-screen="accept">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Przyjmij pojazd</h2>
+<p class="muted">Kupujesz pojazd z historią w Moto Service Story? Wpisz kod przekazania
       otrzymany od sprzedającego, a pojazd wraz z historią przejdzie na Twoje konto.</p>
     <label for="acceptCodeInput">Kod przekazania (10 znaków)</label>
     <input id="acceptCodeInput" type="text" maxlength="10" autocomplete="off"
@@ -76,12 +86,13 @@
     <p class="field-error" id="err-acceptCodeInput"></p>
     <button id="acceptVehicleBtn">Przyjmij pojazd</button>
     <p id="acceptMessage" class="message" role="status" aria-live="polite"></p>
+  
   </section>
 
-  <!-- Warsztat i PIN -->
-  <section class="card">
-    <h2>Warsztat i PIN</h2>
-    <p class="muted">Masz warsztat? Utwórz go i ustaw 6-cyfrowy PIN. Mechanik po zeskanowaniu
+  <section id="screen-workshop" class="card screen hidden" data-screen="workshop">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Mój warsztat</h2>
+<p class="muted">Masz warsztat? Utwórz go i ustaw 6-cyfrowy PIN. Mechanik po zeskanowaniu
       kodu QR pojazdu wpisze tylko PIN, a wpis trafi do historii od razu, podpisany nazwą warsztatu.
       Ponowne wysłanie formularza z nowym PIN-em zmienia PIN istniejącego warsztatu.</p>
     <label for="workshopNameInput">Nazwa warsztatu</label>
@@ -95,55 +106,43 @@
 
     <button id="createWorkshopBtn">Utwórz warsztat / zmień PIN</button>
     <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
+  
   </section>
 
-  <!-- Widok pojazdu -->
-  <section id="vehicleView" class="card hidden">
-    <button id="backBtn" class="ghost small">← Wróć do listy pojazdów</button>
-    <h2 id="vehicleTitle" style="margin-top:14px"></h2>
+  <section id="screen-vehicleMenu" class="card screen hidden" data-screen="vehicleMenu">
+    <button type="button" class="back-btn" data-back>← Wróć do listy pojazdów</button>
+    <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
+    <nav class="menu-list" aria-label="Zadania pojazdu">
+      <button type="button" class="menu-btn" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Wpisy do akceptacji <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">Terminy PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod QR</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
 
-    <h3>Terminy PT / OC / AC</h3>
-    <div class="deadline-row">
-      <span class="kind">PT</span>
-      <input type="date" id="inspectionInput" aria-label="Data ważności przeglądu technicznego">
-      <span class="deadline-state none" id="inspectionState"></span>
-    </div>
-    <div class="deadline-row">
-      <span class="kind">OC</span>
-      <input type="date" id="ocInput" aria-label="Data ważności ubezpieczenia OC">
-      <span class="deadline-state none" id="ocState"></span>
-    </div>
-    <div class="deadline-row">
-      <span class="kind">AC</span>
-      <input type="date" id="acInput" aria-label="Data ważności ubezpieczenia AC">
-      <span class="deadline-state none" id="acState"></span>
-    </div>
-    <button id="saveDeadlinesBtn">Zapisz terminy</button>
-    <p id="deadlinesMessage" class="message" role="status" aria-live="polite"></p>
+  <section id="screen-history" class="card screen hidden" data-screen="history">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Historia pojazdu</h2>
+    <div id="historyList"></div>
+    <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <h3 style="margin-top:28px">Kod QR pojazdu</h3>
-    <p class="muted">Naklejka z tym kodem (np. pod siedzeniem) prowadzi do publicznej historii
-      pojazdu. Kod generowany jest lokalnie w Twojej przeglądarce.</p>
-    <div class="qr-box">
-      <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
-      <p class="qr-link" id="qrLink"></p>
-    </div>
-    <div class="btn-row">
-      <button id="copyLinkBtn" class="small">Kopiuj link</button>
-      <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
-    </div>
-    <p class="muted">Nowy kod unieważnia poprzednią naklejkę — przyda się po sprzedaży
-      albo gdy link trafił w niepowołane ręce.</p>
-    <p id="qrMessage" class="message" role="status" aria-live="polite"></p>
+  <section id="screen-pending" class="card screen hidden" data-screen="pending">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Wpisy do akceptacji</h2>
+    <p class="screen-intro">Zgłoszenia warsztatów bez konta. Zaakceptuj tylko usługi, które faktycznie się odbyły.</p>
+    <div id="pendingList"></div>
+    <p id="pendingMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <div class="btn-row">
-      <button id="pdfBtn" class="primary">Pobierz historię (PDF)</button>
-    </div>
-    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
-
-    <h3 style="margin-top:28px">Dodaj wpis właściciela</h3>
-    <label for="entryType">Rodzaj usługi</label>
+  <section id="screen-addEntry" class="card screen hidden" data-screen="addEntry">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Dodaj wpis</h2>
+<label for="entryType">Rodzaj usługi</label>
     <select id="entryType"></select>
     <p class="field-error" id="err-entryType"></p>
 
@@ -166,12 +165,66 @@
     <button id="addEntryBtn" class="primary">Zapisz wpis</button>
     <p id="entryMessage" class="message" role="status" aria-live="polite"></p>
 
-    <h3 style="margin-top:28px">Historia pojazdu <span id="pendingInfo" class="badge badge-pending hidden"></span></h3>
-    <div id="historyList"></div>
-    <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
+    
+    <button type="button" class="ghost" data-go="history" data-replace="1">Zobacz historię</button>
+  </section>
 
-    <h3 style="margin-top:28px">Przekaż pojazd nowemu właścicielowi</h3>
-    <p class="muted">Wygeneruj jednorazowy kod ważny 7 dni i podaj go kupującemu.
+  <section id="screen-deadlines" class="card screen hidden" data-screen="deadlines">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Terminy PT / OC / AC</h2>
+<div class="deadline-row">
+      <span class="kind">PT</span>
+      <input type="date" id="inspectionInput" aria-label="Data ważności przeglądu technicznego">
+      <span class="deadline-state none" id="inspectionState"></span>
+    </div>
+    <div class="deadline-row">
+      <span class="kind">OC</span>
+      <input type="date" id="ocInput" aria-label="Data ważności ubezpieczenia OC">
+      <span class="deadline-state none" id="ocState"></span>
+    </div>
+    <div class="deadline-row">
+      <span class="kind">AC</span>
+      <input type="date" id="acInput" aria-label="Data ważności ubezpieczenia AC">
+      <span class="deadline-state none" id="acState"></span>
+    </div>
+    <button id="saveDeadlinesBtn">Zapisz terminy</button>
+    <p id="deadlinesMessage" class="message" role="status" aria-live="polite"></p>
+
+    
+  </section>
+
+  <section id="screen-qr" class="card screen hidden" data-screen="qr">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Kod QR pojazdu</h2>
+<p class="muted">Naklejka z tym kodem (np. pod siedzeniem) prowadzi do publicznej historii
+      pojazdu. Kod generowany jest lokalnie w Twojej przeglądarce.</p>
+    <div class="qr-box">
+      <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
+      <p class="qr-link" id="qrLink"></p>
+    </div>
+    <div class="btn-row">
+      <button id="copyLinkBtn" class="small">Kopiuj link</button>
+      <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
+    </div>
+    <p class="muted">Nowy kod unieważnia poprzednią naklejkę — przyda się po sprzedaży
+      albo gdy link trafił w niepowołane ręce.</p>
+    <p id="qrMessage" class="message" role="status" aria-live="polite"></p>
+
+    
+  </section>
+
+  <section id="screen-pdf" class="card screen hidden" data-screen="pdf">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Historia w PDF</h2>
+    <p class="screen-intro">Cała historia pojazdu w jednym pliku PDF — do wydruku albo wysłania kupującemu.</p>
+    <button id="pdfBtn" class="primary">Pobierz historię (PDF)</button>
+    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-transfer" class="card screen hidden" data-screen="transfer">
+    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <h2 class="screen-title">Przekaż pojazd</h2>
+<p class="muted">Wygeneruj jednorazowy kod ważny 7 dni i podaj go kupującemu.
       Po przyjęciu kodu pojazd wraz z historią przejdzie na jego konto.</p>
     <div id="transferCodeBox" class="hidden">
       <div class="transfer-code" id="transferCode"></div>
@@ -182,12 +235,9 @@
       <button id="cancelTransferBtn" class="danger hidden">Anuluj kod</button>
     </div>
     <p id="transferMessage" class="message" role="status" aria-live="polite"></p>
+  
   </section>
 
-  <section class="card">
-    <p class="muted" id="accountInfo"></p>
-    <button id="logoutBtn" class="danger">Wyloguj się</button>
-  </section>
 </main>
 
 <footer class="footer-links">
@@ -214,6 +264,30 @@ var currentUser = null;
 var vehicles = [];
 var currentVehicle = null;
 var reports = [];
+
+/* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
+   [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
+var nav = L.createNavigator(
+  ['home', 'addVehicle', 'accept', 'workshop', 'vehicleMenu',
+   'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
+  'home');
+
+function showScreen(name) {
+  if (!nav.go(name)) return;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== nav.current());
+  });
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  var target = nav.back();
+  if (target === 'home') currentVehicle = null;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== target);
+  });
+  window.scrollTo(0, 0);
+}
 
 /* ---------------- pomocnicze ---------------- */
 function $(id) { return document.getElementById(id); }
@@ -440,6 +514,8 @@ function enterApp(user) {
     ? 'Konto demo (dane przykładowe, nic nie jest zapisywane).'
     : 'Zalogowano jako ' + (user.email || 'użytkownik') + '.';
   $('logoutBtn').textContent = DEMO ? 'Zakończ tryb demo' : 'Wyloguj się';
+  nav.reset('home');
+  showScreen('home');
   loadVehicles();
 }
 
@@ -466,29 +542,26 @@ function renderVehicles() {
   var list = $('vehicleList');
   list.replaceChildren();
   if (!vehicles.length) {
-    list.appendChild(el('p', 'muted', 'Nie masz jeszcze żadnego pojazdu. Dodaj pierwszy poniżej.'));
+    list.appendChild(el('p', 'muted', 'Nie masz jeszcze żadnego pojazdu. Dodaj pierwszy przyciskiem poniżej.'));
     return;
   }
   vehicles.forEach(function (vehicle) {
-    var item = el('div', 'vehicle-item');
-    var info = el('div');
-    info.appendChild(el('div', 'name', vehicle.name));
+    var item = el('button', 'vehicle-btn');
+    item.type = 'button';
+    var info = el('span');
+    info.appendChild(el('span', 'vehicle-name', vehicle.name));
     var meta = [vehicle.model, L.formatMileage(vehicle.current_mileage)]
       .filter(Boolean).join(' · ');
-    info.appendChild(el('div', 'muted', meta));
+    info.appendChild(el('span', 'vehicle-meta', meta));
     var soon = [vehicle.inspection_date, vehicle.insurance_oc_date, vehicle.insurance_ac_date]
       .map(function (d) { return L.deadlineState(d); })
       .filter(function (s) { return s.state === 'soon' || s.state === 'overdue'; });
     if (soon.length) {
-      var warn = el('div', null, '⚠ Zbliża się lub minął termin PT/OC/AC');
-      warn.style.color = '#ffd98a';
-      warn.style.fontSize = '14px';
-      info.appendChild(warn);
+      info.appendChild(el('span', 'vehicle-warn', '⚠ Zbliża się lub minął termin PT/OC/AC'));
     }
-    var openBtn = el('button', 'small', 'Otwórz');
-    openBtn.addEventListener('click', function () { openVehicle(vehicle); });
     item.appendChild(info);
-    item.appendChild(openBtn);
+    item.appendChild(el('span', 'menu-arrow', '›'));
+    item.addEventListener('click', function () { openVehicle(vehicle); });
     list.appendChild(item);
   });
 }
@@ -531,7 +604,9 @@ async function addVehicle() {
       await loadVehicles();
     }
     ids.forEach(function (id) { $(id).value = ''; });
-    setMessage('addVehicleMessage', 'Pojazd dodany.', 'success');
+    setMessage('addVehicleMessage', '');
+    showScreen('home');
+    setMessage('vehicleListMessage', 'Pojazd dodany. Wybierz go z listy.', 'success');
   } catch (e) {
     console.error(e);
     setMessage('addVehicleMessage', 'Nie udało się dodać pojazdu. Spróbuj ponownie.', 'error');
@@ -543,7 +618,6 @@ async function addVehicle() {
 /* ---------------- widok pojazdu ---------------- */
 function openVehicle(vehicle) {
   currentVehicle = vehicle;
-  show('vehicleView', true);
   $('vehicleTitle').textContent = vehicle.name;
   $('vehicleMeta').textContent = [vehicle.model, L.formatMileage(vehicle.current_mileage),
     vehicle.vin ? 'VIN: ' + vehicle.vin : null].filter(Boolean).join(' · ');
@@ -558,13 +632,7 @@ function openVehicle(vehicle) {
   setMessage('entryMessage', '');
   $('entryDate').value = L.todayString();
   loadHistory();
-  if ($('vehicleView').scrollIntoView) $('vehicleView').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function closeVehicle() {
-  currentVehicle = null;
-  show('vehicleView', false);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showScreen('vehicleMenu');
 }
 
 function renderDeadlineStates() {
@@ -766,28 +834,35 @@ function entryCard(report) {
 }
 
 function renderHistory() {
-  var list = $('historyList');
-  list.replaceChildren();
   var mine = reports.filter(function (r) {
     return !currentVehicle || r.vehicle_id === currentVehicle.id;
   });
-  var pendingCount = mine.filter(function (r) { return r.status === 'pending'; }).length;
-  var pendingInfo = $('pendingInfo');
-  pendingInfo.textContent = pendingCount ? 'do akceptacji: ' + pendingCount : '';
-  pendingInfo.classList.toggle('hidden', pendingCount === 0);
+  var pending = mine.filter(function (r) { return r.status === 'pending'; });
+  var settled = mine.filter(function (r) { return r.status !== 'pending'; })
+    .sort(function (a, b) {
+      return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+    });
 
-  if (!mine.length) {
-    list.appendChild(el('p', 'muted',
-      'Brak wpisów. Dodaj pierwszy wpis powyżej albo pokaż warsztatowi kod QR pojazdu.'));
-    return;
+  var count = $('pendingCount');
+  count.textContent = pending.length ? String(pending.length) : '';
+  count.classList.toggle('hidden', pending.length === 0);
+
+  var historyList = $('historyList');
+  historyList.replaceChildren();
+  if (!settled.length) {
+    historyList.appendChild(el('p', 'muted',
+      'Brak wpisów. Dodaj pierwszy wpis albo pokaż warsztatowi kod QR pojazdu.'));
+  } else {
+    settled.forEach(function (report) { historyList.appendChild(entryCard(report)); });
   }
-  var sorted = mine.slice().sort(function (a, b) {
-    var pa = a.status === 'pending' ? 0 : 1;
-    var pb = b.status === 'pending' ? 0 : 1;
-    if (pa !== pb) return pa - pb;
-    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
-  });
-  sorted.forEach(function (report) { list.appendChild(entryCard(report)); });
+
+  var pendingList = $('pendingList');
+  pendingList.replaceChildren();
+  if (!pending.length) {
+    pendingList.appendChild(el('p', 'muted', 'Brak wpisów oczekujących na akceptację.'));
+  } else {
+    pending.forEach(function (report) { pendingList.appendChild(entryCard(report)); });
+  }
 }
 
 async function reviewEntry(report, action, reason, button) {
@@ -801,8 +876,8 @@ async function reviewEntry(report, action, reason, button) {
         reports = reports.filter(function (r) { return r.id !== report.id; });
       }
       renderHistory();
-      setMessage('historyMessage',
-        action === 'approve' ? 'Wpis zaakceptowany (demo).'
+      setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage',
+        action === 'approve' ? 'Wpis zaakceptowany (demo). Jest już w historii.'
           : action === 'reject' ? 'Wpis odrzucony (demo).'
           : 'Wpis oznaczony jako sporny (demo).', 'success');
       return;
@@ -811,12 +886,12 @@ async function reviewEntry(report, action, reason, button) {
     if (reason) body.reason = reason;
     await callFunction('review-entry', body, true);
     await loadHistory();
-    setMessage('historyMessage',
-      action === 'approve' ? 'Wpis zaakceptowany.'
+    setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage',
+      action === 'approve' ? 'Wpis zaakceptowany. Jest już w historii.'
         : action === 'reject' ? 'Wpis odrzucony.'
         : 'Wpis oznaczony jako sporny.', 'success');
   } catch (e) {
-    setMessage('historyMessage', e.message, 'error');
+    setMessage(action === 'dispute' ? 'historyMessage' : 'pendingMessage', e.message, 'error');
     busy(button, false);
   }
 }
@@ -999,7 +1074,9 @@ async function acceptVehicle() {
       await loadVehicles();
     }
     $('acceptCodeInput').value = '';
-    setMessage('acceptMessage',
+    setMessage('acceptMessage', '');
+    showScreen('home');
+    setMessage('vehicleListMessage',
       'Pojazd „' + (data.vehicle_name || '') + '” jest już na Twoim koncie wraz z historią.',
       'success');
   } catch (e) {
@@ -1057,7 +1134,15 @@ function bindEvents() {
   $('addVehicleBtn').addEventListener('click', addVehicle);
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
   $('createWorkshopBtn').addEventListener('click', createWorkshop);
-  $('backBtn').addEventListener('click', closeVehicle);
+  document.querySelectorAll('[data-go]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (button.dataset.replace) nav.back();
+      showScreen(button.dataset.go);
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (button) {
+    button.addEventListener('click', goBack);
+  });
   $('saveDeadlinesBtn').addEventListener('click', saveDeadlines);
   ['inspectionInput', 'ocInput', 'acInput'].forEach(function (id) {
     $(id).addEventListener('change', renderDeadlineStates);
@@ -1100,7 +1185,6 @@ async function init() {
     show('demoBanner', true);
     demoData();
     enterApp({ id: 'demo-user', email: 'demo@example.pl' });
-    if (vehicles.length) openVehicle(vehicles[0]);
     return;
   }
 

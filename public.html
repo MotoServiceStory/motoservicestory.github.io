@@ -26,37 +26,43 @@
 
 <main id="vehicleView" class="hidden">
   <section class="card">
-    <h2 id="vehicleTitle"></h2>
+    <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
-    <button id="pdfBtn">Pobierz historię (PDF)</button>
-    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
-
-    <h3 style="margin-top:24px">Historia serwisowa</h3>
-    <div id="historyList"></div>
+    <nav class="menu-list" aria-label="Opcje historii pojazdu">
+      <button type="button" class="menu-btn" id="menuHistoryBtn" aria-pressed="true"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuPinBtn" aria-pressed="false"><span class="menu-label">Wpis warsztatu z PIN-em</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuSubmitBtn" aria-pressed="false"><span class="menu-label">Zgłoś wpis bez konta</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
   </section>
 
-  <section class="card">
-    <h2>Dodaj wpis serwisowy</h2>
-    <div class="segmented" role="group" aria-label="Sposób dodania wpisu">
-      <button id="modePinBtn" type="button" aria-pressed="true">Warsztat z PIN-em</button>
-      <button id="modeSubmitBtn" type="button" aria-pressed="false">Zgłoszenie bez konta</button>
-    </div>
-    <p id="modeInfo" class="muted"></p>
+  <section id="screen-history" class="card screen" data-screen="history">
+    <h2 class="screen-title">Historia serwisowa</h2>
+    <div id="historyList"></div>
+    <button id="pdfBtn">Pobierz historię (PDF)</button>
+    <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
+    <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <div id="pinFields">
+  <section id="screen-entry" class="card screen hidden" data-screen="entry">
+    <button type="button" class="back-btn" id="entryBackBtn">← Wróć do historii</button>
+    <h2 class="screen-title" id="entryTitleHeading">Wpis warsztatu z PIN-em</h2>
+    <p id="modeInfo" class="screen-intro"></p>
+<div id="pinFields">
       <label for="pinInput">PIN warsztatu (6 cyfr)</label>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="6"
              autocomplete="off" placeholder="••••••">
       <p class="field-error" id="err-pinInput"></p>
     </div>
 
-    <div id="workshopNameFields" class="hidden">
+    
+<div id="workshopNameFields" class="hidden">
       <label for="workshopNameInput">Nazwa warsztatu</label>
       <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
       <p class="field-error" id="err-workshopNameInput"></p>
     </div>
 
-    <label for="entryType">Rodzaj usługi</label>
+    
+<label for="entryType">Rodzaj usługi</label>
     <select id="entryType"></select>
     <p class="field-error" id="err-entryType"></p>
 
@@ -78,6 +84,7 @@
 
     <button id="submitEntryBtn" class="primary">Zapisz wpis</button>
     <p id="entryMessage" class="message" role="status" aria-live="polite"></p>
+  
   </section>
 </main>
 
@@ -236,17 +243,38 @@ async function loadHistory() {
   return result.data;
 }
 
-/* ---------------- formularz wpisu ---------------- */
-function setMode(nextMode) {
+/* ---------------- nawigacja: jeden ekran = jedno zadanie ----------------
+   Menu na górze: Historia / Wpis warsztatu z PIN-em / Zgłoś wpis bez konta.
+   Widoczny jest tylko wybrany ekran; formularz PIN osiągalny w 1 kliknięciu. */
+var nav = L.createNavigator(['history', 'entry'], 'history');
+
+function showScreen(name) {
+  if (name === 'history') nav.reset('history');
+  else if (!nav.go(name)) return;
+  document.querySelectorAll('[data-screen]').forEach(function (section) {
+    section.classList.toggle('hidden', section.dataset.screen !== nav.current());
+  });
+  $('menuHistoryBtn').setAttribute('aria-pressed',
+    nav.current() === 'history' ? 'true' : 'false');
+  $('menuPinBtn').setAttribute('aria-pressed',
+    nav.current() === 'entry' && mode === 'pin' ? 'true' : 'false');
+  $('menuSubmitBtn').setAttribute('aria-pressed',
+    nav.current() === 'entry' && mode === 'submit' ? 'true' : 'false');
+  window.scrollTo(0, 0);
+}
+
+function openEntryForm(nextMode) {
   mode = nextMode;
-  $('modePinBtn').setAttribute('aria-pressed', mode === 'pin' ? 'true' : 'false');
-  $('modeSubmitBtn').setAttribute('aria-pressed', mode === 'submit' ? 'true' : 'false');
   show('pinFields', mode === 'pin');
   show('workshopNameFields', mode === 'submit');
+  $('entryTitleHeading').textContent = mode === 'pin'
+    ? 'Wpis warsztatu z PIN-em' : 'Zgłoś wpis bez konta';
   $('modeInfo').textContent = mode === 'pin'
-    ? 'Warsztat z kontem: wpisz PIN warsztatu, a wpis trafi do historii od razu, podpisany nazwą warsztatu.'
-    : 'Warsztat bez konta: zgłoszenie trafi do właściciela pojazdu i pojawi się w historii po jego akceptacji.';
+    ? 'Wpisz PIN swojego warsztatu, a wpis trafi do historii od razu, podpisany nazwą warsztatu.'
+    : 'Zgłoszenie trafi do właściciela pojazdu i pojawi się w historii po jego akceptacji.';
+  $('submitEntryBtn').textContent = mode === 'pin' ? 'Zapisz wpis' : 'Wyślij zgłoszenie';
   setMessage('entryMessage', '');
+  showScreen('entry');
 }
 
 async function submitEntry() {
@@ -300,9 +328,11 @@ async function submitEntry() {
           author_type: 'workshop', workshop_name: 'Warsztat demo'
         });
         renderHistory(demoReports);
-        setMessage('entryMessage', 'Wpis zapisany w historii pojazdu (demo).', 'success');
+        showScreen('history');
+        setMessage('historyMessage', 'Wpis zapisany w historii pojazdu (demo).', 'success');
       } else {
-        setMessage('entryMessage',
+        showScreen('history');
+        setMessage('historyMessage',
           'Zgłoszenie wysłane (demo). Pojawi się w historii po akceptacji właściciela pojazdu.',
           'success');
       }
@@ -312,14 +342,16 @@ async function submitEntry() {
       $('pinInput').value = '';
       var refreshed = await loadHistory();
       if (refreshed) renderVehicle(refreshed.vehicle, refreshed.reports);
-      setMessage('entryMessage',
+      showScreen('history');
+      setMessage('historyMessage',
         'Wpis zapisany w historii pojazdu' +
         (data.workshop_name ? ' jako ' + data.workshop_name : '') + '.',
         'success');
     } else {
       payload.workshop_name = nameCheck.value;
       await callFunction('submit-entry', payload);
-      setMessage('entryMessage',
+      showScreen('history');
+      setMessage('historyMessage',
         'Zgłoszenie wysłane. Pojawi się w historii po akceptacji właściciela pojazdu.',
         'success');
     }
@@ -431,12 +463,14 @@ async function init() {
     select.appendChild(option);
   });
   $('entryDate').value = L.todayString();
-  $('modePinBtn').addEventListener('click', function () { setMode('pin'); });
-  $('modeSubmitBtn').addEventListener('click', function () { setMode('submit'); });
+  $('menuHistoryBtn').addEventListener('click', function () { showScreen('history'); });
+  $('menuPinBtn').addEventListener('click', function () { openEntryForm('pin'); });
+  $('menuSubmitBtn').addEventListener('click', function () { openEntryForm('submit'); });
+  $('entryBackBtn').addEventListener('click', function () { showScreen('history'); });
   $('submitEntryBtn').addEventListener('click', submitEntry);
   $('pdfBtn').addEventListener('click', downloadPdf);
   $('retryBtn').addEventListener('click', function () { window.location.reload(); });
-  setMode('pin');
+  showScreen('history');
 
   if (DEMO) {
     initDemo();

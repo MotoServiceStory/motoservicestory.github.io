@@ -444,3 +444,48 @@ test('LIMITS zgodne z kontraktem pilota', () => {
   assert.equal(L.LIMITS.pinLength, 6);
   assert.equal(L.LIMITS.transferCodeLength, 10);
 });
+
+/* ------------------------------------------------------------------ */
+/* Nawigator ekranów (jeden ekran = jedno zadanie)                     */
+/* ------------------------------------------------------------------ */
+
+test('createNavigator: start na ekranie początkowym, go/back po stosie', () => {
+  const nav = L.createNavigator(['home', 'menu', 'history', 'pin'], 'home');
+  assert.equal(nav.current(), 'home');
+  assert.equal(nav.canBack(), false);
+  assert.equal(nav.go('menu'), true);
+  assert.equal(nav.go('history'), true);
+  assert.equal(nav.current(), 'history');
+  assert.equal(nav.depth(), 3);
+  assert.equal(nav.back(), 'menu');
+  assert.equal(nav.back(), 'home');
+  assert.equal(nav.back(), 'home'); // powrót z korzenia zostaje w miejscu
+  assert.equal(nav.canBack(), false);
+});
+
+test('createNavigator: nieznany ekran odrzucony, ten sam ekran bez dublowania', () => {
+  const nav = L.createNavigator(['home', 'menu'], 'home');
+  assert.equal(nav.go('nie-ma'), false);
+  assert.equal(nav.current(), 'home');
+  assert.equal(nav.go('home'), true);
+  assert.equal(nav.depth(), 1);
+  nav.go('menu');
+  assert.equal(nav.go('menu'), true);
+  assert.equal(nav.depth(), 2);
+});
+
+test('createNavigator: reset czyści stos do jednego ekranu', () => {
+  const nav = L.createNavigator(['home', 'menu', 'history'], 'home');
+  nav.go('menu');
+  nav.go('history');
+  assert.equal(nav.reset('home'), true);
+  assert.equal(nav.current(), 'home');
+  assert.equal(nav.depth(), 1);
+  assert.equal(nav.reset('nie-ma'), false);
+  assert.equal(nav.current(), 'home');
+});
+
+test('createNavigator: zły ekran startowy spada na pierwszy z listy', () => {
+  const nav = L.createNavigator(['history', 'pin'], 'brak');
+  assert.equal(nav.current(), 'history');
+});

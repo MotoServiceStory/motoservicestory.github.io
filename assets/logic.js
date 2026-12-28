@@ -414,6 +414,43 @@
     return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
+  /* Nawigator ekranów: jeden ekran = jedno zadanie.
+     Pilnuje, że aktywny jest dokładnie jeden ekran z dozwolonej listy,
+     i pamięta stos powrotów (przycisk „Wróć”). Czysta logika, bez DOM —
+     strony tylko pokazują/ukrywają sekcje według current(). */
+  function createNavigator(screens, initial) {
+    var valid = {};
+    (screens || []).forEach(function (name) { valid[name] = true; });
+    var start = valid[initial] ? initial : (screens || [])[0];
+    var stack = start ? [start] : [];
+
+    function current() {
+      return stack.length ? stack[stack.length - 1] : null;
+    }
+    function go(screen) {
+      if (!valid[screen]) return false;
+      if (current() !== screen) stack.push(screen);
+      return true;
+    }
+    function back() {
+      if (stack.length > 1) stack.pop();
+      return current();
+    }
+    function reset(screen) {
+      if (!valid[screen]) return false;
+      stack = [screen];
+      return true;
+    }
+    return {
+      current: current,
+      go: go,
+      back: back,
+      reset: reset,
+      canBack: function () { return stack.length > 1; },
+      depth: function () { return stack.length; }
+    };
+  }
+
   return {
     LIMITS: LIMITS,
     SERVICE_TYPES: SERVICE_TYPES,
@@ -443,6 +480,7 @@
     validateWorkshop: validateWorkshop,
     validateWorkshopName: validateWorkshopName,
     validateDisputeReason: validateDisputeReason,
-    isValidEmail: isValidEmail
+    isValidEmail: isValidEmail,
+    createNavigator: createNavigator
   };
 });
