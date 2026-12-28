@@ -453,15 +453,18 @@
 
   /* ------------------------------------------------------------------ */
   /* Plan Free / Premium (sprzedaż B2C)                                  */
-  /* Free: 1 pojazd. Premium 24,99 zł/rok: do 5 pojazdów, PDF historii,  */
-  /* przekazanie pojazdu. Założyciele: 49,99 zł na zawsze. Limit tylko   */
-  /* na dodawanie nowych pojazdów — istniejące zawsze zostają.           */
+  /* Free: 1 pojazd, max 10 wpisów na pojazd, QR+naklejka, akceptacja.   */
+  /* Premium 24,99 zł/rok: do 5 pojazdów, wpisy bez limitu, terminy      */
+  /* PT/OC/AC z ostrzeżeniami, PDF historii, przekazanie pojazdu.        */
+  /* Założyciele: 49,99 zł na zawsze. Limity tylko na dodawanie nowych   */
+  /* pojazdów/wpisów — istniejące zawsze zostają widoczne.               */
   /* ------------------------------------------------------------------ */
   var PRICING = {
     premiumYearPln: 24.99,
     lifetimePln: 49.99,
     freeVehicleLimit: 1,
-    premiumVehicleLimit: 5
+    premiumVehicleLimit: 5,
+    freeEntryLimit: 10
   };
 
   /* profile: {plan, subscription_expires_at} albo null. */
@@ -481,11 +484,30 @@
     return Number(vehicleCount || 0) < vehicleLimit(profile, now);
   }
 
-  /* Funkcje Premium: 'pdf' i 'transfer'. Reszta (wpisy, QR, PT/OC/AC,
-     akceptacja) jest darmowa dla każdego. */
+  /* Funkcje Premium: 'pdf', 'transfer' i 'deadlines' (PT/OC/AC).
+     Reszta (wpisy do limitu, QR, naklejka, akceptacja) jest darmowa. */
   function premiumFeatureAllowed(feature, profile, now) {
-    if (feature !== 'pdf' && feature !== 'transfer') return true;
+    if (feature !== 'pdf' && feature !== 'transfer' && feature !== 'deadlines') return true;
     return isPremium(profile, now);
+  }
+
+  /* Wpisy liczone do limitu Free: wszystkie poza odrzuconymi. */
+  function countEntries(reports) {
+    return (reports || []).filter(function (r) {
+      return r && r.status !== 'rejected';
+    }).length;
+  }
+
+  function canAddEntry(profile, entryCount, now) {
+    if (isPremium(profile, now)) return true;
+    return Number(entryCount || 0) < PRICING.freeEntryLimit;
+  }
+
+  function entryCountLabel(profile, entryCount, now) {
+    var n = Number(entryCount || 0);
+    return isPremium(profile, now)
+      ? 'Wpisy: ' + n + ' (Premium, bez limitu)'
+      : 'Wpisy: ' + n + '/' + PRICING.freeEntryLimit + ' (Free)';
   }
 
   function planLabel(profile, now) {
@@ -500,6 +522,9 @@
     isPremium: isPremium,
     vehicleLimit: vehicleLimit,
     canAddVehicle: canAddVehicle,
+    countEntries: countEntries,
+    canAddEntry: canAddEntry,
+    entryCountLabel: entryCountLabel,
     premiumFeatureAllowed: premiumFeatureAllowed,
     planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,

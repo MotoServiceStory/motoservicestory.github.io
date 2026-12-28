@@ -114,10 +114,12 @@
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Premium</h2>
     <p class="muted" id="planStatus">Plan darmowy (Free)</p>
-    <p class="muted">Free: 1 pojazd, wpisy właściciela i warsztatu, historia po kodzie QR,
-      terminy PT/OC/AC. Naklejkę QR drukujesz sam z aplikacji.</p>
-    <p class="muted">Premium za <strong>24,99 zł/rok</strong>: do 5 pojazdów, historia w PDF
-      dla kupującego i przekazanie pojazdu wraz z historią przy sprzedaży.</p>
+    <p class="muted">Free: 1 pojazd, maksymalnie 10 wpisów historii pojazdu, wpisy
+      właściciela i warsztatu, historia po kodzie QR i akceptacja zgłoszeń.
+      Naklejkę QR drukujesz sam z aplikacji.</p>
+    <p class="muted">Premium za <strong>24,99 zł/rok</strong>: do 5 pojazdów, wpisy bez limitu,
+      terminy PT/OC/AC z ostrzeżeniami, historia w PDF dla kupującego
+      i przekazanie pojazdu wraz z historią przy sprzedaży.</p>
     <button id="buyPremiumBtn" class="primary">Kup Premium — 24,99 zł/rok</button>
     <button id="buyLifetimeBtn" disabled>Założyciele: Premium na zawsze — 49,99 zł (wkrótce)</button>
     <p class="muted">Płatność przez Stripe. Subskrypcję roczną możesz anulować w każdej chwili;
@@ -129,6 +131,7 @@
     <button type="button" class="back-btn" data-back>← Wróć do listy pojazdów</button>
     <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
+    <p id="entryCountMenu" class="muted"></p>
     <nav class="menu-list" aria-label="Zadania pojazdu">
       <button type="button" class="menu-btn menu-wide" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -143,6 +146,7 @@
   <section id="screen-history" class="card screen hidden" data-screen="history">
     <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
     <h2 class="screen-title">Historia pojazdu</h2>
+    <p id="historyCount" class="muted"></p>
     <div id="historyList"></div>
     <p id="historyMessage" class="message" role="status" aria-live="polite"></p>
   </section>
@@ -625,7 +629,8 @@ function renderVehicles() {
     var meta = [vehicle.model, L.formatMileage(vehicle.current_mileage)]
       .filter(Boolean).join(' · ');
     info.appendChild(el('span', 'vehicle-meta', meta));
-    var soon = [vehicle.inspection_date, vehicle.insurance_oc_date, vehicle.insurance_ac_date]
+    var soon = (!L.isPremium(profile) ? [] :
+      [vehicle.inspection_date, vehicle.insurance_oc_date, vehicle.insurance_ac_date])
       .map(function (d) { return L.deadlineState(d); })
       .filter(function (s) { return s.state === 'soon' || s.state === 'overdue'; });
     if (soon.length) {
@@ -703,9 +708,10 @@ function openVehicle(vehicle) {
   $('vehicleTitle').textContent = vehicle.name;
   $('vehicleMeta').textContent = [vehicle.model, L.formatMileage(vehicle.current_mileage),
     vehicle.vin ? 'VIN: ' + vehicle.vin : null].filter(Boolean).join(' · ');
-  $('inspectionInput').value = vehicle.inspection_date || '';
-  $('ocInput').value = vehicle.insurance_oc_date || '';
-  $('acInput').value = vehicle.insurance_ac_date || '';
+  var deadlinesAllowed = DEMO || L.premiumFeatureAllowed('deadlines', profile);
+  $('inspectionInput').value = deadlinesAllowed ? (vehicle.inspection_date || '') : '';
+  $('ocInput').value = deadlinesAllowed ? (vehicle.insurance_oc_date || '') : '';
+  $('acInput').value = deadlinesAllowed ? (vehicle.insurance_ac_date || '') : '';
   renderDeadlineStates();
   renderQr();
   show('transferCodeBox', false);
@@ -729,6 +735,12 @@ function renderDeadlineStates() {
 
 async function saveDeadlines() {
   if (!currentVehicle) return;
+  if (!DEMO && !L.premiumFeatureAllowed('deadlines', profile)) {
+    showScreen('premium');
+    setMessage('premiumMessage',
+      'Terminy PT/OC/AC z ostrzeżeniami są dostępne w Premium (24,99 zł/rok).', 'info');
+    return;
+  }
   var values = {
     inspection_date: $('inspectionInput').value || null,
     insurance_oc_date: $('ocInput').value || null,
@@ -746,7 +758,10 @@ async function saveDeadlines() {
     setMessage('deadlinesMessage', 'Terminy zapisane.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('deadlinesMessage', 'Nie udało się zapisać terminów. Spróbuj ponownie.', 'error');
+    setMessage('deadlinesMessage',
+      String(e.message || '').indexOf('PREMIUM_DEADLINES') !== -1
+        ? 'Terminy PT/OC/AC są dostępne w Premium (24,99 zł/rok).'
+        : 'Nie udało się zapisać terminów. Spróbuj ponownie.', 'error');
   } finally {
     busy($('saveDeadlinesBtn'), false);
   }
@@ -964,6 +979,10 @@ function renderHistory() {
       return String(b.created_at || '').localeCompare(String(a.created_at || ''));
     });
 
+  var entryLabel = L.entryCountLabel(profile, L.countEntries(mine));
+  $('historyCount').textContent = entryLabel;
+  $('entryCountMenu').textContent = entryLabel;
+
   var count = $('pendingCount');
   count.textContent = pending.length ? String(pending.length) : '';
   count.classList.toggle('hidden', pending.length === 0);
@@ -1037,6 +1056,18 @@ async function addOwnerEntry() {
     if (check.errors.note) setFieldError('entryNote', check.errors.note);
     return;
   }
+  if (!DEMO && !L.canAddEntry(profile, L.countEntries(reports.filter(function (r) {
+    return r.vehicle_id === currentVehicle.id;
+  })))) {
+    setMessage('entryMessage',
+      'Limit planu darmowego to 10 wpisów na pojazd i został osiągnięty. ' +
+      'Włącz Premium (24,99 zł/rok), aby dodawać wpisy bez limitu.', 'error');
+    showScreen('premium');
+    setMessage('premiumMessage',
+      'Limit planu darmowego to 10 wpisów na pojazd i został osiągnięty. ' +
+      'Premium (24,99 zł/rok) daje wpisy bez limitu.', 'info');
+    return;
+  }
   busy($('addEntryBtn'), true, 'Zapisywanie…');
   try {
     if (DEMO) {
@@ -1077,7 +1108,10 @@ async function addOwnerEntry() {
     setMessage('entryMessage', 'Wpis zapisany.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('entryMessage', 'Nie udało się zapisać wpisu. Spróbuj ponownie.', 'error');
+    setMessage('entryMessage',
+      String(e.message || '').indexOf('ENTRY_LIMIT') !== -1
+        ? 'Limit planu darmowego to 10 wpisów na pojazd i został osiągnięty. Włącz Premium (24,99 zł/rok), aby dodawać wpisy bez limitu.'
+        : 'Nie udało się zapisać wpisu. Spróbuj ponownie.', 'error');
   } finally {
     busy($('addEntryBtn'), false);
   }
@@ -1269,6 +1303,13 @@ function bindEvents() {
   $('createWorkshopBtn').addEventListener('click', createWorkshop);
   document.querySelectorAll('[data-go]').forEach(function (button) {
     button.addEventListener('click', function () {
+      if (button.dataset.go === 'deadlines' && !DEMO &&
+          !L.premiumFeatureAllowed('deadlines', profile)) {
+        showScreen('premium');
+        setMessage('premiumMessage',
+          'Terminy PT/OC/AC z ostrzeżeniami są dostępne w Premium (24,99 zł/rok).', 'info');
+        return;
+      }
       if (button.dataset.replace) nav.back();
       showScreen(button.dataset.go);
     });

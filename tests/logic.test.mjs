@@ -500,6 +500,7 @@ test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, limity 1/5', () =
   assert.equal(L.PRICING.lifetimePln, 49.99);
   assert.equal(L.PRICING.freeVehicleLimit, 1);
   assert.equal(L.PRICING.premiumVehicleLimit, 5);
+  assert.equal(L.PRICING.freeEntryLimit, 10);
 });
 
 test('isPremium: free, premium aktywne, wygasłe i lifetime', () => {
@@ -525,7 +526,7 @@ test('canAddVehicle: Free 1 pojazd, Premium 5, istniejące ponad limit zostają'
   assert.equal(L.vehicleLimit(premium, now), 5);
 });
 
-test('premiumFeatureAllowed: PDF i przekazanie tylko Premium, reszta free', () => {
+test('premiumFeatureAllowed: PDF, przekazanie i PT/OC/AC tylko Premium', () => {
   const now = new Date(2026, 11, 28);
   const free = { plan: 'free' };
   const premium = { plan: 'premium', subscription_expires_at: '2027-01-01' };
@@ -533,8 +534,32 @@ test('premiumFeatureAllowed: PDF i przekazanie tylko Premium, reszta free', () =
   assert.equal(L.premiumFeatureAllowed('transfer', free, now), false);
   assert.equal(L.premiumFeatureAllowed('pdf', premium, now), true);
   assert.equal(L.premiumFeatureAllowed('transfer', premium, now), true);
+  assert.equal(L.premiumFeatureAllowed('deadlines', free, now), false);
+  assert.equal(L.premiumFeatureAllowed('deadlines', premium, now), true);
   assert.equal(L.premiumFeatureAllowed('entry', free, now), true);
   assert.equal(L.premiumFeatureAllowed('qr', free, now), true);
+  assert.equal(L.premiumFeatureAllowed('sticker', free, now), true);
+  assert.equal(L.premiumFeatureAllowed('accept', free, now), true);
+});
+
+test('canAddEntry/countEntries: Free max 10 wpisów, Premium bez limitu', () => {
+  const now = new Date(2026, 11, 28);
+  const free = { plan: 'free' };
+  const premium = { plan: 'premium', subscription_expires_at: null };
+  const expired = { plan: 'premium', subscription_expires_at: '2026-12-27' };
+  assert.equal(L.canAddEntry(free, 0, now), true);
+  assert.equal(L.canAddEntry(free, 9, now), true);
+  assert.equal(L.canAddEntry(free, 10, now), false);
+  assert.equal(L.canAddEntry(free, 15, now), false); // ponad limit: historia zostaje, nowych brak
+  assert.equal(L.canAddEntry(premium, 100, now), true);
+  assert.equal(L.canAddEntry(expired, 10, now), false);
+  assert.equal(L.countEntries([
+    { status: 'approved' }, { status: 'disputed' }, { status: 'pending' },
+    { status: 'rejected' }, { status: 'rejected' }
+  ]), 3);
+  assert.equal(L.countEntries([]), 0);
+  assert.equal(L.entryCountLabel(free, 7, now), 'Wpisy: 7/10 (Free)');
+  assert.equal(L.entryCountLabel(premium, 7, now), 'Wpisy: 7 (Premium, bez limitu)');
 });
 
 test('planLabel: opis planu dla użytkownika', () => {

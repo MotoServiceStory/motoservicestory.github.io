@@ -84,6 +84,12 @@ serve(async (req) => {
       });
     if (insertError) {
       // Trigger enforce_pending_limit zamyka wyścig między COUNT a INSERT.
+      if (insertError.message?.includes("ENTRY_LIMIT")) {
+        return errorResponse(
+          "Limit planu darmowego właściciela pojazdu (10 wpisów) został wyczerpany. Zgłoszenie może przyjąć właściciel po włączeniu Premium.",
+          403,
+        );
+      }
       if (insertError.message?.includes("PENDING_LIMIT")) {
         return errorResponse(
           "Pojazd ma już maksymalną liczbę zgłoszeń oczekujących na akceptację właściciela.",

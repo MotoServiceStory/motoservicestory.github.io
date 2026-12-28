@@ -78,12 +78,17 @@ po ustawieniu `STRIPE_PRICE_PREMIUM_YEAR` można go usunąć.
 
 ## Jak działa bramkowanie
 
-- Free: 1 pojazd (limit tylko na dodawanie; trigger w bazie,
-  migracja `0002_premium_gating.sql`).
-- Premium: do 5 pojazdów, PDF historii, przekazanie pojazdu.
-- Zawsze darmowe: wpisy właściciela i warsztatu, widok QR, akceptacja
-  wpisów, terminy PT/OC/AC, naklejka do druku, przyjęcie pojazdu.
-- Istniejące pojazdy ponad limit zostają dostępne po wygaśnięciu Premium.
+- Free: 1 pojazd, maksymalnie 10 wpisów historii na pojazd
+  (approved/disputed/pending; odrzucone nie liczą się), widok QR,
+  naklejka do druku, akceptacja zgłoszeń, przyjęcie pojazdu.
+  Limity tylko na dodawanie; triggery w bazie, migracje
+  `0002_premium_gating.sql` i `0003_free_limits.sql`.
+- Premium (24,99 zł/rok): do 5 pojazdów, wpisy bez limitu, terminy
+  PT/OC/AC z ostrzeżeniami, PDF historii, przekazanie pojazdu.
+- Istniejące pojazdy, wpisy i daty PT/OC/AC ponad limit zostają
+  dostępne/widoczne po wygaśnięciu Premium; blokowane jest tylko
+  dodawanie nowych wpisów i zapis dat. Publiczny widok QR nie
+  pokazuje terminów PT/OC/AC.
 
 ## Uwagi prawne przed pierwszą sprzedażą
 

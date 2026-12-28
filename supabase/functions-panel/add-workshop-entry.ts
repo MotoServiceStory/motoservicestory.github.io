@@ -681,6 +681,12 @@ serve(async (req) => {
         created_by: workshop.owner_user_id,
       });
     if (insertError) {
+      if (insertError.message?.includes("ENTRY_LIMIT")) {
+        return errorResponse(
+          "Limit planu darmowego właściciela pojazdu (10 wpisów) został wyczerpany. Wpis może dodać właściciel po włączeniu Premium.",
+          403,
+        );
+      }
       console.error("add-workshop-entry insert error:", insertError.message);
       return errorResponse("Nie udało się zapisać wpisu.", 500);
     }
