@@ -30,10 +30,8 @@ function buildPage(file) {
   let html = readFileSync(join(repo, file), 'utf8');
   // Funkcje-zamienniki, nie stringi: kod bibliotek zawiera wzorce $&, $'
   // itd., które w stringu zamiennika wstawiłyby fragmenty oryginału.
-  // W demo notka o trybie demo jest raz, nad przełącznikiem widoków;
-  // wewnętrzny baner strony ukrywamy, żeby się nie dublował.
   html = html.replace('<link rel="stylesheet" href="assets/app.css">',
-    () => '<style>\n' + css + '\n.demo-banner { display: none; }\n</style>');
+    () => '<style>\n' + css + '\n</style>');
   html = html.replace('<script src="assets/logic.js"></script>', () => inlineScript(logic));
   html = html.replace('<script src="assets/qrcode.js"></script>', () => inlineScript(qr));
   // Fikcyjna konfiguracja: w demo nie ma prawdziwego adresu ani klucza.
@@ -78,15 +76,15 @@ const demo = `<!DOCTYPE html>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         display: flex; flex-direction: column; background: #fdfdfc; }
-  .demo-switch { display: flex; gap: 24px; justify-content: center; padding: 10px 16px 0;
-                 position: sticky; top: 0; z-index: 10; background: #fdfdfc; }
-  .demo-switch button { min-height: 36px; padding: 6px 2px; font-size: 14px; font-weight: 400;
-    border: none; border-bottom: 2px solid transparent; background: transparent;
-    color: #7a7f84; cursor: pointer; }
-  .demo-switch button.active { color: #1c1e20; font-weight: 500; border-bottom-color: #2e6b8a; }
-  .demo-note { padding: 4px 16px 8px; font-size: 12px; color: #7a7f84;
-               border-bottom: 1px solid #e7e7e2; text-align: center; white-space: nowrap;
+         display: flex; flex-direction: column; background: #f4f6f8; }
+  .demo-switch { display: flex; gap: 6px; padding: 6px 10px; background: #14213d;
+                 position: sticky; top: 0; z-index: 10; }
+  .demo-switch button { flex: 1; min-height: 36px; padding: 6px 6px; font-size: 14px; font-weight: 600;
+    border: 2px solid #fca311; border-radius: 8px; background: transparent;
+    color: #fff; cursor: pointer; }
+  .demo-switch button.active { background: #fca311; color: #14213d; }
+  .demo-note { padding: 3px 10px; font-size: 11.5px; color: #333; background: #fff3d6;
+               border-bottom: 1px solid #e5d9b8; text-align: center; white-space: nowrap;
                overflow: hidden; text-overflow: ellipsis; }
   iframe { flex: 1; width: 100%; border: 0; display: none; background: #fff; }
   iframe.active { display: block; }
