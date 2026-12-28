@@ -29,15 +29,15 @@
     <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
     <nav class="menu-list" aria-label="Opcje historii pojazdu">
-      <button type="button" class="menu-btn" id="menuHistoryBtn" aria-pressed="true"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" id="menuPinBtn" aria-pressed="false"><span class="menu-label">Wpis warsztatu z PIN-em</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" id="menuSubmitBtn" aria-pressed="false"><span class="menu-label">Zgłoś wpis bez konta</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" id="menuHistoryBtn" aria-pressed="true"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuPinBtn" aria-pressed="false"><span class="menu-label">Wpis z PIN-em</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" id="menuSubmitBtn" aria-pressed="false"><span class="menu-label">Zgłoś bez konta</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
   <section id="screen-history" class="card screen" data-screen="history">
     <h2 class="screen-title">Historia serwisowa</h2>
-    <div id="historyList"></div>
+    <div id="historyList" class="history-scroll"></div>
     <button id="pdfBtn">Pobierz historię (PDF)</button>
     <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
     <p id="historyMessage" class="message" role="status" aria-live="polite"></p>

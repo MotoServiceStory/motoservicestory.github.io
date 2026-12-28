@@ -77,14 +77,15 @@ const demo = `<!DOCTYPE html>
   html, body { margin: 0; padding: 0; height: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          display: flex; flex-direction: column; background: #f4f6f8; }
-  .demo-switch { display: flex; gap: 8px; padding: 10px 12px; background: #14213d;
+  .demo-switch { display: flex; gap: 6px; padding: 6px 10px; background: #14213d;
                  position: sticky; top: 0; z-index: 10; }
-  .demo-switch button { flex: 1; min-height: 56px; padding: 12px 8px; font-size: 17px; font-weight: 600;
-    border: 2px solid #fca311; border-radius: 10px; background: transparent;
+  .demo-switch button { flex: 1; min-height: 40px; padding: 8px 6px; font-size: 15px; font-weight: 600;
+    border: 2px solid #fca311; border-radius: 8px; background: transparent;
     color: #fff; cursor: pointer; }
   .demo-switch button.active { background: #fca311; color: #14213d; }
-  .demo-note { padding: 8px 12px; font-size: 14px; color: #333; background: #fff3d6;
-               border-bottom: 1px solid #e5d9b8; text-align: center; }
+  .demo-note { padding: 4px 10px; font-size: 12.5px; color: #333; background: #fff3d6;
+               border-bottom: 1px solid #e5d9b8; text-align: center; white-space: nowrap;
+               overflow: hidden; text-overflow: ellipsis; }
   iframe { flex: 1; width: 100%; border: 0; display: none; background: #fff; }
   iframe.active { display: block; }
 </style>
@@ -94,7 +95,7 @@ const demo = `<!DOCTYPE html>
   <button id="tabOwner" class="active" type="button">Właściciel</button>
   <button id="tabPublic" type="button">Widok po QR</button>
 </nav>
-<div class="demo-note">Demo Moto Service Story — dane przykładowe, nic nie jest zapisywane ani wysyłane.</div>
+<div class="demo-note">Demo — dane przykładowe, nic nie jest zapisywane.</div>
 <iframe id="frameOwner" title="Widok właściciela (demo)"></iframe>
 <iframe id="framePublic" title="Widok po zeskanowaniu QR (demo)"></iframe>
 <script>

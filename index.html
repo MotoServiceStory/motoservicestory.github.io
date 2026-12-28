@@ -46,9 +46,9 @@
       <button type="button" class="menu-btn" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button id="logoutBtn" class="menu-btn danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
-    <p class="muted" id="accountInfo" style="margin-top:24px"></p>
-    <button id="logoutBtn" class="danger">Wyloguj się</button>
+    <p class="muted" id="accountInfo" style="margin-top:10px"></p>
   </section>
 
   <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
@@ -114,10 +114,10 @@
     <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
     <nav class="menu-list" aria-label="Zadania pojazdu">
-      <button type="button" class="menu-btn" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Wpisy do akceptacji <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">Terminy PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Akceptacja <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod QR</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -513,7 +513,7 @@ function enterApp(user) {
   $('accountInfo').textContent = DEMO
     ? 'Konto demo (dane przykładowe, nic nie jest zapisywane).'
     : 'Zalogowano jako ' + (user.email || 'użytkownik') + '.';
-  $('logoutBtn').textContent = DEMO ? 'Zakończ tryb demo' : 'Wyloguj się';
+  if (DEMO) $('logoutBtn').querySelector('.menu-label').textContent = 'Zakończ demo';
   nav.reset('home');
   showScreen('home');
   loadVehicles();
