@@ -510,6 +510,14 @@
       : 'Wpisy: ' + n + '/' + PRICING.freeEntryLimit + ' (Free)';
   }
 
+  /* Kod testera: MSS-TESTER-XXXXXX (bez mylących 0/O/1/I).
+     Zwraca znormalizowany kod albo null. */
+  function normalizePromoCode(value) {
+    if (typeof value !== 'string') return null;
+    var code = value.trim().toUpperCase();
+    return /^MSS-TESTER-[A-HJ-NP-Z2-9]{6}$/.test(code) ? code : null;
+  }
+
   function planLabel(profile, now) {
     if (!isPremium(profile, now)) return 'Plan darmowy (Free)';
     if (!profile.subscription_expires_at) return 'Premium na zawsze';
@@ -526,6 +534,7 @@
     canAddEntry: canAddEntry,
     entryCountLabel: entryCountLabel,
     premiumFeatureAllowed: premiumFeatureAllowed,
+    normalizePromoCode: normalizePromoCode,
     planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,
     STATUS_LABELS: STATUS_LABELS,

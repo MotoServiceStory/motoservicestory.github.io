@@ -144,6 +144,10 @@
     <button id="buyLifetimeBtn">Premium na zawsze — 49,99 zł (pierwszych 50)</button>
     <p class="muted">Płatność przez Stripe. Subskrypcję roczną możesz anulować w każdej chwili;
       Premium działa wtedy do końca opłaconego okresu. Szczegóły: <a href="oferta.html">oferta</a>.</p>
+    <label for="promoCodeInput">Masz kod testera?</label>
+    <input id="promoCodeInput" type="text" maxlength="17" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-TESTER-XXXXXX">
+    <button id="redeemPromoBtn">Aktywuj kod</button>
     <p id="premiumMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
@@ -595,6 +599,35 @@ function handlePaymentReturn() {
   } else if (payment === 'cancel') {
     showScreen('premium');
     setMessage('premiumMessage', 'Płatność anulowana. Nic nie zostało pobrane.', 'info');
+  }
+}
+
+async function redeemPromo() {
+  if (DEMO) {
+    setMessage('premiumMessage', 'W trybie demo kody są wyłączone.', 'info');
+    return;
+  }
+  var code = L.normalizePromoCode($('promoCodeInput').value);
+  if (!code) {
+    setMessage('premiumMessage',
+      'Kod nieprawidłowy. Sprawdź, czy wpisałeś go dokładnie tak, jak go dostałeś.',
+      'error');
+    return;
+  }
+  var button = $('redeemPromoBtn');
+  busy(button, true, 'Aktywuję kod…');
+  setMessage('premiumMessage', '');
+  try {
+    var data = await callFunction('redeem-promo', { code: code }, true);
+    $('promoCodeInput').value = '';
+    await loadProfile();
+    setMessage('premiumMessage',
+      'Kod aktywowany. Masz Premium do ' + L.formatDate(data.expires_at) +
+      '. Miłego testowania!', 'success');
+  } catch (e) {
+    setMessage('premiumMessage', e.message, 'error');
+  } finally {
+    busy(button, false);
   }
 }
 
@@ -1346,6 +1379,7 @@ function bindEvents() {
   $('stickerBtn').addEventListener('click', downloadSticker);
   $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
   $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });
+  $('redeemPromoBtn').addEventListener('click', redeemPromo);
   $('rotateTokenBtn').addEventListener('click', rotateToken);
   $('pdfBtn').addEventListener('click', downloadPdf);
   $('addEntryBtn').addEventListener('click', addOwnerEntry);

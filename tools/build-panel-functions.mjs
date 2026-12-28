@@ -26,6 +26,7 @@ const FUNCTIONS = [
   'generate-vehicle-pdf-v2',
   'create_checkout',
   'rapid-processor',
+  'redeem-promo',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)

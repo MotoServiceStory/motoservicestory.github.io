@@ -570,3 +570,15 @@ test('planLabel: opis planu dla użytkownika', () => {
     L.planLabel({ plan: 'premium', subscription_expires_at: '2027-12-28' }, now),
     'Premium do 28.12.2027');
 });
+
+test('normalizePromoCode: kod testera MSS-TESTER-XXXXXX', () => {
+  assert.equal(L.normalizePromoCode('MSS-TESTER-ABC234'), 'MSS-TESTER-ABC234');
+  assert.equal(L.normalizePromoCode('  mss-tester-abc234 '), 'MSS-TESTER-ABC234');
+  assert.equal(L.normalizePromoCode('MSS-TESTER-ABC23'), null);
+  assert.equal(L.normalizePromoCode('MSS-TESTER-ABC2345'), null);
+  assert.equal(L.normalizePromoCode('MSS-TESTER-ABO234'), null); // mylące O
+  assert.equal(L.normalizePromoCode('MSS-TESTER-AB1234'), null); // mylące 1
+  assert.equal(L.normalizePromoCode(''), null);
+  assert.equal(L.normalizePromoCode(null), null);
+  assert.equal(L.normalizePromoCode(123456), null);
+});
