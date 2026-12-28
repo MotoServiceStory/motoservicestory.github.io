@@ -1,0 +1,446 @@
+/*
+ * Testy jednostkowe assets/logic.js (czysta logika frontendu).
+ * Uruchomienie: node --test tests/logic.test.mjs
+ * Bez sieci, bez DOM, bez zależności.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const L = require('../assets/logic.js');
+
+/* Stała data odniesienia, żeby testy dat nie zależały od dnia uruchomienia. */
+const NOW = new Date(2026, 11, 28, 12, 0, 0); // 28.12.2026 lokalnie
+
+/* ------------------------------------------------------------------ */
+/* Escapowanie HTML                                                    */
+/* ------------------------------------------------------------------ */
+
+test('escapeHtml: zwykły tekst bez znaków specjalnych bez zmian', () => {
+  assert.equal(L.escapeHtml('Wymiana oleju'), 'Wymiana oleju');
+});
+
+test('escapeHtml: < i > escapowane', () => {
+  assert.equal(L.escapeHtml('<b>olej</b>'), '&lt;b&gt;olej&lt;/b&gt;');
+});
+
+test('escapeHtml: ampersand escapowany (bez podwójnego escapowania encji wejściowej)', () => {
+  assert.equal(L.escapeHtml('olej & filtr'), 'olej &amp; filtr');
+  assert.equal(L.escapeHtml('&lt;'), '&amp;lt;');
+});
+
+test('escapeHtml: cudzysłów podwójny escapowany (bezpieczne w atrybucie)', () => {
+  assert.equal(L.escapeHtml('" onmouseover="alert(1)'), '&quot; onmouseover=&quot;alert(1)');
+});
+
+test('escapeHtml: apostrof escapowany', () => {
+  assert.equal(L.escapeHtml("O'Brien"), 'O&#39;Brien');
+});
+
+test('escapeHtml: próba XSS <script> nie przechodzi jako znacznik', () => {
+  const out = L.escapeHtml('<script>alert("xss")</script>');
+  assert.equal(out, '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+  assert.ok(!out.includes('<script>'));
+});
+
+test('escapeHtml: próba XSS przez img onerror', () => {
+  const out = L.escapeHtml('<img src=x onerror=alert(1)>');
+  assert.ok(!out.includes('<img'));
+  assert.ok(out.startsWith('&lt;img'));
+});
+
+test('escapeHtml: null i undefined dają pusty napis', () => {
+  assert.equal(L.escapeHtml(null), '');
+  assert.equal(L.escapeHtml(undefined), '');
+});
+
+test('escapeHtml: liczby zamieniane na napis', () => {
+  assert.equal(L.escapeHtml(24500), '24500');
+  assert.equal(L.escapeHtml(0), '0');
+});
+
+/* ------------------------------------------------------------------ */
+/* Transliteracja polskich znaków (PDF)                                */
+/* ------------------------------------------------------------------ */
+
+test('transliteratePolish: małe polskie znaki', () => {
+  assert.equal(L.transliteratePolish('ąćęłńóśźż'), 'acelnoszz');
+});
+
+test('transliteratePolish: wielkie polskie znaki', () => {
+  assert.equal(L.transliteratePolish('ĄĆĘŁŃÓŚŹŻ'), 'ACELNOSZZ');
+});
+
+test('transliteratePolish: zdanie z polskimi znakami', () => {
+  assert.equal(
+    L.transliteratePolish('Wymiana łańcucha i zębatek — Żoliborz'),
+    'Wymiana lancucha i zebatek — Zoliborz'
+  );
+});
+
+test('transliteratePolish: tekst ASCII bez zmian, null/undefined puste', () => {
+  assert.equal(L.transliteratePolish('Motul 7100 10W40'), 'Motul 7100 10W40');
+  assert.equal(L.transliteratePolish(null), '');
+  assert.equal(L.transliteratePolish(undefined), '');
+});
+
+/* ------------------------------------------------------------------ */
+/* PIN warsztatu                                                       */
+/* ------------------------------------------------------------------ */
+
+test('isValidPin: dokładnie 6 cyfr', () => {
+  assert.equal(L.isValidPin('123456'), true);
+  assert.equal(L.isValidPin('000000'), true);
+  assert.equal(L.isValidPin(' 123456 '), true); // trim
+});
+
+test('isValidPin: odrzuca złą długość, litery i nie-napisy', () => {
+  assert.equal(L.isValidPin('12345'), false);
+  assert.equal(L.isValidPin('1234567'), false);
+  assert.equal(L.isValidPin('12345a'), false);
+  assert.equal(L.isValidPin(''), false);
+  assert.equal(L.isValidPin(123456), false);
+  assert.equal(L.isValidPin(null), false);
+  assert.equal(L.isValidPin(undefined), false);
+});
+
+test('validatePin: poprawny PIN zwraca ok i znormalizowaną wartość', () => {
+  assert.deepEqual(L.validatePin(' 482910 '), { ok: true, error: null, value: '482910' });
+});
+
+test('validatePin: pusty i błędny PIN mają komunikat po polsku', () => {
+  const empty = L.validatePin('');
+  assert.equal(empty.ok, false);
+  assert.match(empty.error, /PIN/);
+  const bad = L.validatePin('12');
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /6 cyfr/);
+  assert.equal(L.validatePin(null).ok, false);
+});
+
+/* ------------------------------------------------------------------ */
+/* Kod przekazania pojazdu                                             */
+/* ------------------------------------------------------------------ */
+
+test('kod przekazania: 10 znaków alfanumerycznych', () => {
+  assert.equal(L.isValidTransferCode('AB12CD34EF'), true);
+  assert.equal(L.isValidTransferCode('ab12cd34e'), false); // 9 znaków
+  assert.equal(L.isValidTransferCode('AB12CD34E!'), false);
+  assert.equal(L.validateTransferCode('AB12CD34EF').ok, true);
+  assert.equal(L.validateTransferCode('').ok, false);
+});
+
+/* ------------------------------------------------------------------ */
+/* Walidacja wpisu serwisowego                                         */
+/* ------------------------------------------------------------------ */
+
+test('validateEntry: poprawny wpis przechodzi i normalizuje wartości', () => {
+  const r = L.validateEntry(
+    { type: 'olej', title: ' Wymiana oleju ', note: 'Motul', mileage: '24 500', date: '2026-12-20' },
+    { now: NOW }
+  );
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.errors, {});
+  assert.deepEqual(r.values, {
+    type: 'olej',
+    title: 'Wymiana oleju',
+    note: 'Motul',
+    mileage: 24500,
+    date: '2026-12-20',
+  });
+});
+
+test('validateEntry: pola opcjonalne puste dają null', () => {
+  const r = L.validateEntry({ type: 'opony', title: '', note: '', mileage: '', date: '' }, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.values.title, null);
+  assert.equal(r.values.note, null);
+  assert.equal(r.values.mileage, null);
+  assert.equal(r.values.date, null);
+});
+
+test('validateEntry: brak typu i typ spoza listy odrzucane', () => {
+  assert.equal(L.validateEntry({ type: '' }, { now: NOW }).errors.type, 'Wybierz rodzaj usługi.');
+  assert.match(L.validateEntry({ type: 'turbo' }, { now: NOW }).errors.type, /z listy/);
+  assert.equal(L.validateEntry({}, { now: NOW }).ok, false);
+  assert.equal(L.validateEntry(null, { now: NOW }).ok, false);
+});
+
+test('validateEntry: tytuł wymagany dla mechaniczne i inne', () => {
+  for (const type of ['mechaniczne', 'inne']) {
+    const r = L.validateEntry({ type, title: '   ' }, { now: NOW });
+    assert.equal(r.ok, false, type);
+    assert.match(r.errors.title, /tytuł/i);
+    const ok = L.validateEntry({ type, title: 'Coś konkretnego' }, { now: NOW });
+    assert.equal(ok.ok, true, type);
+  }
+});
+
+test('validateEntry: tytuł niewymagany dla typów z listy (np. olej)', () => {
+  assert.equal(L.validateEntry({ type: 'olej', title: '' }, { now: NOW }).ok, true);
+});
+
+test('validateEntry: tytuł na granicy limitu 120 ok, 121 odrzucany', () => {
+  assert.equal(
+    L.validateEntry({ type: 'olej', title: 'x'.repeat(120) }, { now: NOW }).ok, true);
+  const r = L.validateEntry({ type: 'olej', title: 'x'.repeat(121) }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.title, /120/);
+});
+
+test('validateEntry: notatka na granicy limitu 1000 ok, 1001 odrzucana', () => {
+  assert.equal(
+    L.validateEntry({ type: 'olej', note: 'x'.repeat(1000) }, { now: NOW }).ok, true);
+  const r = L.validateEntry({ type: 'olej', note: 'x'.repeat(1001) }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.note, /1000/);
+});
+
+test('validateEntry: data z przyszłości odrzucana, dziś dopuszczalna', () => {
+  const future = L.validateEntry({ type: 'olej', date: '2026-12-29' }, { now: NOW });
+  assert.equal(future.ok, false);
+  assert.match(future.errors.date, /przyszłości/);
+  assert.equal(L.validateEntry({ type: 'olej', date: '2026-12-28' }, { now: NOW }).ok, true);
+  assert.equal(L.validateEntry({ type: 'olej', date: '2027-06-01' }, { now: NOW }).ok, false);
+});
+
+test('validateEntry: nieistniejąca i źle sformatowana data odrzucane', () => {
+  for (const date of ['2026-02-30', '2026-13-01', '28.12.2026', '2026/12/28', 'abc']) {
+    const r = L.validateEntry({ type: 'olej', date }, { now: NOW });
+    assert.equal(r.ok, false, date);
+    assert.ok(r.errors.date, date);
+  }
+});
+
+test('validateEntry: data sprzed 1950 odrzucana', () => {
+  const r = L.validateEntry({ type: 'olej', date: '1949-12-31' }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.date, /przeszłość/);
+});
+
+test('validateEntry: ujemny przebieg odrzucany', () => {
+  const r = L.validateEntry({ type: 'olej', mileage: -1 }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.ok(r.errors.mileage);
+  assert.equal(L.validateEntry({ type: 'olej', mileage: '-100' }, { now: NOW }).ok, false);
+});
+
+test('validateEntry: przebieg zerowy i graniczny dopuszczalne, ponad limit odrzucany', () => {
+  assert.equal(L.validateEntry({ type: 'olej', mileage: 0 }, { now: NOW }).ok, true);
+  assert.equal(
+    L.validateEntry({ type: 'olej', mileage: L.LIMITS.mileageMax }, { now: NOW }).ok, true);
+  assert.equal(
+    L.validateEntry({ type: 'olej', mileage: L.LIMITS.mileageMax + 1 }, { now: NOW }).ok, false);
+});
+
+test('validateEntry: przebieg niecałkowity i nie-liczba odrzucane', () => {
+  assert.equal(L.validateEntry({ type: 'olej', mileage: '12.5' }, { now: NOW }).ok, false);
+  assert.equal(L.validateEntry({ type: 'olej', mileage: 'dużo' }, { now: NOW }).ok, false);
+});
+
+test('validateEntry: kilka błędów naraz raportowanych per pole', () => {
+  const r = L.validateEntry(
+    { type: 'mechaniczne', title: '', mileage: -5, date: '2027-01-01' }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.ok(r.errors.title && r.errors.mileage && r.errors.date);
+});
+
+/* ------------------------------------------------------------------ */
+/* Etykiety statusów, autorów i typów                                  */
+/* ------------------------------------------------------------------ */
+
+test('statusLabel: wszystkie statusy z kontraktu', () => {
+  assert.equal(L.statusLabel('approved'), 'Zatwierdzony');
+  assert.equal(L.statusLabel('pending'), 'Oczekuje na akceptację');
+  assert.equal(L.statusLabel('disputed'), 'Sporny');
+  assert.equal(L.statusLabel('rejected'), 'Odrzucony');
+});
+
+test('statusLabel: nieznany status nie wywraca UI', () => {
+  assert.equal(L.statusLabel('cokolwiek'), 'Nieznany status');
+  assert.equal(L.statusLabel(null), 'Nieznany status');
+  assert.equal(L.statusLabel(undefined), 'Nieznany status');
+});
+
+test('authorLabel: właściciel, warsztat z nazwą i bez', () => {
+  assert.equal(L.authorLabel('owner', null), 'Wpis właściciela');
+  assert.equal(L.authorLabel('workshop', 'Moto Serwis Kowalski'), 'Moto Serwis Kowalski');
+  assert.equal(L.authorLabel('workshop', null), 'Warsztat');
+  assert.equal(L.authorLabel('workshop', '   '), 'Warsztat');
+});
+
+test('authorLabel: warsztat niezweryfikowany oznaczony w podpisie', () => {
+  assert.equal(
+    L.authorLabel('workshop_unverified', 'Warsztat u Marka'),
+    'Warsztat u Marka (niezweryfikowany)');
+  assert.equal(
+    L.authorLabel('workshop_unverified', null), 'Warsztat (niezweryfikowany)');
+});
+
+test('authorLabel: nieznany autor z nazwą i bez', () => {
+  assert.equal(L.authorLabel('???', 'Ktoś'), 'Ktoś');
+  assert.equal(L.authorLabel(null, null), 'Nieznany autor');
+});
+
+test('typeLabel i isKnownType: lista typów usług', () => {
+  assert.equal(L.typeLabel('olej'), 'Olej');
+  assert.equal(L.typeLabel('naped'), 'Napęd');
+  assert.equal(L.typeLabel('mechaniczne'), 'Naprawy mechaniczne');
+  assert.equal(L.typeLabel('inne'), 'Inne');
+  assert.equal(L.isKnownType('olej'), true);
+  assert.equal(L.isKnownType('turbo'), false);
+  assert.equal(L.typeLabel(''), 'Wpis serwisowy');
+  assert.equal(L.typeLabel(null), 'Wpis serwisowy');
+  /* Nieznany typ wraca jako własna etykieta (stare wpisy). */
+  assert.equal(L.typeLabel('stary-typ'), 'stary-typ');
+});
+
+/* ------------------------------------------------------------------ */
+/* Formatowanie                                                        */
+/* ------------------------------------------------------------------ */
+
+test('formatDate: ISO na DD.MM.RRRR, błędne i puste jako —', () => {
+  assert.equal(L.formatDate('2026-12-28'), '28.12.2026');
+  assert.equal(L.formatDate('2026-01-05'), '05.01.2026');
+  assert.equal(L.formatDate('2026-12-28T10:00:00Z'), '28.12.2026');
+  assert.equal(L.formatDate(null), '—');
+  assert.equal(L.formatDate(''), '—');
+  assert.equal(L.formatDate('nie-data'), '—');
+});
+
+test('formatDateTime: data i godzina lokalna, błędne jako —', () => {
+  assert.equal(L.formatDateTime('2026-12-28T10:05:00'), '28.12.2026, 10:05');
+  assert.equal(L.formatDateTime(null), '—');
+  assert.equal(L.formatDateTime('nie-data'), '—');
+});
+
+test('formatMileage: separator tysięcy spacją i jednostka km', () => {
+  assert.equal(L.formatMileage(0), '0 km');
+  assert.equal(L.formatMileage(999), '999 km');
+  assert.equal(L.formatMileage(24500), '24 500 km');
+  assert.equal(L.formatMileage(118300), '118 300 km');
+  assert.equal(L.formatMileage(2000000), '2 000 000 km');
+});
+
+test('formatMileage: brak wartości jako —, zaokrąglenie', () => {
+  assert.equal(L.formatMileage(null), '—');
+  assert.equal(L.formatMileage(undefined), '—');
+  assert.equal(L.formatMileage(''), '—');
+  assert.equal(L.formatMileage('abc'), '—');
+  assert.equal(L.formatMileage(1234.6), '1 235 km');
+});
+
+test('isValidDateString i isFutureDate', () => {
+  assert.equal(L.isValidDateString('2026-12-28'), true);
+  assert.equal(L.isValidDateString('2024-02-29'), true); // rok przestępny
+  assert.equal(L.isValidDateString('2026-02-29'), false);
+  assert.equal(L.isValidDateString('2026-2-8'), false);
+  assert.equal(L.isValidDateString(20261228), false);
+  assert.equal(L.isFutureDate('2026-12-29', NOW), true);
+  assert.equal(L.isFutureDate('2026-12-28', NOW), false);
+  assert.equal(L.isFutureDate('zła', NOW), false);
+  assert.equal(L.todayString(NOW), '2026-12-28');
+});
+
+/* ------------------------------------------------------------------ */
+/* Terminy PT / OC / AC                                                */
+/* ------------------------------------------------------------------ */
+
+test('deadlineState: brak daty i błędna data to none', () => {
+  for (const v of [null, undefined, '', 'nie-data']) {
+    const s = L.deadlineState(v, NOW);
+    assert.equal(s.state, 'none');
+    assert.equal(s.daysLeft, null);
+    assert.equal(s.label, 'Brak daty');
+  }
+});
+
+test('deadlineState: termin miniony to overdue z ujemnymi dniami', () => {
+  const s = L.deadlineState('2026-12-23', NOW); // AC z demo: 5 dni po terminie
+  assert.equal(s.state, 'overdue');
+  assert.equal(s.daysLeft, -5);
+  assert.match(s.label, /Po terminie \(23\.12\.2026\)/);
+});
+
+test('deadlineState: termin dziś to soon, 0 dni', () => {
+  const s = L.deadlineState('2026-12-28', NOW);
+  assert.equal(s.state, 'soon');
+  assert.equal(s.daysLeft, 0);
+  assert.match(s.label, /Termin dziś/);
+});
+
+test('deadlineState: termin za 12 dni (PT z demo) to soon', () => {
+  const s = L.deadlineState('2027-01-09', NOW);
+  assert.equal(s.state, 'soon');
+  assert.equal(s.daysLeft, 12);
+  assert.match(s.label, /za 12 dni/);
+});
+
+test('deadlineState: granica soon to 30 dni, 31 dni to już ok', () => {
+  assert.equal(L.deadlineState('2027-01-27', NOW).state, 'soon'); // +30
+  assert.equal(L.deadlineState('2027-01-27', NOW).daysLeft, 30);
+  assert.equal(L.deadlineState('2027-01-28', NOW).state, 'ok'); // +31
+});
+
+test('deadlineState: odległy termin OC/AC to ok z datą ważności', () => {
+  const s = L.deadlineState('2027-07-26', NOW); // OC z demo: +210 dni
+  assert.equal(s.state, 'ok');
+  assert.equal(s.daysLeft, 210);
+  assert.equal(s.label, 'Ważne do 26.07.2027');
+});
+
+/* ------------------------------------------------------------------ */
+/* Pozostałe walidacje formularzy                                      */
+/* ------------------------------------------------------------------ */
+
+test('validateVehicle: poprawny pojazd, VIN normalizowany do wielkich liter', () => {
+  const r = L.validateVehicle(
+    { name: 'Mój motocykl', model: 'Yamaha MT-07', vin: 'jyarn53e', mileage: '24500' });
+  assert.equal(r.ok, true);
+  assert.equal(r.values.vin, 'JYARN53E');
+  assert.equal(r.values.current_mileage, 24500);
+});
+
+test('validateVehicle: nazwa wymagana, limity długości, zły VIN i przebieg', () => {
+  assert.ok(L.validateVehicle({ name: '' }).errors.name);
+  assert.ok(L.validateVehicle({ name: 'x'.repeat(81) }).errors.name);
+  assert.ok(L.validateVehicle({ name: 'Auto', model: 'x'.repeat(81) }).errors.model);
+  assert.ok(L.validateVehicle({ name: 'Auto', vin: 'x'.repeat(18) }).errors.vin);
+  assert.ok(L.validateVehicle({ name: 'Auto', vin: 'ABC-123' }).errors.vin);
+  assert.ok(L.validateVehicle({ name: 'Auto', mileage: -1 }).errors.mileage);
+});
+
+test('validateWorkshop: nazwa 2–120 i PIN 6 cyfr', () => {
+  assert.equal(L.validateWorkshop({ name: 'Moto Serwis', pin: '482910' }).ok, true);
+  assert.ok(L.validateWorkshop({ name: 'M', pin: '482910' }).errors.name);
+  assert.ok(L.validateWorkshop({ name: 'x'.repeat(121), pin: '482910' }).errors.name);
+  assert.ok(L.validateWorkshop({ name: 'Moto Serwis', pin: '123' }).errors.pin);
+});
+
+test('validateWorkshopName: zgłoszenie bez konta', () => {
+  assert.equal(L.validateWorkshopName('Warsztat u Marka').ok, true);
+  assert.equal(L.validateWorkshopName('').ok, false);
+  assert.equal(L.validateWorkshopName('x'.repeat(121)).ok, false);
+});
+
+test('validateDisputeReason: powód wymagany, limit 500', () => {
+  assert.equal(L.validateDisputeReason('Klocki nie były wymieniane.').ok, true);
+  assert.equal(L.validateDisputeReason('   ').ok, false);
+  assert.equal(L.validateDisputeReason('x'.repeat(501)).ok, false);
+  assert.equal(L.validateDisputeReason('x'.repeat(500)).ok, true);
+});
+
+test('isValidEmail: podstawowy format', () => {
+  assert.equal(L.isValidEmail('jan@example.pl'), true);
+  assert.equal(L.isValidEmail('jan@'), false);
+  assert.equal(L.isValidEmail('nie-email'), false);
+  assert.equal(L.isValidEmail(null), false);
+});
+
+test('LIMITS zgodne z kontraktem pilota', () => {
+  assert.equal(L.LIMITS.titleMax, 120);
+  assert.equal(L.LIMITS.noteMax, 1000);
+  assert.equal(L.LIMITS.pinLength, 6);
+  assert.equal(L.LIMITS.transferCodeLength, 10);
+});

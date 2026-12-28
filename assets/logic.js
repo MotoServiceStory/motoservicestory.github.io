@@ -1,0 +1,448 @@
+/*
+ * Moto Service Story — czysta logika frontendu (bez DOM, bez sieci).
+ * Działa w przeglądarce (window.MSSLogic) i w Node (module.exports),
+ * dzięki czemu te same reguły walidacji i etykiety testuje tests/logic.test.mjs.
+ * Bez zależności.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.MSSLogic = api;
+  }
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : null, function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /* Limity pól (zgodne z walidacją backendu z kontraktu pilota)         */
+  /* ------------------------------------------------------------------ */
+  var LIMITS = {
+    titleMax: 120,
+    noteMax: 1000,
+    workshopNameMin: 2,
+    workshopNameMax: 120,
+    vehicleNameMin: 1,
+    vehicleNameMax: 80,
+    vehicleModelMax: 80,
+    vinMax: 17,
+    mileageMin: 0,
+    mileageMax: 2000000,
+    disputeReasonMax: 500,
+    pinLength: 6,
+    transferCodeLength: 10,
+    deadlineSoonDays: 30
+  };
+
+  /* Typy usług — ta sama lista co w dotychczasowym formularzu + „inne”. */
+  var SERVICE_TYPES = [
+    { value: 'olej', label: 'Olej' },
+    { value: 'naped', label: 'Napęd' },
+    { value: 'opony', label: 'Opony' },
+    { value: 'tarcze', label: 'Tarcze hamulcowe' },
+    { value: 'klocki', label: 'Klocki hamulcowe' },
+    { value: 'plyn', label: 'Płyn hamulcowy' },
+    { value: 'lagi', label: 'Olej w lagach' },
+    { value: 'mechaniczne', label: 'Naprawy mechaniczne' },
+    { value: 'inne', label: 'Inne' }
+  ];
+
+  var STATUS_LABELS = {
+    approved: 'Zatwierdzony',
+    pending: 'Oczekuje na akceptację',
+    disputed: 'Sporny',
+    rejected: 'Odrzucony'
+  };
+
+  var AUTHOR_LABELS = {
+    owner: 'Wpis właściciela',
+    workshop: 'Warsztat',
+    workshop_unverified: 'Warsztat (niezweryfikowany)'
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Escapowanie HTML — każde dane użytkownika wstawiane do innerHTML    */
+  /* muszą przejść przez tę funkcję (preferowane jest textContent).      */
+  /* ------------------------------------------------------------------ */
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Transliteracja polskich znaków (PDF ze standardowym fontem).        */
+  /* ------------------------------------------------------------------ */
+  var PL_MAP = {
+    'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o',
+    'ś': 's', 'ź': 'z', 'ż': 'z',
+    'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O',
+    'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+  };
+
+  function transliteratePolish(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, function (ch) {
+      return PL_MAP[ch] || ch;
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* PIN warsztatu: dokładnie 6 cyfr.                                    */
+  /* ------------------------------------------------------------------ */
+  function isValidPin(pin) {
+    return typeof pin === 'string' && /^[0-9]{6}$/.test(pin.trim());
+  }
+
+  function validatePin(pin) {
+    var value = typeof pin === 'string' ? pin.trim() : '';
+    if (!value) return { ok: false, error: 'Podaj PIN warsztatu.', value: value };
+    if (!/^[0-9]{6}$/.test(value)) {
+      return { ok: false, error: 'PIN warsztatu musi mieć dokładnie 6 cyfr.', value: value };
+    }
+    return { ok: true, error: null, value: value };
+  }
+
+  /* Kod przekazania pojazdu: 10 znaków alfanumerycznych. */
+  function isValidTransferCode(code) {
+    return typeof code === 'string' && /^[A-Za-z0-9]{10}$/.test(code.trim());
+  }
+
+  function validateTransferCode(code) {
+    var value = typeof code === 'string' ? code.trim() : '';
+    if (!value) return { ok: false, error: 'Podaj kod przekazania pojazdu.', value: value };
+    if (!isValidTransferCode(value)) {
+      return { ok: false, error: 'Kod przekazania ma 10 znaków (litery i cyfry).', value: value };
+    }
+    return { ok: true, error: null, value: value };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Daty                                                                */
+  /* ------------------------------------------------------------------ */
+  function toDateOnlyString(date) {
+    var y = date.getFullYear();
+    var m = String(date.getMonth() + 1).padStart(2, '0');
+    var d = String(date.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function todayString(now) {
+    return toDateOnlyString(now instanceof Date ? now : new Date());
+  }
+
+  /* Czy napis jest poprawną datą YYYY-MM-DD (i istnieje w kalendarzu). */
+  function isValidDateString(value) {
+    if (typeof value !== 'string') return false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    if (!m) return false;
+    var y = Number(m[1]);
+    var mo = Number(m[2]);
+    var d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+
+  function isFutureDate(value, now) {
+    if (!isValidDateString(value)) return false;
+    return value.trim() > todayString(now);
+  }
+
+  /* Formatowanie daty do polskiego zapisu DD.MM.RRRR; pusty/błędny -> „—”. */
+  function formatDate(value) {
+    if (!value) return '—';
+    var s = String(value).slice(0, 10);
+    if (!isValidDateString(s)) return '—';
+    var parts = s.split('-');
+    return parts[2] + '.' + parts[1] + '.' + parts[0];
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '—';
+    var dt = new Date(value);
+    if (isNaN(dt.getTime())) return '—';
+    var hh = String(dt.getHours()).padStart(2, '0');
+    var mm = String(dt.getMinutes()).padStart(2, '0');
+    return formatDate(toDateOnlyString(dt)) + ', ' + hh + ':' + mm;
+  }
+
+  /* Przebieg: „12 345 km” (spacja jako separator tysięcy); brak -> „—”. */
+  function formatMileage(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    var n = Number(value);
+    if (!isFinite(n)) return '—';
+    var rounded = Math.round(n);
+    var sign = rounded < 0 ? '-' : '';
+    var digits = String(Math.abs(rounded));
+    var grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return sign + grouped + ' km';
+  }
+
+  /*
+   * Stan terminu PT/OC/AC względem dziś.
+   * Zwraca { state: 'none'|'ok'|'soon'|'overdue', daysLeft: number|null, label }.
+   */
+  function deadlineState(dateValue, now) {
+    if (!dateValue || !isValidDateString(String(dateValue).slice(0, 10))) {
+      return { state: 'none', daysLeft: null, label: 'Brak daty' };
+    }
+    var target = String(dateValue).slice(0, 10);
+    var today = todayString(now);
+    var msPerDay = 24 * 60 * 60 * 1000;
+    var daysLeft = Math.round(
+      (Date.parse(target + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / msPerDay
+    );
+    if (daysLeft < 0) {
+      return {
+        state: 'overdue',
+        daysLeft: daysLeft,
+        label: 'Po terminie (' + formatDate(target) + ')'
+      };
+    }
+    if (daysLeft === 0) {
+      return { state: 'soon', daysLeft: 0, label: 'Termin dziś (' + formatDate(target) + ')' };
+    }
+    if (daysLeft <= LIMITS.deadlineSoonDays) {
+      return {
+        state: 'soon',
+        daysLeft: daysLeft,
+        label: 'Zbliża się termin: ' + formatDate(target) + ' (za ' + daysLeft + ' dni)'
+      };
+    }
+    return { state: 'ok', daysLeft: daysLeft, label: 'Ważne do ' + formatDate(target) };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Etykiety                                                            */
+  /* ------------------------------------------------------------------ */
+  function statusLabel(status) {
+    return STATUS_LABELS[status] || 'Nieznany status';
+  }
+
+  function authorLabel(authorType, workshopName) {
+    var name = typeof workshopName === 'string' ? workshopName.trim() : '';
+    if (authorType === 'workshop') return name || AUTHOR_LABELS.workshop;
+    if (authorType === 'workshop_unverified') {
+      return name ? name + ' (niezweryfikowany)' : AUTHOR_LABELS.workshop_unverified;
+    }
+    if (authorType === 'owner') return AUTHOR_LABELS.owner;
+    return name || 'Nieznany autor';
+  }
+
+  function typeLabel(type) {
+    for (var i = 0; i < SERVICE_TYPES.length; i++) {
+      if (SERVICE_TYPES[i].value === type) return SERVICE_TYPES[i].label;
+    }
+    return type ? String(type) : 'Wpis serwisowy';
+  }
+
+  function isKnownType(type) {
+    return SERVICE_TYPES.some(function (t) { return t.value === type; });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Walidacja formularza wpisu serwisowego.                             */
+  /* Wejście: {type, title, note, mileage, date} (date = data usługi).   */
+  /* Opcje: {now: Date} — do testów „data nie z przyszłości”.            */
+  /* Zwraca {ok, errors: {pole: komunikat}, values: znormalizowane}.     */
+  /* ------------------------------------------------------------------ */
+  function validateEntry(input, options) {
+    var data = input || {};
+    var opts = options || {};
+    var errors = {};
+
+    var type = typeof data.type === 'string' ? data.type.trim() : '';
+    if (!type) {
+      errors.type = 'Wybierz rodzaj usługi.';
+    } else if (!isKnownType(type)) {
+      errors.type = 'Wybierz rodzaj usługi z listy.';
+    }
+
+    var title = typeof data.title === 'string' ? data.title.trim() : '';
+    if ((type === 'mechaniczne' || type === 'inne') && !title) {
+      errors.title = 'Podaj tytuł wpisu.';
+    } else if (title.length > LIMITS.titleMax) {
+      errors.title = 'Tytuł może mieć najwyżej ' + LIMITS.titleMax + ' znaków.';
+    }
+
+    var note = typeof data.note === 'string' ? data.note.trim() : '';
+    if (note.length > LIMITS.noteMax) {
+      errors.note = 'Notatka może mieć najwyżej ' + LIMITS.noteMax + ' znaków.';
+    }
+
+    var mileage = null;
+    var rawMileage = data.mileage;
+    if (rawMileage !== null && rawMileage !== undefined && String(rawMileage).trim() !== '') {
+      var parsed = Number(String(rawMileage).replace(/\s+/g, ''));
+      if (!isFinite(parsed) || Math.floor(parsed) !== parsed) {
+        errors.mileage = 'Przebieg musi być liczbą całkowitą.';
+      } else if (parsed < LIMITS.mileageMin || parsed > LIMITS.mileageMax) {
+        errors.mileage = 'Przebieg musi być od ' + LIMITS.mileageMin + ' do ' +
+          formatMileage(LIMITS.mileageMax).replace(' km', '') + ' km.';
+      } else {
+        mileage = parsed;
+      }
+    }
+
+    var date = typeof data.date === 'string' ? data.date.trim() : '';
+    if (date) {
+      if (!isValidDateString(date)) {
+        errors.date = 'Podaj poprawną datę usługi.';
+      } else if (isFutureDate(date, opts.now)) {
+        errors.date = 'Data usługi nie może być z przyszłości.';
+      } else if (date < '1950-01-01') {
+        errors.date = 'Data usługi jest zbyt odległa w przeszłość.';
+      }
+    }
+
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: {
+        type: type,
+        title: title || null,
+        note: note || null,
+        mileage: mileage,
+        date: date || null
+      }
+    };
+  }
+
+  /* Walidacja formularza pojazdu. */
+  function validateVehicle(input) {
+    var data = input || {};
+    var errors = {};
+
+    var name = typeof data.name === 'string' ? data.name.trim() : '';
+    if (!name) errors.name = 'Podaj nazwę pojazdu.';
+    else if (name.length > LIMITS.vehicleNameMax) {
+      errors.name = 'Nazwa może mieć najwyżej ' + LIMITS.vehicleNameMax + ' znaków.';
+    }
+
+    var model = typeof data.model === 'string' ? data.model.trim() : '';
+    if (model.length > LIMITS.vehicleModelMax) {
+      errors.model = 'Model może mieć najwyżej ' + LIMITS.vehicleModelMax + ' znaków.';
+    }
+
+    var vin = typeof data.vin === 'string' ? data.vin.trim().toUpperCase() : '';
+    if (vin && (vin.length > LIMITS.vinMax || !/^[A-Z0-9]+$/.test(vin))) {
+      errors.vin = 'VIN może mieć najwyżej ' + LIMITS.vinMax + ' znaków (litery i cyfry).';
+    }
+
+    var mileage = 0;
+    var rawMileage = data.current_mileage !== undefined ? data.current_mileage : data.mileage;
+    if (rawMileage !== null && rawMileage !== undefined && String(rawMileage).trim() !== '') {
+      var parsed = Number(String(rawMileage).replace(/\s+/g, ''));
+      if (!isFinite(parsed) || Math.floor(parsed) !== parsed) {
+        errors.mileage = 'Przebieg musi być liczbą całkowitą.';
+      } else if (parsed < LIMITS.mileageMin || parsed > LIMITS.mileageMax) {
+        errors.mileage = 'Przebieg jest poza dopuszczalnym zakresem.';
+      } else {
+        mileage = parsed;
+      }
+    }
+
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: {
+        name: name,
+        model: model || null,
+        vin: vin || null,
+        current_mileage: mileage
+      }
+    };
+  }
+
+  /* Walidacja utworzenia warsztatu (nazwa + PIN). */
+  function validateWorkshop(input) {
+    var data = input || {};
+    var errors = {};
+    var name = typeof data.name === 'string' ? data.name.trim() : '';
+    if (name.length < LIMITS.workshopNameMin) {
+      errors.name = 'Nazwa warsztatu musi mieć co najmniej ' + LIMITS.workshopNameMin + ' znaki.';
+    } else if (name.length > LIMITS.workshopNameMax) {
+      errors.name = 'Nazwa warsztatu może mieć najwyżej ' + LIMITS.workshopNameMax + ' znaków.';
+    }
+    var pin = validatePin(typeof data.pin === 'string' ? data.pin : '');
+    if (!pin.ok) errors.pin = pin.error;
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: { name: name, pin: pin.value }
+    };
+  }
+
+  /* Walidacja zgłoszenia bez konta (nazwa warsztatu + wpis). */
+  function validateWorkshopName(name) {
+    var value = typeof name === 'string' ? name.trim() : '';
+    if (value.length < LIMITS.workshopNameMin) {
+      return { ok: false, error: 'Podaj nazwę warsztatu.', value: value };
+    }
+    if (value.length > LIMITS.workshopNameMax) {
+      return {
+        ok: false,
+        error: 'Nazwa warsztatu może mieć najwyżej ' + LIMITS.workshopNameMax + ' znaków.',
+        value: value
+      };
+    }
+    return { ok: true, error: null, value: value };
+  }
+
+  function validateDisputeReason(reason) {
+    var value = typeof reason === 'string' ? reason.trim() : '';
+    if (!value) return { ok: false, error: 'Podaj powód oznaczenia wpisu jako sporny.', value: value };
+    if (value.length < 3) return { ok: false, error: 'Powód musi mieć co najmniej 3 znaki.', value: value };
+    if (value.length > LIMITS.disputeReasonMax) {
+      return {
+        ok: false,
+        error: 'Powód może mieć najwyżej ' + LIMITS.disputeReasonMax + ' znaków.',
+        value: value
+      };
+    }
+    return { ok: true, error: null, value: value };
+  }
+
+  function isValidEmail(email) {
+    return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  }
+
+  return {
+    LIMITS: LIMITS,
+    SERVICE_TYPES: SERVICE_TYPES,
+    STATUS_LABELS: STATUS_LABELS,
+    AUTHOR_LABELS: AUTHOR_LABELS,
+    escapeHtml: escapeHtml,
+    transliteratePolish: transliteratePolish,
+    transliterate: transliteratePolish,
+    isValidPin: isValidPin,
+    validatePin: validatePin,
+    isValidTransferCode: isValidTransferCode,
+    validateTransferCode: validateTransferCode,
+    isValidDateString: isValidDateString,
+    isFutureDate: isFutureDate,
+    todayString: todayString,
+    formatDate: formatDate,
+    formatDateTime: formatDateTime,
+    formatMileage: formatMileage,
+    deadlineState: deadlineState,
+    statusLabel: statusLabel,
+    authorLabel: authorLabel,
+    typeLabel: typeLabel,
+    isKnownType: isKnownType,
+    validateEntry: validateEntry,
+    validateEntryForm: validateEntry,
+    validateVehicle: validateVehicle,
+    validateWorkshop: validateWorkshop,
+    validateWorkshopName: validateWorkshopName,
+    validateDisputeReason: validateDisputeReason,
+    isValidEmail: isValidEmail
+  };
+});
