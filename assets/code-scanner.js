@@ -141,6 +141,36 @@
     foundBox.appendChild(openBtn);
     foundBox.appendChild(againBtn);
 
+    /* Ręczne wpisanie kodu w tym samym overlayu skanera. Wcześniej
+       przycisk tylko zamykał overlay, więc na starcie (gdzie karta
+       kodu jest ukryta po zalogowaniu) użytkownik wracał na stronę
+       główną bez pola do wpisania. Teraz pole pokazuje się tutaj,
+       bez zamykania ekranu skanowania. */
+    var manualBox = el('div', 'scanner-manual hidden');
+    var manualLabel = el('label', 'scanner-manual-label', 'Kod pojazdu');
+    manualLabel.htmlFor = 'scannerManualCodeInput';
+    var manualInput = document.createElement('input');
+    manualInput.id = 'scannerManualCodeInput';
+    manualInput.className = 'scanner-manual-input';
+    manualInput.type = 'text';
+    manualInput.maxLength = 12;
+    manualInput.autocomplete = 'off';
+    manualInput.setAttribute('autocapitalize', 'characters');
+    manualInput.setAttribute('spellcheck', 'false');
+    manualInput.placeholder = 'MSS-XXXXX';
+    manualInput.setAttribute('aria-label', 'Kod pojazdu');
+    var manualSubmitBtn = el('button', 'scanner-btn scanner-btn-primary', 'Pokaż historię');
+    manualSubmitBtn.type = 'button';
+    var manualBackBtn = el('button', 'scanner-btn', 'Wróć do skanowania');
+    manualBackBtn.type = 'button';
+    var manualCloseBtn = el('button', 'scanner-btn', 'Zamknij');
+    manualCloseBtn.type = 'button';
+    manualBox.appendChild(manualLabel);
+    manualBox.appendChild(manualInput);
+    manualBox.appendChild(manualSubmitBtn);
+    manualBox.appendChild(manualBackBtn);
+    manualBox.appendChild(manualCloseBtn);
+
     var actions = el('div', 'scanner-actions');
     var retryBtn = el('button', 'scanner-btn scanner-btn-primary hidden', 'Spróbuj ponownie');
     retryBtn.type = 'button';
@@ -160,6 +190,7 @@
     overlay.appendChild(stage);
     overlay.appendChild(status);
     overlay.appendChild(foundBox);
+    overlay.appendChild(manualBox);
     overlay.appendChild(actions);
     document.body.appendChild(overlay);
 
@@ -289,7 +320,55 @@
       timer = setInterval(scanOnce, detector ? 800 : 1600);
     }
 
-    manualBtn.addEventListener('click', close);
+    function showManualEntry() {
+      if (closed) return;
+      stopTracks();
+      stage.classList.add('hidden');
+      foundBox.classList.add('hidden');
+      actions.classList.add('hidden');
+      manualBox.classList.remove('hidden');
+      title.textContent = 'WPISZ KOD POJAZDU';
+      hint.textContent = 'Wpisz kod pojazdu, np. MSS-7K2P9.';
+      setStatus('');
+      manualInput.focus();
+    }
+
+    function backToScanning() {
+      if (closed) return;
+      manualBox.classList.add('hidden');
+      stage.classList.remove('hidden');
+      actions.classList.remove('hidden');
+      retryBtn.classList.add('hidden');
+      title.textContent = 'SKIERUJ KAMERĘ NA KOD POD SIEDZENIEM';
+      hint.textContent =
+        'Kod ma być w ramce, napisany dużymi literami, np. MSS-7K2P9. Zdjęcie nie opuszcza telefonu.';
+      failed = false;
+      restarts = 0;
+      startedAt = Date.now();
+      hintShown = false;
+      setStatus('Uruchamiam kamerę…');
+      startCamera();
+    }
+
+    function submitManualCode() {
+      var code = L ? L.normalizeVehicleCode(manualInput.value) : null;
+      if (!code) {
+        setStatus('Wpisz prawidłowy kod pojazdu, np. MSS-7K2P9.');
+        manualInput.focus();
+        manualInput.select();
+        return;
+      }
+      close();
+      onCode(code);
+    }
+
+    manualBtn.addEventListener('click', showManualEntry);
+    manualSubmitBtn.addEventListener('click', submitManualCode);
+    manualBackBtn.addEventListener('click', backToScanning);
+    manualCloseBtn.addEventListener('click', close);
+    manualInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitManualCode();
+    });
     closeBtn.addEventListener('click', close);
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -400,6 +479,10 @@
     }
 
     function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fail('Ten telefon albo przeglądarka nie udostępnia kamery stronie.');
+        return;
+      }
       requestStream(0).then(function (s) {
         if (closed) {
           s.getTracks().forEach(function (t) { t.stop(); });

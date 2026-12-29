@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=18">
+<link rel="stylesheet" href="assets/app.css?v=19">
 </head>
 <body class="app">
 
@@ -38,7 +38,7 @@
   <button id="scanVehicleCodeBtn" type="button" class="scan-vehicle-tile">
     <span class="scan-tile-text">
       <span class="scan-tile-title">Skanuj pojazd</span>
-      <span class="scan-tile-sub">Kod QR albo numer markerem · bez logowania</span>
+      <span class="scan-tile-sub">Kod QR albo kod pojazdu · bez logowania</span>
     </span>
     <span class="scan-tile-arrow" aria-hidden="true">›</span>
   </button>
@@ -85,7 +85,7 @@
     <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Pojazdy i konto">
-      <button type="button" id="homeScanVehicleBtn" class="menu-btn menu-wide scan-vehicle-tile"><span class="menu-label menu-label-stack"><span class="scan-tile-title">Skanuj pojazd</span><span class="menu-sub scan-tile-sub">Kod QR albo numer markerem</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" id="homeScanVehicleBtn" class="menu-btn menu-wide scan-vehicle-tile"><span class="menu-label menu-label-stack"><span class="scan-tile-title">Skanuj pojazd</span><span class="menu-sub scan-tile-sub">Kod QR albo kod pojazdu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -371,7 +371,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=18"></script>
+<script src="assets/pwa.js?v=19"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -382,9 +382,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=18"></script>
-<script src="assets/code-scanner.js?v=18"></script>
-<script src="assets/qrcode.js?v=18"></script>
+<script src="assets/logic.js?v=19"></script>
+<script src="assets/code-scanner.js?v=19"></script>
+<script src="assets/qrcode.js?v=19"></script>
 <script>
 'use strict';
 

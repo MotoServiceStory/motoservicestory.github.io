@@ -1401,3 +1401,41 @@ button.scan-vehicle-tile::after { display: none; }
    obie razem wyśrodkowane między nagłówkiem a stopką. */
 #codeEntryView { margin-top: auto; }
 #loginView { margin-top: 0; margin-bottom: auto; }
+
+/* v19: ręczne wpisanie kodu w overlayu skanera (bez powrotu
+   na stronę główną). Styl premium bez zmian. */
+.scanner-manual {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 12px;
+}
+.scanner-manual.hidden { display: none; }
+.scanner-actions.hidden { display: none; }
+.scanner-stage.hidden { display: none; }
+.scanner-manual-label {
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f0e4c8;
+}
+.scanner-manual-input {
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #0a0a0a;
+  border: 1.5px solid #d8b36a;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(216, 179, 106, 0.35);
+}
+.scanner-manual-input:focus {
+  outline: 2px solid #f0d9a8;
+  outline-offset: 2px;
+}
