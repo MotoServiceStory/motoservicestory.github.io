@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Moto Service Story — historia pojazdu</title>
-<link rel="stylesheet" href="assets/app.css?v=17">
+<link rel="stylesheet" href="assets/app.css?v=18">
 </head>
 <body class="app">
 
@@ -25,15 +25,20 @@
 </section>
 
 <section id="codeEntryView" class="card hidden">
-  <h2>Wpisz kod pojazdu</h2>
+  <button id="scanVehicleCodeBtn" type="button" class="scan-vehicle-tile">
+    <span class="scan-tile-text">
+      <span class="scan-tile-title">Skanuj pojazd</span>
+      <span class="scan-tile-sub">Kod QR albo numer markerem · bez logowania</span>
+    </span>
+    <span class="scan-tile-arrow" aria-hidden="true">›</span>
+  </button>
   <div class="code-entry-row">
     <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
       autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
       aria-label="Kod pojazdu">
-    <button id="scanVehicleCodeBtn" type="button" class="scan-btn">Skanuj</button>
   </div>
   <button id="vehicleCodeBtn" class="primary">Pokaż historię</button>
-  <p class="muted">Kod jest na pojeździe albo w ogłoszeniu. Bez logowania.
+  <p class="muted">Albo wpisz kod ręcznie — jest na pojeździe albo w ogłoszeniu.
     Zdjęcie z kamery nie opuszcza telefonu.</p>
   <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
 </section>
@@ -107,8 +112,8 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/logic.js?v=17"></script>
-<script src="assets/code-scanner.js?v=17"></script>
+<script src="assets/logic.js?v=18"></script>
+<script src="assets/code-scanner.js?v=18"></script>
 <script>
 'use strict';
 

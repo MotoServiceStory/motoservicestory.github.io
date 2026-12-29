@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=17">
+<link rel="stylesheet" href="assets/app.css?v=18">
 </head>
 <body class="app">
 
@@ -33,6 +33,25 @@
   <button type="button" id="installBtn" class="primary hidden">Zainstaluj aplikację</button>
 </section>
 
+<!-- ===================== SKANUJ POJAZD (mechanik/kupujący) ===================== -->
+<section id="codeEntryView" class="card hidden">
+  <button id="scanVehicleCodeBtn" type="button" class="scan-vehicle-tile">
+    <span class="scan-tile-text">
+      <span class="scan-tile-title">Skanuj pojazd</span>
+      <span class="scan-tile-sub">Kod QR albo numer markerem · bez logowania</span>
+    </span>
+    <span class="scan-tile-arrow" aria-hidden="true">›</span>
+  </button>
+  <div class="code-entry-row">
+    <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
+      aria-label="Kod pojazdu">
+  </div>
+  <button id="vehicleCodeBtn" class="primary">Pokaż historię</button>
+  <p class="muted">Albo wpisz kod ręcznie. Zdjęcie z kamery nie opuszcza telefonu.</p>
+  <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+
 <!-- ===================== LOGOWANIE ===================== -->
 <section id="loginView" class="card">
   <h2>Logowanie</h2>
@@ -51,18 +70,7 @@
 </section>
 
 
-<section id="codeEntryView" class="card hidden">
-  <h2>Masz kod pojazdu?</h2>
-  <div class="code-entry-row">
-    <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
-      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
-      aria-label="Kod pojazdu">
-    <button id="scanVehicleCodeBtn" type="button" class="scan-btn">Skanuj</button>
-  </div>
-  <button id="vehicleCodeBtn" class="primary">Pokaż historię</button>
-  <p class="muted">Bez logowania. Zdjęcie z kamery nie opuszcza telefonu.</p>
-  <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
-</section>
+
 
 <div id="loadingView" class="loading hidden">
   <div class="spinner" aria-hidden="true"></div>
@@ -77,6 +85,7 @@
     <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Pojazdy i konto">
+      <button type="button" id="homeScanVehicleBtn" class="menu-btn menu-wide scan-vehicle-tile"><span class="menu-label menu-label-stack"><span class="scan-tile-title">Skanuj pojazd</span><span class="menu-sub scan-tile-sub">Kod QR albo numer markerem</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -362,7 +371,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=17"></script>
+<script src="assets/pwa.js?v=18"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -373,9 +382,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=17"></script>
-<script src="assets/code-scanner.js?v=17"></script>
-<script src="assets/qrcode.js?v=17"></script>
+<script src="assets/logic.js?v=18"></script>
+<script src="assets/code-scanner.js?v=18"></script>
+<script src="assets/qrcode.js?v=18"></script>
 <script>
 'use strict';
 
@@ -1109,6 +1118,22 @@ function openVehicleByCode() {
   window.location.href = url.toString();
 }
 
+function openVehicleScanner() {
+  if (!window.MSSCodeScanner) {
+    show('codeEntryView', true);
+    setMessage('vehicleCodeMessage', 'Skanowanie niedostępne. Wpisz kod ręcznie.', 'error');
+    $('codeEntryView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('vehicleCodeInput').focus();
+    return;
+  }
+  window.MSSCodeScanner.open({
+    onCode: function (code) {
+      $('vehicleCodeInput').value = code;
+      openVehicleByCode();
+    }
+  });
+}
+
 function showMechanicCode() {
   if (!currentVehicle) return;
   $('mechanicVehicleName').textContent = currentVehicle.name || 'Pojazd';
@@ -1681,18 +1706,8 @@ function bindEvents() {
   $('copyLinkBtn').addEventListener('click', copyLink);
   $('stickerBtn').addEventListener('click', downloadSticker);
   $('vehicleCodeBtn').addEventListener('click', openVehicleByCode);
-  $('scanVehicleCodeBtn').addEventListener('click', function () {
-    if (!window.MSSCodeScanner) {
-      setMessage('vehicleCodeMessage', 'Skanowanie niedostępne. Wpisz kod ręcznie.', 'error');
-      return;
-    }
-    window.MSSCodeScanner.open({
-      onCode: function (code) {
-        $('vehicleCodeInput').value = code;
-        openVehicleByCode();
-      }
-    });
-  });
+  $('scanVehicleCodeBtn').addEventListener('click', openVehicleScanner);
+  $('homeScanVehicleBtn').addEventListener('click', openVehicleScanner);
   $('vehicleCodeInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') openVehicleByCode();
   });

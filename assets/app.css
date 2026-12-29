@@ -1359,3 +1359,45 @@ button.menu-btn.premium-cta.is-active .menu-arrow { color: #e8c87e; }
 #screen-qr button { min-height: 42px; margin-top: 6px; padding-top: 8px; padding-bottom: 8px; }
 #screen-qr .btn-row button { font-size: 15.5px; padding-left: 8px; padding-right: 8px; }
 #screen-qr p.muted { font-size: 12.5px; margin-top: 4px; }
+
+/* v18: kafel „Skanuj pojazd” — mechanik/kupujący widzi go od razu:
+   na logowaniu na wierzchu, na starcie pod pojazdami, w widoku
+   publicznym bez kodu. Złoty jak przycisk główny, duży, nie gigant. */
+button.scan-vehicle-tile {
+  width: 100%;
+  min-height: 88px;
+  margin: 0 0 12px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  border: 1.5px solid #f0d9a8;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f0d9a8 0%, #d8b36a 52%, #b98a3e 100%);
+  color: #171204;
+  box-shadow:
+    0 0 26px rgba(216, 179, 106, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 10px 24px rgba(0, 0, 0, 0.55);
+}
+button.scan-vehicle-tile:hover {
+  background: linear-gradient(180deg, #f6e3ba 0%, #e2bf7c 52%, #c49647 100%);
+}
+button.scan-vehicle-tile::after { display: none; }
+.scan-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.scan-tile-title { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.scan-tile-sub { font-size: 14.5px; font-weight: 600; color: rgba(23, 18, 4, 0.78); }
+.scan-tile-arrow { font-size: 34px; line-height: 1; flex: 0 0 auto; color: #171204; }
+#codeEntryView .code-entry-row { margin-top: 0; }
+#codeEntryView .code-entry-row input { width: 100%; }
+/* na starcie kafel siedzi w siatce menu — wysokość jak inne kafle startu */
+#screen-home .menu-list button.scan-vehicle-tile { margin: 0; min-height: 88px; height: auto; }
+#screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 24px; }
+#screen-home button.scan-vehicle-tile .menu-sub { color: rgba(23, 18, 4, 0.78); font-weight: 600; }
+#screen-home button.scan-vehicle-tile .menu-arrow { color: #171204; font-size: 32px; }
+/* Logowanie: karta skanowania na wierzchu, logowanie pod nią,
+   obie razem wyśrodkowane między nagłówkiem a stopką. */
+#codeEntryView { margin-top: auto; }
+#loginView { margin-top: 0; margin-bottom: auto; }
