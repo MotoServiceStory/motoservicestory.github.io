@@ -2018,3 +2018,345 @@ button.scan-vehicle-tile { min-height: clamp(80px, 11dvh, 104px); }
   #screen-qr .qr-box canvas { width: 100px !important; height: 100px !important; }
   #screen-qr p.muted { font-size: 12px; margin-top: 3px; }
 }
+
+/* ===== v25 2026-12-29: układ sam dopasowuje się do ekranu klienta =====
+   Kuba po v24: „Dalej lipa. Już raz było dobrze i się zepsuło. Od czego
+   to zależy? Nie da się ustawić, żeby samo dopasowywało się do ekranu
+   klienta?” Screenshot: wąska kolumna na środku, treść na górze, dolna
+   połowa karty pusta.
+
+   Dlaczego tak było: telefon Kuby pokazuje aplikację w szerokim widoku
+   (ok. 945 px CSS), a aplikacja miała sztywną kolumnę max-width:560px
+   (v22) i kafle o wysokości w stałych pikselach z górnym limitem
+   (clamp(...,116px) w v24). Na normalnym telefonie 412 px kolumna
+   wypełniała ekran i było dobrze; w widoku 945 px ta sama kolumna to
+   tylko ~59% szerokości, a kafle z limitem 116 px zajmowały górną
+   połowę karty o wysokości 2048 px. Każda kolejna wersja poprawiała
+   jedną stałą liczbę, więc na innym widoku psuła się inna.
+
+   Teraz nie ma stałych liczb zależnych od widoku:
+   1) Jedna płynna jednostka --u = 1% mniejszego wymiaru ekranu
+      (1vmin). Cała typografia, odstępy i minimalne wysokości są jej
+      wielokrotnościami, więc proporcje są identyczne na każdym
+      ekranie — w widoku 945x2048 układ wygląda tak samo jak
+      w 412x915, tylko proporcjonalnie większy.
+   2) Szerokość: karta wypełnia prawie całą szerokość ekranu
+      (margines 3,2% z każdej strony), bez sztywnej kolumny 560 px.
+      Limit szerokości wraca tylko na prawdziwym desktopie
+      (krajobraz + szerokie okno), gdzie aplikacja mobilna na cały
+      monitor nie ma sensu.
+   3) Wysokość: karta rośnie na całą wysokość między nagłówkiem
+      a stopką, a kafle menu ROSNĄ flexem/gridem (flex:1, wiersze 1fr)
+      na dostępną wysokość zamiast mieć stałą wysokość. Treść zawsze
+      wypełnia kartę, Premium zawsze na dole, pusta połowa niemożliwa
+      niezależnie od wysokości ekranu. */
+:root {
+  --u: clamp(3.4px, 1vmin, 9.8px);
+}
+
+/* --- Szerokość: prawie cały ekran, bez sztywnej kolumny --- */
+body.app {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding: calc(3.2 * var(--u)) calc(3.2 * var(--u))
+           calc(3.2 * var(--u) + env(safe-area-inset-bottom));
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: calc(4.1 * var(--u));
+}
+body:not(.app) {
+  width: 100%;
+  max-width: min(96vw, 900px);
+  margin-inline: auto;
+  padding: calc(3.2 * var(--u));
+  font-size: calc(4.1 * var(--u));
+}
+/* Prawdziwy desktop (krajobraz, szerokie okno): rozsądny limit.
+   Telefon w szerokim widoku jest w pionie, więc go to nie dotyczy. */
+@media (orientation: landscape) and (min-width: 900px) {
+  body.app { max-width: 640px; }
+  :root { --u: clamp(3.4px, 1vmin, 4.6px); }
+}
+
+body.app h1 { font-size: calc(6.4 * var(--u)); margin: 0; }
+body.app .tagline {
+  font-size: calc(3.5 * var(--u));
+  margin: calc(1 * var(--u)) 0 calc(3 * var(--u));
+}
+body.app .card {
+  width: 100%;
+  max-width: 100%;
+  padding: calc(4.5 * var(--u));
+  border-radius: calc(4.5 * var(--u));
+}
+body.app .screen-title { font-size: calc(5.6 * var(--u)); margin: 0 0 calc(2.5 * var(--u)); }
+body.app .muted { font-size: calc(3.6 * var(--u)); }
+body.app label { font-size: calc(3.8 * var(--u)); }
+body.app input, body.app select, body.app textarea {
+  min-height: calc(13 * var(--u));
+  font-size: max(16px, calc(4.1 * var(--u)));
+  padding: calc(2.5 * var(--u)) calc(3.5 * var(--u));
+  border-radius: calc(3 * var(--u));
+}
+body.app button, body.app .btn {
+  min-height: calc(13 * var(--u));
+  font-size: calc(4.3 * var(--u));
+  padding: calc(2.5 * var(--u)) calc(4 * var(--u));
+  border-radius: calc(3.5 * var(--u));
+}
+button.back-btn {
+  height: auto;
+  min-height: calc(11 * var(--u));
+  font-size: calc(3.9 * var(--u));
+  margin-bottom: calc(3 * var(--u));
+  flex: 0 0 auto;
+}
+.footer-links {
+  font-size: calc(3.2 * var(--u));
+  padding-top: calc(2.5 * var(--u));
+  flex: 0 0 auto;
+}
+
+/* --- Wysokość: karta na całą dostępną wysokość --- */
+body.app main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+main > .card.screen,
+#screen-home, #screen-vehicleMenu, #screen-account,
+#screen-vehicleMore, #screen-premium, #screen-qr {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* Kafle menu rosną na wysokość karty (wiersze 1fr), nie stałe piksele. */
+.card.screen .menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+  gap: calc(3 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+.card.screen button.menu-btn,
+#screen-vehicleMenu button.menu-btn,
+#screen-account button.menu-btn,
+#screen-vehicleMore button.menu-btn,
+#screen-home .menu-list button.menu-btn {
+  height: auto;
+  min-height: calc(15 * var(--u));
+  font-size: calc(4.6 * var(--u));
+  padding: calc(3 * var(--u)) calc(4.5 * var(--u));
+}
+.card.screen button.menu-btn .menu-sub { font-size: calc(3.3 * var(--u)); margin-top: calc(0.8 * var(--u)); }
+.card.screen button.menu-btn .menu-arrow { font-size: calc(7 * var(--u)); }
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+#vehicleView .menu-list > button:nth-child(-n+3) {
+  height: auto;
+  min-height: calc(14 * var(--u));
+  font-size: calc(4.2 * var(--u));
+  padding: calc(2.5 * var(--u)) calc(2 * var(--u));
+}
+#screen-vehicleMenu .screen-title { font-size: calc(7 * var(--u)); }
+#screen-vehicleMenu #vehicleMeta,
+#screen-vehicleMenu #entryCountMenu { font-size: calc(3.8 * var(--u)); }
+
+/* Start: pojazd i menu dzielą wysokość karty proporcjonalnie
+   (pojazd ~1,55 części, cztery kafle menu ~4,45 części), więc na
+   każdej wysokości ekranu treść wypełnia kartę, Premium na dole. */
+#screen-home { padding: calc(4.5 * var(--u)); }
+#screen-home .screen-title { font-size: calc(5.6 * var(--u)); margin-bottom: calc(3 * var(--u)); }
+#screen-home .vehicle-list {
+  flex: 1.55 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+}
+#screen-home button.vehicle-btn {
+  flex: 1 1 0;
+  height: auto;
+  min-height: calc(24 * var(--u));
+  padding: calc(4 * var(--u)) calc(4.5 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u));
+}
+#screen-home button.vehicle-btn .vehicle-name { font-size: calc(6.2 * var(--u)); }
+#screen-home button.vehicle-btn .vehicle-meta { font-size: calc(3.5 * var(--u)); margin-top: calc(1.2 * var(--u)); }
+#screen-home button.vehicle-btn .vehicle-warn { font-size: calc(3.3 * var(--u)); }
+#screen-home button.vehicle-btn .menu-arrow { font-size: calc(8 * var(--u)); }
+#screen-home .menu-list {
+  flex: 4.45 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+#screen-home .menu-list button.menu-btn {
+  flex: 1 1 0;
+  height: auto;
+  min-height: calc(15 * var(--u));
+}
+#screen-home button.scan-vehicle-tile { min-height: calc(15 * var(--u)); margin-bottom: 0; }
+#screen-home button.scan-vehicle-tile .scan-tile-title { font-size: calc(5.6 * var(--u)); }
+#screen-home .menu-list button.menu-btn.premium-cta {
+  height: auto;
+  min-height: calc(16 * var(--u));
+}
+
+/* Logowanie + skanowanie: obie karty dzielą wysokość ekranu,
+   treść w każdej rozłożona, nic nie wisi na górze. */
+#codeEntryView, #loginView {
+  width: 100%;
+  padding: calc(4.5 * var(--u));
+  display: flex;
+  flex-direction: column;
+}
+#codeEntryView { flex: 1.15 1 0; min-height: 0; margin-bottom: calc(3 * var(--u)); }
+#loginView { flex: 1.6 1 0; min-height: 0; }
+#loginView h2 { font-size: calc(5.6 * var(--u)); margin: 0 0 calc(2.5 * var(--u)); }
+button.scan-vehicle-tile {
+  flex: 1 1 auto;
+  min-height: calc(19 * var(--u));
+  padding: calc(4 * var(--u)) calc(4.5 * var(--u));
+  margin-bottom: calc(3 * var(--u));
+  width: 100%;
+}
+.scan-tile-title { font-size: calc(6.4 * var(--u)); }
+.scan-tile-sub { font-size: calc(3.5 * var(--u)); }
+.scan-tile-arrow { font-size: calc(8 * var(--u)); }
+#codeEntryView input, #loginView input[type="email"] {
+  min-height: calc(13 * var(--u));
+  font-size: max(16px, calc(4.1 * var(--u)));
+}
+#loginView button, #codeEntryView button.primary {
+  flex: 1 1 auto;
+  min-height: calc(13.5 * var(--u));
+  font-size: calc(4.3 * var(--u));
+  margin-top: calc(2.5 * var(--u));
+}
+#loginView .checkbox-row { font-size: calc(3.6 * var(--u)); margin: calc(2.5 * var(--u)) 0; }
+#codeEntryView .muted { font-size: calc(3.4 * var(--u)); margin-top: calc(2 * var(--u)); }
+
+/* Premium i kod pojazdu: ta sama płynna skala. */
+#screen-premium, #screen-qr { padding: calc(4.5 * var(--u)); }
+#screen-premium .screen-title, #screen-qr .screen-title { font-size: calc(6 * var(--u)); }
+#screen-premium .plan-box { padding: calc(4 * var(--u)); margin-top: calc(2.5 * var(--u)); }
+#screen-premium .plan-box .plan-name { font-size: calc(4.4 * var(--u)); }
+#screen-premium .plan-box .plan-points { font-size: calc(3.6 * var(--u)); }
+#screen-premium > button {
+  flex: 1 1 auto;
+  min-height: calc(13.5 * var(--u));
+  font-size: calc(4.3 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+#screen-premium .promo-box { padding: calc(4 * var(--u)); }
+#screen-premium .promo-row input,
+#screen-premium .promo-row button { min-height: calc(13 * var(--u)); }
+#screen-qr .vehicle-code {
+  font-size: calc(8.5 * var(--u));
+  padding: calc(3 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+#screen-qr button {
+  min-height: calc(11.5 * var(--u));
+  font-size: calc(4.1 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+#screen-qr .qr-box canvas {
+  width: calc(38 * var(--u)) !important;
+  height: calc(38 * var(--u)) !important;
+}
+#screen-qr .qr-options { gap: calc(2 * var(--u)); justify-content: space-evenly; }
+#screen-qr p.muted, #screen-qr > p.muted { font-size: calc(3.4 * var(--u)); }
+
+/* Widok publiczny (po QR): ta sama skala i szerokość. */
+#vehicleView .menu-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(3 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+#vehicleView button.menu-btn {
+  min-height: calc(15 * var(--u));
+  font-size: calc(4.6 * var(--u));
+  padding: calc(3 * var(--u)) calc(4.5 * var(--u));
+}
+.entry-title { font-size: calc(4.6 * var(--u)); }
+.entry-meta { font-size: calc(3.6 * var(--u)); }
+
+/* v25 poprawka po screenshotach: reguły szerokiego widoku z v21/v23
+   (body.app #screen-home ...) wygrywały specyficznością z płynną skalą,
+   więc w widoku 945 px czcionki kafli zostawały stałe 20 px. Te same
+   reguły z prefiksem body.app wygrywają. Do tego dwa pojazdy na
+   starcie: lista pojazdów dostaje proporcjonalnie więcej wysokości,
+   kafle nie nachodzą na menu. */
+body.app #screen-home .screen-title { font-size: calc(5.6 * var(--u)); }
+body.app #screen-home .menu-list button.menu-btn,
+body.app #screen-vehicleMenu button.menu-btn,
+body.app #screen-account button.menu-btn,
+body.app #screen-vehicleMore button.menu-btn {
+  height: auto;
+  min-height: calc(13 * var(--u));
+  font-size: calc(4.6 * var(--u));
+  padding: calc(3 * var(--u)) calc(4.5 * var(--u));
+}
+body.app #screen-home button.scan-vehicle-tile .scan-tile-title { font-size: calc(5.6 * var(--u)); }
+body.app #screen-home button.scan-vehicle-tile .scan-tile-sub { font-size: calc(3.5 * var(--u)); }
+body.app #screen-home button.vehicle-btn { min-height: calc(19 * var(--u)); }
+body.app #screen-home button.vehicle-btn .vehicle-name { font-size: calc(6.2 * var(--u)); }
+body.app #screen-home button.vehicle-btn .vehicle-meta { font-size: calc(3.5 * var(--u)); }
+body.app #screen-vehicleMenu .screen-title { font-size: calc(7 * var(--u)); }
+body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3) {
+  height: auto;
+  min-height: calc(13 * var(--u));
+  font-size: calc(4.2 * var(--u));
+}
+body.app button.scan-vehicle-tile { min-height: calc(19 * var(--u)); }
+body.app .scan-tile-title { font-size: calc(6.4 * var(--u)); }
+body.app .scan-tile-sub { font-size: calc(3.5 * var(--u)); }
+body.app #loginView button, body.app #codeEntryView button.primary {
+  min-height: calc(13.5 * var(--u));
+  font-size: calc(4.3 * var(--u));
+}
+body.app #loginView input[type="email"], body.app #codeEntryView input {
+  min-height: calc(13 * var(--u));
+  font-size: max(16px, calc(4.1 * var(--u)));
+}
+body.app .footer-links { font-size: calc(3.2 * var(--u)); }
+#screen-home:has(.vehicle-list > button:nth-child(2)) .vehicle-list { flex: 2.7 1 0; }
+#screen-home:has(.vehicle-list > button:nth-child(3)) .vehicle-list { flex: 3.8 1 0; }
+#screen-home:has(.vehicle-list > button:nth-child(4)) .vehicle-list { flex: 4.8 1 0; }
+
+/* v25 poprawka 2 po screenshotach: zakładki HISTORIA/DODAJ WPIS/KOD
+   POJAZDU bez łamania słów, podpisy i strzałki kafli w płynnej skali. */
+body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+  font-size: calc(3.3 * var(--u));
+  letter-spacing: 0;
+  padding: calc(2.5 * var(--u)) calc(1 * var(--u));
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
+}
+body.app .card.screen button.menu-btn .menu-sub { font-size: calc(3.3 * var(--u)); }
+body.app .card.screen button.menu-btn .menu-arrow { font-size: calc(7 * var(--u)); }
+body.app .demo-banner {
+  font-size: calc(3.2 * var(--u));
+  padding: calc(1.8 * var(--u)) calc(3 * var(--u));
+  margin-bottom: calc(3 * var(--u));
+  flex: 0 0 auto;
+}
+body.app .message { font-size: calc(3.6 * var(--u)); padding: calc(2.5 * var(--u)) calc(3 * var(--u)); }
