@@ -21,6 +21,7 @@ const out = process.argv[2]
 const css = readFileSync(join(repo, 'assets', 'app.css'), 'utf8');
 const logic = readFileSync(join(repo, 'assets', 'logic.js'), 'utf8');
 const qr = readFileSync(join(repo, 'assets', 'qrcode.js'), 'utf8');
+const scanner = readFileSync(join(repo, 'assets', 'code-scanner.js'), 'utf8');
 
 function inlineScript(code) {
   return '<script>\n' + code.replace(/<\/script/gi, '<\\/script') + '\n</script>';
@@ -34,6 +35,7 @@ function buildPage(file) {
     () => '<style>\n' + css + '\n</style>');
   html = html.replace('<script src="assets/logic.js"></script>', () => inlineScript(logic));
   html = html.replace('<script src="assets/qrcode.js"></script>', () => inlineScript(qr));
+  html = html.replace('<script src="assets/code-scanner.js"></script>', () => inlineScript(scanner));
   // Fikcyjna konfiguracja: w demo nie ma prawdziwego adresu ani klucza.
   html = html.replace(/var SUPABASE_URL = '[^']*';/, "var SUPABASE_URL = 'https://demo.invalid';");
   html = html.replace(/var SUPABASE_KEY = '[^']*';/, "var SUPABASE_KEY = 'demo-key';");
@@ -44,6 +46,7 @@ function buildPage(file) {
   html = html.replace(/href="(regulamin|polityka-prywatnosci)\.html"/g, 'href="#"');
   // SDK Supabase nigdy się nie ładuje w demo; adres też podmieniamy.
   html = html.replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'about:blank');
+  html = html.replace('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'about:blank');
   return html;
 }
 

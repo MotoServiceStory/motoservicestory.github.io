@@ -530,6 +530,24 @@
     return /^[A-HJKMNP-Z2-9]{5}$/.test(body) ? 'MSS-' + body : null;
   }
 
+  /* Wyciąga kod pojazdu z tekstu odczytanego przez OCR (kamera).
+     Szuka wyłącznie wzorca MSS-XXXXX / MSSXXXXX w śmieciach wokół,
+     dopuszcza spacje/myślniki między znakami i małe litery. Znaki
+     mylące (0/O, 1/I/L) odrzuca — tak jak normalizeVehicleCode.
+     Zwraca znormalizowany kod albo null. */
+  function extractVehicleCodeFromText(text) {
+    if (typeof text !== 'string') return null;
+    var upper = text.toUpperCase();
+    var re = /M[\s\-_.:]*S[\s\-_.:]*S[\s\-_.:]*([A-HJKMNP-Z2-9](?:[\s\-_.:]*[A-HJKMNP-Z2-9]){4})(?![A-Z0-9])/g;
+    var m;
+    while ((m = re.exec(upper)) !== null) {
+      var body = m[1].replace(/[^A-Z0-9]/g, '');
+      var code = normalizeVehicleCode('MSS-' + body);
+      if (code) return code;
+    }
+    return null;
+  }
+
   function planLabel(profile, now) {
     if (!isPremium(profile, now)) return 'Plan darmowy (Free)';
     if (!profile.subscription_expires_at) return 'Premium na zawsze';
@@ -548,6 +566,7 @@
     premiumFeatureAllowed: premiumFeatureAllowed,
     normalizePromoCode: normalizePromoCode,
     normalizeVehicleCode: normalizeVehicleCode,
+    extractVehicleCodeFromText: extractVehicleCodeFromText,
     planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,
     STATUS_LABELS: STATUS_LABELS,

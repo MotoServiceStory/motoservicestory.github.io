@@ -599,3 +599,21 @@ test('normalizeVehicleCode: kod pojazdu MSS-XXXXX', () => {
   assert.equal(L.normalizeVehicleCode(''), null);
   assert.equal(L.normalizeVehicleCode(null), null);
 });
+
+test('extractVehicleCodeFromText: kod z tekstu OCR', () => {
+  assert.equal(L.extractVehicleCodeFromText('MSS-7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('mss-7k2p9'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('MSS7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('MSS 7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('M S S - 7 K 2 P 9'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('kod: MSS-7K2P9 pod siedzeniem'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('...@@ MSS_7K2P9 !!'), 'MSS-7K2P9');
+  assert.equal(L.extractVehicleCodeFromText('MSS-7K2P'), null);
+  assert.equal(L.extractVehicleCodeFromText('MSS-7K2P99'), null);
+  assert.equal(L.extractVehicleCodeFromText('MSS-OK2P9'), null); // mylące O
+  assert.equal(L.extractVehicleCodeFromText('MSS-1K2P9'), null); // mylące 1
+  assert.equal(L.extractVehicleCodeFromText('MSS-LK2P9'), null); // mylące L
+  assert.equal(L.extractVehicleCodeFromText('sam napis bez kodu'), null);
+  assert.equal(L.extractVehicleCodeFromText(''), null);
+  assert.equal(L.extractVehicleCodeFromText(null), null);
+});

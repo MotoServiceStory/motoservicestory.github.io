@@ -7,7 +7,7 @@
    offline), assets cache-first z odświeżaniem w tle. */
 'use strict';
 
-var CACHE_VERSION = 'mss-pwa-v4';
+var CACHE_VERSION = 'mss-pwa-v5';
 var PRECACHE = [
   './',
   'index.html',
@@ -15,6 +15,7 @@ var PRECACHE = [
   'manifest.webmanifest',
   'assets/app.css',
   'assets/logic.js',
+  'assets/code-scanner.js',
   'assets/qrcode.js',
   'assets/pwa.js',
   'assets/icons/icon-192.png',

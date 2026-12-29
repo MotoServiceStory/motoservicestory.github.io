@@ -34,6 +34,8 @@
       aria-label="Kod pojazdu">
     <button id="vehicleCodeBtn" class="primary">Pokaż historię pojazdu</button>
   </div>
+  <button id="scanVehicleCodeBtn" type="button">Skanuj kod kamerą</button>
+  <p class="muted">Kamera odczyta kod napisany markerem na pojeździe. Zdjęcie nie opuszcza telefonu.</p>
   <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 
@@ -107,6 +109,7 @@
 </footer>
 
 <script src="assets/logic.js"></script>
+<script src="assets/code-scanner.js"></script>
 <script>
 'use strict';
 
@@ -510,6 +513,18 @@ async function init() {
   $('pdfBtn').addEventListener('click', downloadPdf);
   $('retryBtn').addEventListener('click', function () { window.location.reload(); });
   $('vehicleCodeBtn').addEventListener('click', openVehicleByCode);
+  $('scanVehicleCodeBtn').addEventListener('click', function () {
+    if (!window.MSSCodeScanner) {
+      setMessage('vehicleCodeMessage', 'Skanowanie niedostępne. Wpisz kod ręcznie.', 'error');
+      return;
+    }
+    window.MSSCodeScanner.open({
+      onCode: function (code) {
+        $('vehicleCodeInput').value = code;
+        openVehicleByCode();
+      }
+    });
+  });
   $('vehicleCodeInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') openVehicleByCode();
   });

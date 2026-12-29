@@ -440,3 +440,52 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
   background: #111111;
   color: #ffffff;
 }
+
+/* Skanowanie kodu pojazdu kamerą (OCR) */
+.scanner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #070a0e;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  overflow-y: auto;
+  text-align: center;
+}
+.scanner-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; margin: 6px 0 0; }
+.scanner-hint { font-size: 15px; color: #c9d4e0; margin: 0; max-width: 440px; }
+.scanner-stage { position: relative; width: 100%; max-width: 520px; }
+.scanner-video { width: 100%; border-radius: 14px; background: #000000; display: block; }
+.scanner-frame {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 33%;
+  height: 34%;
+  border: 3px solid #fca311;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.scanner-status { font-size: 16px; margin: 0; max-width: 440px; }
+.scanner-found { display: grid; gap: 8px; width: 100%; max-width: 440px; }
+.scanner-found.hidden { display: none; }
+.scanner-found-label { margin: 0; color: #c9d4e0; }
+.scanner-found-code { font-size: 40px; font-weight: 800; letter-spacing: 3px; margin: 0; }
+.scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: auto; }
+.scanner-btn {
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+.scanner-btn-primary { background: #fca311; border-color: #fca311; color: #111111; }

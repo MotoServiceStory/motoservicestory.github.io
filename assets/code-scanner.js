@@ -1,0 +1,306 @@
+/* Moto Service Story — skanowanie kodu pojazdu kamerą (OCR).
+ *
+ * Kamera otwiera się wyłącznie po kliknięciu użytkownika. Obraz jest
+ * przetwarzany tylko na telefonie: natywne TextDetector API tam, gdzie
+ * przeglądarka je udostępnia, w przeciwnym razie Tesseract.js ładowany
+ * z CDN dopiero przy pierwszym skanowaniu. Żadne zdjęcie nie jest
+ * wysyłane na serwer — z telefonu wychodzi co najwyżej sam odczytany
+ * kod, gdy użytkownik kliknie „Otwórz historię”.
+ *
+ * Użycie: window.MSSCodeScanner.open({ onCode: function (code) {...} })
+ */
+(function () {
+  'use strict';
+
+  var TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  var tesseractPromise = null;
+  var workerPromise = null;
+
+  function logic() {
+    return window.MSSLogic || null;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tesseractPromise) {
+      tesseractPromise = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = TESSERACT_CDN;
+        script.onload = function () { resolve(window.Tesseract); };
+        script.onerror = function () {
+          tesseractPromise = null;
+          reject(new Error('Nie udało się załadować rozpoznawania tekstu. Sprawdź połączenie albo wpisz kod ręcznie.'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return tesseractPromise;
+  }
+
+  function getWorker() {
+    if (!workerPromise) {
+      workerPromise = loadTesseract().then(function (Tesseract) {
+        return Tesseract.createWorker('eng');
+      }).then(function (worker) {
+        return worker.setParameters({
+          tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-',
+          tessedit_pageseg_mode: '6'
+        }).then(function () { return worker; });
+      }).catch(function (e) {
+        workerPromise = null;
+        throw e;
+      });
+    }
+    return workerPromise;
+  }
+
+  /* Kadr z kamery przycięty do ramki celowniczej (środkowy pas),
+     powiększony i progowany — marker na owiewce czyta się lepiej
+     w czerni i bieli niż w kolorze. */
+  function captureFrame(video, canvas) {
+    var vw = video.videoWidth;
+    var vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    var cropW = Math.floor(vw * 0.92);
+    var cropH = Math.floor(vh * 0.34);
+    var cropX = Math.floor((vw - cropW) / 2);
+    var cropY = Math.floor((vh - cropH) / 2);
+    var scale = Math.max(1, Math.min(2, 1400 / cropW));
+    canvas.width = Math.floor(cropW * scale);
+    canvas.height = Math.floor(cropH * scale);
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
+    var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      var v = gray > 140 ? 255 : 0;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  function open(options) {
+    options = options || {};
+    var onCode = typeof options.onCode === 'function' ? options.onCode : function () {};
+    var L = logic();
+
+    var overlay = el('div', 'scanner-overlay');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Skanowanie kodu pojazdu kamerą');
+
+    var title = el('p', 'scanner-title', 'SKIERUJ KAMERĘ NA KOD POD SIEDZENIEM');
+    var hint = el('p', 'scanner-hint',
+      'Kod ma być w ramce, napisany dużymi literami, np. MSS-7K2P9. Zdjęcie nie opuszcza telefonu.');
+    var stage = el('div', 'scanner-stage');
+    var video = document.createElement('video');
+    video.className = 'scanner-video';
+    video.setAttribute('playsinline', '');
+    video.muted = true;
+    var frame = el('div', 'scanner-frame');
+    stage.appendChild(video);
+    stage.appendChild(frame);
+
+    var status = el('p', 'scanner-status', 'Uruchamiam kamerę…');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    var foundBox = el('div', 'scanner-found hidden');
+    var foundLabel = el('p', 'scanner-found-label', 'Odczytany kod:');
+    var foundCode = el('p', 'scanner-found-code', '');
+    var openBtn = el('button', 'scanner-btn scanner-btn-primary', 'Otwórz historię');
+    openBtn.type = 'button';
+    var againBtn = el('button', 'scanner-btn', 'Skanuj ponownie');
+    againBtn.type = 'button';
+    foundBox.appendChild(foundLabel);
+    foundBox.appendChild(foundCode);
+    foundBox.appendChild(openBtn);
+    foundBox.appendChild(againBtn);
+
+    var actions = el('div', 'scanner-actions');
+    var torchBtn = el('button', 'scanner-btn hidden', 'Latarka');
+    torchBtn.type = 'button';
+    var manualBtn = el('button', 'scanner-btn', 'Wpisz kod ręcznie');
+    manualBtn.type = 'button';
+    var closeBtn = el('button', 'scanner-btn', 'Zamknij');
+    closeBtn.type = 'button';
+    actions.appendChild(torchBtn);
+    actions.appendChild(manualBtn);
+    actions.appendChild(closeBtn);
+
+    overlay.appendChild(title);
+    overlay.appendChild(hint);
+    overlay.appendChild(stage);
+    overlay.appendChild(status);
+    overlay.appendChild(foundBox);
+    overlay.appendChild(actions);
+    document.body.appendChild(overlay);
+
+    var stream = null;
+    var timer = null;
+    var busy = false;
+    var closed = false;
+    var startedAt = Date.now();
+    var hintShown = false;
+    var canvas = document.createElement('canvas');
+    var detector = null;
+    if ('TextDetector' in window) {
+      try { detector = new window.TextDetector(); } catch (e) { detector = null; }
+    }
+
+    function setStatus(text) { status.textContent = text; }
+
+    function stopTracks() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (stream) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        stream = null;
+      }
+      video.srcObject = null;
+    }
+
+    function close() {
+      if (closed) return;
+      closed = true;
+      stopTracks();
+      overlay.remove();
+    }
+
+    function fail(message) {
+      stopTracks();
+      stage.classList.add('hidden');
+      setStatus(message + ' Możesz wpisać kod ręcznie poniżej.');
+      manualBtn.focus();
+    }
+
+    function found(code) {
+      if (timer) { clearInterval(timer); timer = null; }
+      foundCode.textContent = code;
+      foundBox.classList.remove('hidden');
+      setStatus('Sprawdź kod. Jeśli się zgadza, otwórz historię.');
+      openBtn.onclick = function () {
+        close();
+        onCode(code);
+      };
+      againBtn.onclick = function () {
+        foundBox.classList.add('hidden');
+        startedAt = Date.now();
+        hintShown = false;
+        setStatus('Szukam kodu…');
+        startLoop();
+      };
+    }
+
+    function handleText(text) {
+      if (!L || !text) return false;
+      var code = L.extractVehicleCodeFromText(text);
+      if (code) {
+        found(code);
+        return true;
+      }
+      return false;
+    }
+
+    function maybeHint() {
+      if (!hintShown && Date.now() - startedAt > 20000) {
+        hintShown = true;
+        setStatus('Nie widzę kodu. Popraw światło, przybliż telefon i upewnij się, ' +
+          'że napis jest czytelny, dużymi literami. Możesz też wpisać kod ręcznie.');
+      }
+    }
+
+    function scanOnce() {
+      if (closed || busy || !stream) return;
+      busy = true;
+      var done = function () { busy = false; maybeHint(); };
+
+      if (detector) {
+        detector.detect(video).then(function (blocks) {
+          var text = (blocks || []).map(function (b) { return b.rawValue || ''; }).join('\n');
+          handleText(text);
+          done();
+        }).catch(function () {
+          /* TextDetector padł — przełącz na Tesseract na stałe. */
+          detector = null;
+          done();
+        });
+        return;
+      }
+
+      var frameCanvas = captureFrame(video, canvas);
+      if (!frameCanvas) { done(); return; }
+      getWorker().then(function (worker) {
+        return worker.recognize(frameCanvas);
+      }).then(function (result) {
+        handleText(result && result.data ? result.data.text : '');
+        done();
+      }).catch(function (e) {
+        if (!closed) fail(e && e.message ? e.message : 'Rozpoznawanie tekstu nie działa na tym telefonie.');
+        done();
+      });
+    }
+
+    function startLoop() {
+      if (timer) clearInterval(timer);
+      scanOnce();
+      timer = setInterval(scanOnce, detector ? 800 : 1600);
+    }
+
+    manualBtn.addEventListener('click', close);
+    closeBtn.addEventListener('click', close);
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fail('Ten telefon albo przeglądarka nie udostępnia kamery stronie.');
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    }).then(function (s) {
+      if (closed) {
+        s.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      stream = s;
+      video.srcObject = s;
+      return video.play().then(function () {
+        setStatus(detector
+          ? 'Szukam kodu…'
+          : 'Szukam kodu… Pierwsze skanowanie może chwilę potrwać (ładowanie rozpoznawania).');
+        var track = s.getVideoTracks()[0];
+        var caps = track && track.getCapabilities ? track.getCapabilities() : null;
+        if (caps && caps.torch) {
+          torchBtn.classList.remove('hidden');
+          var torchOn = false;
+          torchBtn.addEventListener('click', function () {
+            torchOn = !torchOn;
+            track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () {
+              torchBtn.classList.add('hidden');
+            });
+          });
+        }
+        startLoop();
+      });
+    }).catch(function (e) {
+      var name = e && e.name ? e.name : '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        fail('Brak zgody na kamerę. Zezwól na kamerę w przeglądarce albo wpisz kod ręcznie.');
+      } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        fail('Nie znaleziono kamery w tym telefonie.');
+      } else {
+        fail('Nie udało się uruchomić kamery.');
+      }
+    });
+  }
+
+  window.MSSCodeScanner = { open: open };
+})();
