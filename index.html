@@ -45,24 +45,22 @@
       oraz <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Politykę prywatności</a></span>
   </label>
 
-  <button id="magicLinkBtn" class="primary" disabled>Wyślij link logowania na e-mail</button>
+  <button id="magicLinkBtn" class="primary" disabled>Wyślij link na e-mail</button>
   <button id="googleBtn" class="google-btn" disabled>Zaloguj przez Google</button>
   <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 
 
-<section id="codeEntryView" class="card">
+<section id="codeEntryView" class="card hidden">
   <h2>Masz kod pojazdu?</h2>
-  <p class="muted">Wpisz krótki kod z pojazdu albo ogłoszenia (np. MSS-7K2P9),
-    aby zobaczyć historię serwisową. Bez logowania i bez konta.</p>
   <div class="code-entry-row">
     <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
       autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
       aria-label="Kod pojazdu">
-    <button id="vehicleCodeBtn" class="primary">Pokaż historię pojazdu</button>
+    <button id="scanVehicleCodeBtn" type="button" class="scan-btn">Skanuj</button>
   </div>
-  <button id="scanVehicleCodeBtn" type="button">Skanuj kod kamerą</button>
-  <p class="muted">Kamera odczyta kod napisany markerem na pojeździe. Zdjęcie nie opuszcza telefonu.</p>
+  <button id="vehicleCodeBtn" class="primary">Pokaż historię</button>
+  <p class="muted">Bez logowania. Zdjęcie z kamery nie opuszcza telefonu.</p>
   <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 
@@ -78,14 +76,22 @@
     <h2 class="screen-title">Twoje pojazdy</h2>
     <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
+    <nav class="menu-list" aria-label="Pojazdy i konto">
+      <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
+
+  <section id="screen-account" class="card screen hidden" data-screen="account">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Konto</h2>
+    <p class="muted" id="accountInfo"></p>
     <nav class="menu-list" aria-label="Opcje konta">
-      <button type="button" class="menu-btn" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="premium"><span class="menu-label">Premium · 24,99 zł/rok</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button id="logoutBtn" class="menu-btn danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="premium"><span class="menu-label">Premium · 24,99 zł/rok</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
-    <p class="muted" id="accountInfo" style="margin-top:10px"></p>
   </section>
 
   <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
@@ -115,8 +121,7 @@
   <section id="screen-accept" class="card screen hidden" data-screen="accept">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Przyjmij pojazd</h2>
-<p class="muted">Kupujesz pojazd z historią w Moto Service Story? Wpisz kod przekazania
-      otrzymany od sprzedającego, a pojazd wraz z historią przejdzie na Twoje konto.</p>
+<p class="muted">Wpisz kod przekazania od sprzedającego. Pojazd z historią przejdzie na Twoje konto.</p>
     <label for="acceptCodeInput">Kod przekazania (10 znaków)</label>
     <input id="acceptCodeInput" type="text" maxlength="10" autocomplete="off"
            autocapitalize="characters" placeholder="np. AB12CD34EF">
@@ -129,9 +134,8 @@
   <section id="screen-workshop" class="card screen hidden" data-screen="workshop">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Mój warsztat</h2>
-<p class="muted">Masz warsztat? Utwórz go i ustaw 6-cyfrowy PIN. Mechanik po zeskanowaniu
-      kodu QR pojazdu wpisze tylko PIN, a wpis trafi do historii od razu, podpisany nazwą warsztatu.
-      Ponowne wysłanie formularza z nowym PIN-em zmienia PIN istniejącego warsztatu.</p>
+<p class="muted">Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN po zeskanowaniu kodu pojazdu,
+      a wpis trafi do historii od razu, z nazwą warsztatu. Nowy PIN w formularzu zmienia stary.</p>
     <label for="workshopNameInput">Nazwa warsztatu</label>
     <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
     <p class="field-error" id="err-workshopNameInput"></p>
@@ -150,21 +154,25 @@
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Premium</h2>
     <p class="muted" id="planStatus">Plan darmowy (Free)</p>
-    <p class="muted">Free: 1 pojazd, maksymalnie 10 wpisów historii pojazdu, wpisy
-      właściciela i warsztatu, historia po kodzie QR i akceptacja zgłoszeń.
-      Kod pojazdu do napisania markerem, QR na ekranie dla mechanika i grafika do ogłoszenia — bez drukowania.</p>
-    <p class="muted">Premium za <strong>24,99 zł/rok</strong>: do 5 pojazdów, wpisy bez limitu,
-      terminy PT/OC/AC z ostrzeżeniami, historia w PDF dla kupującego
-      i przekazanie pojazdu wraz z historią przy sprzedaży.</p>
+    <div class="plan-box">
+      <p class="plan-name">Free · 0 zł</p>
+      <p class="plan-points">1 pojazd · do 10 wpisów · kod pojazdu i QR · wpisy warsztatu</p>
+    </div>
+    <div class="plan-box">
+      <p class="plan-name">Premium · 24,99 zł/rok</p>
+      <p class="plan-points">5 pojazdów · wpisy bez limitu · PT/OC/AC · PDF · przekazanie pojazdu</p>
+    </div>
     <button id="buyPremiumBtn" class="primary">Kup Premium — 24,99 zł/rok</button>
     <button id="buyLifetimeBtn">Premium na zawsze — 49,99 zł (pierwszych 50)</button>
-    <p class="muted">Płatność przez Stripe. Subskrypcję roczną możesz anulować w każdej chwili;
-      Premium działa wtedy do końca opłaconego okresu. Szczegóły: <a href="oferta.html">oferta</a>.
-      Kupując, akceptujesz <a href="regulamin-sprzedazy.html" target="_blank" rel="noopener">regulamin sprzedaży</a>.</p>
-    <label for="promoCodeInput">Masz kod testera?</label>
-    <input id="promoCodeInput" type="text" maxlength="17" autocomplete="off"
-      autocapitalize="characters" spellcheck="false" placeholder="MSS-TESTER-XXXXXX">
-    <button id="redeemPromoBtn">Aktywuj kod</button>
+    <p class="muted">Płatność przez Stripe, anulowanie w każdej chwili.
+      <a href="oferta.html">Oferta</a> · <a href="regulamin-sprzedazy.html" target="_blank" rel="noopener">regulamin sprzedaży</a></p>
+    <details class="quiet">
+      <summary>Masz kod testera?</summary>
+      <input id="promoCodeInput" type="text" maxlength="17" autocomplete="off"
+        autocapitalize="characters" spellcheck="false" placeholder="MSS-TESTER-XXXXXX"
+        aria-label="Kod testera">
+      <button id="redeemPromoBtn">Aktywuj kod</button>
+    </details>
     <p id="premiumMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
@@ -176,11 +184,19 @@
     <nav class="menu-list" aria-label="Zadania pojazdu">
       <button type="button" class="menu-btn menu-wide" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Akceptacja <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod pojazdu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide hidden" id="pendingMenuBtn" data-go="pending"><span class="menu-label">Wpisy do akceptacji <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="vehicleMore"><span class="menu-label">Więcej</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
+
+  <section id="screen-vehicleMore" class="card screen hidden" data-screen="vehicleMore">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Więcej</h2>
+    <nav class="menu-list" aria-label="Więcej opcji pojazdu">
+      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
@@ -195,7 +211,7 @@
   <section id="screen-pending" class="card screen hidden" data-screen="pending">
     <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
     <h2 class="screen-title">Wpisy do akceptacji</h2>
-    <p class="screen-intro">Zgłoszenia warsztatów bez konta. Zaakceptuj tylko usługi, które faktycznie się odbyły.</p>
+    <p class="screen-intro">Zaakceptuj tylko usługi, które faktycznie się odbyły.</p>
     <div id="pendingList"></div>
     <p id="pendingMessage" class="message" role="status" aria-live="polite"></p>
   </section>
@@ -231,7 +247,7 @@
   </section>
 
   <section id="screen-deadlines" class="card screen hidden" data-screen="deadlines">
-    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Terminy PT / OC / AC</h2>
 <div class="deadline-row">
       <span class="kind">PT</span>
@@ -257,51 +273,44 @@
   <section id="screen-qr" class="card screen hidden" data-screen="qr">
     <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
     <h2 class="screen-title">Kod pojazdu</h2>
-<p class="muted">Nie musisz nic drukować. Napisz kod pojazdu markerem pod siedzeniem
-      albo na owiewce — mechanik lub kupujący wpisze go na stronie i zobaczy historię.
-      Możesz też pokazać mechanikowi kod QR z ekranu telefonu.</p>
+<p class="muted">Napisz kod markerem pod siedzeniem. Mechanik albo kupujący
+      wpisze go na stronie i zobaczy historię. Bez drukowania.</p>
     <div class="vehicle-code" id="vehicleCode">MSS-XXXXX</div>
     <button id="showMechanicBtn" class="primary">Pokaż kod mechanikowi</button>
-    <p class="muted">Pełny ekran z dużym kodem QR do zeskanowania przez mechanika.</p>
-    <button id="listingGraphicBtn">Pobierz grafikę do ogłoszenia</button>
-    <p class="muted">Grafika PNG z kodem QR i kodem pojazdu do wklejenia w ogłoszenie
-      sprzedaży — kupujący sprawdzi historię jeszcze przed przyjazdem.</p>
-    <div class="qr-box">
-      <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
-      <p class="qr-link" id="qrLink"></p>
-    </div>
-    <button id="stickerBtn" class="primary">Pobierz naklejkę do druku</button>
-    <p class="muted">Plik PNG z kodem QR i nazwą pojazdu. Wydrukuj na folii wodoodpornej
-      (w domu albo w punkcie druku) i przyklej pod siedzeniem.</p>
-    <button id="orderStickersBtn" class="primary">Zamów naklejki — 14,99 zł / 2 szt.</button>
-    <p class="muted">Nie chcesz drukować sam? Zamów 2 gotowe wodoodporne naklejki
-      z kodem QR tego pojazdu. Wysyłka listem na terenie Polski w cenie,
-      realizacja do 7 dni roboczych. Adres podajesz przy płatności.
-      Kupując, akceptujesz <a href="regulamin-sprzedazy.html">regulamin sprzedaży</a>.</p>
-    <div class="btn-row">
-      <button id="copyLinkBtn" class="small">Kopiuj link</button>
-      <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
-    </div>
-    <p class="muted">Nowy kod unieważnia poprzednią naklejkę — przyda się po sprzedaży
-      albo gdy link trafił w niepowołane ręce.</p>
+    <details class="quiet">
+      <summary>Naklejki, grafika i link</summary>
+      <button id="listingGraphicBtn">Pobierz grafikę do ogłoszenia</button>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
+        <p class="qr-link" id="qrLink"></p>
+      </div>
+      <button id="stickerBtn">Pobierz naklejkę do druku</button>
+      <button id="orderStickersBtn">Zamów naklejki — 14,99 zł / 2 szt.</button>
+      <p class="muted">2 gotowe naklejki, wysyłka listem w cenie, do 7 dni roboczych.
+        <a href="regulamin-sprzedazy.html">Regulamin sprzedaży</a></p>
+      <div class="btn-row">
+        <button id="copyLinkBtn" class="small">Kopiuj link</button>
+        <button id="rotateTokenBtn" class="small danger">Nowy kod QR</button>
+      </div>
+      <p class="muted">Nowy kod QR unieważnia poprzednią naklejkę i link.</p>
+    </details>
     <p id="qrMessage" class="message" role="status" aria-live="polite"></p>
 
     
   </section>
 
   <section id="screen-pdf" class="card screen hidden" data-screen="pdf">
-    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Historia w PDF</h2>
-    <p class="screen-intro">Cała historia pojazdu w jednym pliku PDF — do wydruku albo wysłania kupującemu.</p>
+    <p class="screen-intro">Historia w jednym pliku, np. dla kupującego.</p>
     <button id="pdfBtn" class="primary">Pobierz historię (PDF)</button>
     <p id="pdfMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-transfer" class="card screen hidden" data-screen="transfer">
-    <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
+    <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Przekaż pojazd</h2>
-<p class="muted">Wygeneruj jednorazowy kod ważny 7 dni i podaj go kupującemu.
-      Po przyjęciu kodu pojazd wraz z historią przejdzie na jego konto.</p>
+<p class="muted">Kod ważny 7 dni. Podaj go kupującemu, a pojazd z historią przejdzie na jego konto.</p>
     <div id="transferCodeBox" class="hidden">
       <div class="transfer-code" id="transferCode"></div>
       <p class="muted" id="transferExpires" style="text-align:center"></p>
@@ -359,8 +368,8 @@ var profile = null;
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
-  ['home', 'addVehicle', 'accept', 'workshop', 'premium', 'vehicleMenu',
-   'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
+  ['home', 'account', 'addVehicle', 'accept', 'workshop', 'premium', 'vehicleMenu',
+   'vehicleMore', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
 
 function showScreen(name) {
@@ -600,6 +609,7 @@ async function recordTermsAcceptance(user) {
 function enterApp(user) {
   currentUser = user;
   show('loginView', false);
+  show('codeEntryView', false);
   show('loadingView', false);
   show('appView', true);
   $('accountInfo').textContent = DEMO
@@ -1191,6 +1201,7 @@ function renderHistory() {
   var count = $('pendingCount');
   count.textContent = pending.length ? String(pending.length) : '';
   count.classList.toggle('hidden', pending.length === 0);
+  $('pendingMenuBtn').classList.toggle('hidden', pending.length === 0);
 
   var historyList = $('historyList');
   historyList.replaceChildren();
@@ -1605,6 +1616,7 @@ async function init() {
     } else {
       show('loadingView', false);
       show('loginView', true);
+      show('codeEntryView', true);
     }
     db.auth.onAuthStateChange(function (event, session) {
       if (session && session.user && !currentUser) {
@@ -1615,6 +1627,7 @@ async function init() {
   } catch (e) {
     show('loadingView', false);
     show('loginView', true);
+    show('codeEntryView', true);
     setMessage('loginMessage', e.message, 'error');
   }
 }

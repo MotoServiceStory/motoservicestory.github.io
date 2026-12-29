@@ -387,13 +387,13 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
 .footer-links a { display: inline-block; padding: 8px 8px; }
 
 /* Kafelek instalacji PWA — dyskretny, w stylu ciemnych kafli. */
-.install-tile { padding: 10px 12px; }
+.install-tile { padding: 8px 12px; margin-bottom: 10px; }
 .install-row { display: flex; align-items: center; gap: 10px; }
-.install-icon { border-radius: 9px; flex: none; }
+.install-icon { border-radius: 8px; flex: none; width: 32px; height: 32px; }
 .install-text { flex: 1; min-width: 0; }
 .install-text p { margin: 0; }
 .install-close { flex: none; width: 44px; min-height: 44px; min-width: 44px; padding: 0; margin-top: 0; }
-.install-tile .primary { margin-top: 10px; width: 100%; }
+.install-tile .primary { margin-top: 8px; width: 100%; min-height: 44px; }
 
 /* Krótki kod pojazdu (marker pod siedzeniem) */
 .vehicle-code {
@@ -408,7 +408,8 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
   border-radius: 12px;
   word-break: break-all;
 }
-.code-entry-row { display: grid; gap: 8px; }
+.code-entry-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.code-entry-row button.scan-btn { width: auto; margin-top: 0; padding-inline: 16px; white-space: nowrap; }
 
 /* Pełny ekran dla mechanika: jasne tło, duży QR i kod */
 .mechanic-overlay {
@@ -509,3 +510,52 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
   cursor: pointer;
 }
 .scanner-btn-primary { background: #fca311; border-color: #fca311; color: #111111; }
+
+/* ===== Uproszczenie 2026-12-29: mniej na wierzchu =====
+   Kafle menu delikatnie podcięte ciemnopomarańczową, cieniowaną
+   kreską u dołu (akcent Kuby, w tonacji logo MSS). Subtelnie:
+   gradient gaśnie na końcach, kolor ciemny, nie jaskrawy. */
+button.menu-btn, button.vehicle-btn { position: relative; overflow: hidden; }
+button.menu-btn::after, button.vehicle-btn::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg,
+    rgba(154, 74, 18, 0) 0%,
+    rgba(154, 74, 18, 0.55) 22%,
+    rgba(194, 94, 20, 0.85) 50%,
+    rgba(154, 74, 18, 0.55) 78%,
+    rgba(154, 74, 18, 0) 100%);
+  pointer-events: none;
+}
+button.menu-btn.danger::after { display: none; }
+
+/* Spokojny ekran Premium: dwa krótkie bloki planów */
+.plan-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 10px 0 0;
+  background: var(--panel-2);
+}
+.plan-box p { margin: 0; }
+.plan-box .plan-name { font-weight: 700; font-size: 16.5px; }
+.plan-box .plan-points { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+/* Rzadko używane rzeczy schowane pod jednym, spokojnym nagłówkiem */
+details.quiet { margin-top: 14px; }
+details.quiet > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 10px 2px;
+  list-style: none;
+}
+details.quiet > summary::-webkit-details-marker { display: none; }
+details.quiet > summary::after { content: " ›"; }
+details.quiet[open] > summary::after { content: " ⌄"; }
