@@ -1,9 +1,10 @@
 /* Moto Service Story — instalacja PWA.
-   Rejestruje service worker i pokazuje dyskretny kafelek instalacji:
-   - Android/Chrome: po zdarzeniu beforeinstallprompt (natywny prompt),
-   - iOS Safari: krótka instrukcja Udostępnij → Dodaj do ekranu początkowego.
-   Kafelek nie pokazuje się, gdy aplikacja działa już jako zainstalowana
-   (standalone) albo użytkownik go zamknął (localStorage). */
+   Rejestruje service worker i obsługuje stały, wyraźny przycisk
+   „Pobierz aplikację” (ekran logowania i strona oferty):
+   - Android/Chrome: zdarzenie beforeinstallprompt → natywny prompt instalacji,
+   - bez zdarzenia (iOS Safari, inna przeglądarka): krótka instrukcja ręczna,
+   - aplikacja już zainstalowana (standalone): przycisk znika, widać status.
+   Aplikacji nie ma w Google Play ani App Store — instaluje się z przeglądarki. */
 (function () {
   'use strict';
 
@@ -30,7 +31,6 @@
     });
   }
 
-  var DISMISS_KEY = 'mss-install-dismissed';
   var deferredPrompt = null;
 
   function isStandalone() {
@@ -41,60 +41,67 @@
     return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
-  function dismissed() {
-    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  function isAndroid() {
+    return /android/i.test(navigator.userAgent);
   }
 
-  function showTile(mode) {
-    var tile = document.getElementById('installTile');
-    if (!tile || isStandalone() || dismissed()) return;
-    var btn = document.getElementById('installBtn');
-    var hint = document.getElementById('installHint');
-    if (mode === 'prompt') {
-      btn.classList.remove('hidden');
-      hint.classList.add('hidden');
-    } else {
-      btn.classList.add('hidden');
-      hint.classList.remove('hidden');
-    }
-    tile.classList.remove('hidden');
+  function boxes() {
+    return Array.prototype.slice.call(document.querySelectorAll('[data-install-box]'));
   }
-  function hideTile() {
-    var tile = document.getElementById('installTile');
-    if (tile) tile.classList.add('hidden');
+  function markInstalled() {
+    boxes().forEach(function (box) {
+      var btn = box.querySelector('[data-install-btn]');
+      var note = box.querySelector('[data-install-note]');
+      var help = box.querySelector('[data-install-help]');
+      var done = box.querySelector('[data-install-done]');
+      if (btn) btn.classList.add('hidden');
+      if (note) note.classList.add('hidden');
+      if (help) help.classList.add('hidden');
+      if (done) done.classList.remove('hidden');
+    });
+  }
+  function showHelp(box) {
+    var help = box.querySelector('[data-install-help]');
+    if (!help) return;
+    if (isIos()) {
+      help.textContent = 'Na iPhonie: stuknij Udostępnij (kwadrat ze strzałką w górę) ' +
+        '→ Dodaj do ekranu początkowego → Dodaj. Ikona MSS pojawi się na ekranie głównym.';
+    } else if (isAndroid()) {
+      help.textContent = 'Na Androidzie w Chrome: menu ⋮ w prawym górnym rogu ' +
+        '→ Zainstaluj aplikację (albo Dodaj do ekranu głównego).';
+    } else {
+      help.textContent = 'W Chrome: ikona instalacji po prawej stronie paska adresu ' +
+        'albo menu ⋮ → Zainstaluj Moto Service Story. Na telefonie otwórz tę stronę ' +
+        'w Chrome (Android) albo Safari (iPhone).';
+    }
+    help.classList.remove('hidden');
   }
 
   window.addEventListener('beforeinstallprompt', function (event) {
     event.preventDefault();
     deferredPrompt = event;
-    showTile('prompt');
   });
 
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
-    hideTile();
+    markInstalled();
   });
 
   document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.getElementById('installBtn');
-    var close = document.getElementById('installClose');
-    if (btn) {
+    if (isStandalone()) { markInstalled(); return; }
+    boxes().forEach(function (box) {
+      var btn = box.querySelector('[data-install-btn]');
+      if (!btn) return;
       btn.addEventListener('click', function () {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function () {
-          deferredPrompt = null;
-          hideTile();
-        });
+        if (!deferredPrompt) { showHelp(box); return; }
+        var promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        promptEvent.prompt();
+        promptEvent.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') markInstalled();
+          else showHelp(box);
+        }).catch(function () { showHelp(box); });
       });
-    }
-    if (close) {
-      close.addEventListener('click', function () {
-        try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) { /* ignoruj */ }
-        hideTile();
-      });
-    }
-    // iOS nie ma beforeinstallprompt — pokaż instrukcję ręcznej instalacji.
-    if (isIos() && !isStandalone()) showTile('ios');
+    });
   });
 })();

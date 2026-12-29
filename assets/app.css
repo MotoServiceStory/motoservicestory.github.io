@@ -48,7 +48,6 @@ main {
 }
 main > .card.screen { flex: 1 1 auto; min-height: 0; }
 #loginView, #errorView { flex: 1 1 auto; }
-.install-tile { flex: 0 0 auto; }
 
 h1 {
   font-size: 22px;
@@ -407,14 +406,24 @@ button.vehicle-btn .menu-arrow { color: #e08a3c; font-size: 26px; line-height: 1
 
 .footer-links a { display: inline-block; padding: 8px 8px; }
 
-/* Kafelek instalacji PWA — dyskretny, w stylu ciemnych kafli. */
-.install-tile { padding: 8px 12px; margin-bottom: 10px; }
-.install-row { display: flex; align-items: center; gap: 10px; }
-.install-icon { border-radius: 8px; flex: none; width: 32px; height: 32px; }
-.install-text { flex: 1; min-width: 0; }
-.install-text p { margin: 0; }
-.install-close { flex: none; width: 44px; min-height: 44px; min-width: 44px; padding: 0; margin-top: 0; }
-.install-tile .primary { margin-top: 8px; width: 100%; min-height: 44px; }
+/* Przycisk pobrania/instalacji PWA — stały i wyraźny (logowanie, oferta).
+   Złota ramka i złoty napis na ciemnym tle, bez pełnego złota jak primary. */
+.install-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; }
+.install-btn {
+  width: 100%; min-height: 48px;
+  border: 1px solid rgba(216, 179, 106, 0.65);
+  background: rgba(216, 179, 106, 0.08);
+  color: #d8b36a;
+  font-weight: 700;
+}
+.install-btn:active { background: rgba(216, 179, 106, 0.18); }
+.install-note { margin: 8px 0 0; font-size: 13px; }
+.install-help {
+  margin: 10px 0 0; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-2); color: var(--text); font-size: 14px; line-height: 1.45;
+}
+.install-done { margin: 0; color: #d8b36a; font-weight: 600; font-size: 14px; }
 
 /* Krótki kod pojazdu (marker pod siedzeniem) */
 .vehicle-code {

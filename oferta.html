@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moto Service Story — historia serwisowa pod kodem QR</title>
 <meta name="description" content="Historia serwisowa motocykla i auta pod kodem QR pod siedzeniem. Mechanik dopisuje naprawę w 30 sekund, kupujący widzi całą historię. Free na start, Premium 24,99 zł/rok.">
-<link rel="stylesheet" href="assets/app.css?v=32">
+<meta name="theme-color" content="#070a0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MSS">
+<link rel="stylesheet" href="assets/app.css?v=33">
 <style>
   .hero { text-align: center; padding: 10px 4px 2px; }
   .hero h2 { font-size: 21px; line-height: 1.25; }
@@ -45,6 +51,13 @@
   </div>
   <a class="cta" href="./">Załóż darmowe konto</a>
   <p class="muted" style="text-align:center">Bez karty. Kod pojazdu napiszesz markerem pod siedzeniem — bez drukowania.</p>
+  <div class="install-box" data-install-box>
+    <button type="button" class="install-btn" data-install-btn><span aria-hidden="true">↓</span> Pobierz aplikację</button>
+    <p class="muted install-note" data-install-note>Bez Google Play i App Store — zainstalujesz ją prosto
+      z przeglądarki, na ekran główny telefonu.</p>
+    <p class="install-help hidden" data-install-help role="status"></p>
+    <p class="install-done hidden" data-install-done>✓ Aplikacja zainstalowana</p>
+  </div>
 </section>
 
 <section class="card">
@@ -163,5 +176,6 @@
   <a href="polityka-prywatnosci.html">Polityka prywatności</a>
 </footer>
 
+<script src="assets/pwa.js?v=33"></script>
 </body>
 </html>
