@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=33">
+<link rel="stylesheet" href="assets/app.css?v=34">
 </head>
 <body class="app">
 
@@ -105,6 +105,10 @@
       <button type="button" id="homeScanVehicleBtn" class="menu-btn menu-wide scan-vehicle-tile"><span class="menu-label menu-label-stack"><span class="scan-tile-title">Skanuj pojazd</span><span class="menu-sub scan-tile-sub">Kod QR albo kod pojazdu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <div class="install-tile-box" data-install-box data-install-hide-when-installed>
+        <button type="button" class="menu-btn menu-wide install-tile" data-install-btn><span class="menu-label"><span class="install-tile-icon" aria-hidden="true">↓</span> Zainstaluj aplikację</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <p class="install-help hidden" data-install-help role="status"></p>
+      </div>
       <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
@@ -406,7 +410,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=33"></script>
+<script src="assets/pwa.js?v=34"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -419,9 +423,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=33"></script>
-<script src="assets/code-scanner.js?v=33"></script>
-<script src="assets/qrcode.js?v=33"></script>
+<script src="assets/logic.js?v=34"></script>
+<script src="assets/code-scanner.js?v=34"></script>
+<script src="assets/qrcode.js?v=34"></script>
 <script>
 'use strict';
 

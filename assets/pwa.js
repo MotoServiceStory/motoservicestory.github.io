@@ -1,6 +1,7 @@
 /* Moto Service Story — instalacja PWA.
    Rejestruje service worker i obsługuje stały, wyraźny przycisk
-   „Pobierz aplikację” (ekran logowania i strona oferty):
+   „Pobierz aplikację” (ekran logowania i strona oferty) oraz małą
+   kostkę „Zainstaluj aplikację” na starcie po zalogowaniu:
    - Android/Chrome: zdarzenie beforeinstallprompt → natywny prompt instalacji,
    - bez zdarzenia (iOS Safari, inna przeglądarka): krótka instrukcja ręczna,
    - aplikacja już zainstalowana (standalone): przycisk znika, widać status.
@@ -50,6 +51,12 @@
   }
   function markInstalled() {
     boxes().forEach(function (box) {
+      // Kostka na starcie po zalogowaniu znika w całości, gdy aplikacja
+      // działa jako zainstalowana PWA — bez statusu „zainstalowana”.
+      if (box.hasAttribute('data-install-hide-when-installed')) {
+        box.classList.add('hidden');
+        return;
+      }
       var btn = box.querySelector('[data-install-btn]');
       var note = box.querySelector('[data-install-note]');
       var help = box.querySelector('[data-install-help]');

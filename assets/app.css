@@ -3363,3 +3363,47 @@ body.app #vehicleTitle .vehicle-title-icon .vehicle-type-icon {
   width: calc(9 * var(--u));
   height: calc(6 * var(--u));
 }
+
+/* ===== v34 2026-12-29: kostka instalacji po zalogowaniu =====
+   Kuba: „chciałbym żeby była malutka kosteczka z ikona do instalacji
+   aplikacji juz po zalogowaniu”. Mały, węższy od pozostałych kafli
+   wiersz „↓ Zainstaluj aplikację” w menu startu, nad Premium (Premium
+   zostaje na samym dole). Widoczna tylko poza zainstalowaną PWA —
+   w trybie standalone pwa.js chowa ją w całości. Kliknięcie: natywny
+   prompt instalacji albo instrukcja Android/iPhone jak w v33.
+   Minimalizm, czerń z brokatem, złoto tylko w akcencie. */
+body.app #screen-home .install-tile-box { flex: 0 0 auto; }
+body.app #screen-home .install-tile-box.hidden { display: none; }
+body.app #screen-home .menu-list button.menu-btn.install-tile {
+  width: 100%;
+  min-height: calc(9 * var(--u));
+  padding: calc(1.4 * var(--u)) calc(3.4 * var(--u));
+  font-size: calc(3.1 * var(--u));
+  font-weight: 550;
+  color: #e8d5a8;
+  border: 1px solid rgba(216, 179, 106, 0.45);
+  background: rgba(216, 179, 106, 0.06);
+  box-shadow: none;
+}
+body.app #screen-home .menu-list button.menu-btn.install-tile:hover {
+  background: rgba(216, 179, 106, 0.12);
+}
+body.app #screen-home .install-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(6.4 * var(--u));
+  height: calc(6.4 * var(--u));
+  flex: 0 0 auto;
+  border: 1px solid rgba(216, 179, 106, 0.55);
+  border-radius: calc(1.8 * var(--u));
+  background: rgba(216, 179, 106, 0.10);
+  color: #d8b36a;
+  font-size: calc(3.6 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+}
+body.app #screen-home .install-tile-box .install-help {
+  margin-top: calc(2 * var(--u));
+  font-size: calc(3 * var(--u));
+}
