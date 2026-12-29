@@ -104,9 +104,25 @@
     var video = document.createElement('video');
     video.className = 'scanner-video';
     video.setAttribute('playsinline', '');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('muted', '');
     video.muted = true;
+    video.disablePictureInPicture = true;
+    /* Osobny, ukryty element wideo tylko do pobierania kadrów OCR.
+       Na części telefonów Android rysowanie kadru (drawImage) wprost
+       z widocznego podglądu gasi podgląd sprzętowy: kamera działa,
+       OCR czyta, a ekran robi się czarny po pierwszej klatce.
+       Widoczny podgląd zostaje więc nietknięty przez canvas. */
+    var captureVideo = document.createElement('video');
+    captureVideo.className = 'scanner-capture-video';
+    captureVideo.setAttribute('playsinline', '');
+    captureVideo.setAttribute('autoplay', '');
+    captureVideo.setAttribute('muted', '');
+    captureVideo.muted = true;
+    captureVideo.setAttribute('aria-hidden', 'true');
     var frame = el('div', 'scanner-frame');
     stage.appendChild(video);
+    stage.appendChild(captureVideo);
     stage.appendChild(frame);
 
     var status = el('p', 'scanner-status', 'Uruchamiam kamerę…');
@@ -126,12 +142,15 @@
     foundBox.appendChild(againBtn);
 
     var actions = el('div', 'scanner-actions');
+    var retryBtn = el('button', 'scanner-btn scanner-btn-primary hidden', 'Spróbuj ponownie');
+    retryBtn.type = 'button';
     var torchBtn = el('button', 'scanner-btn hidden', 'Latarka');
     torchBtn.type = 'button';
     var manualBtn = el('button', 'scanner-btn', 'Wpisz kod ręcznie');
     manualBtn.type = 'button';
     var closeBtn = el('button', 'scanner-btn', 'Zamknij');
     closeBtn.type = 'button';
+    actions.appendChild(retryBtn);
     actions.appendChild(torchBtn);
     actions.appendChild(manualBtn);
     actions.appendChild(closeBtn);
@@ -146,8 +165,13 @@
 
     var stream = null;
     var timer = null;
+    var watchdog = null;
     var busy = false;
     var closed = false;
+    var failed = false;
+    var restarts = 0;
+    var lastTime = -1;
+    var frozenChecks = 0;
     var startedAt = Date.now();
     var hintShown = false;
     var canvas = document.createElement('canvas');
@@ -160,11 +184,13 @@
 
     function stopTracks() {
       if (timer) { clearInterval(timer); timer = null; }
+      if (watchdog) { clearInterval(watchdog); watchdog = null; }
       if (stream) {
         stream.getTracks().forEach(function (t) { t.stop(); });
         stream = null;
       }
       video.srcObject = null;
+      captureVideo.srcObject = null;
     }
 
     function close() {
@@ -175,11 +201,20 @@
     }
 
     function fail(message) {
+      if (closed || failed) return;
+      failed = true;
       stopTracks();
       stage.classList.add('hidden');
-      setStatus(message + ' Możesz wpisać kod ręcznie poniżej.');
-      manualBtn.focus();
+      torchBtn.classList.add('hidden');
+      retryBtn.classList.remove('hidden');
+      setStatus(message + ' Możesz spróbować ponownie albo wpisać kod ręcznie poniżej.');
+      retryBtn.focus();
     }
+
+    retryBtn.addEventListener('click', function () {
+      close();
+      open(options);
+    });
 
     function found(code) {
       if (timer) { clearInterval(timer); timer = null; }
@@ -223,7 +258,7 @@
       var done = function () { busy = false; maybeHint(); };
 
       if (detector) {
-        detector.detect(video).then(function (blocks) {
+        detector.detect(captureVideo).then(function (blocks) {
           var text = (blocks || []).map(function (b) { return b.rawValue || ''; }).join('\n');
           handleText(text);
           done();
@@ -235,7 +270,7 @@
         return;
       }
 
-      var frameCanvas = captureFrame(video, canvas);
+      var frameCanvas = captureFrame(captureVideo, canvas);
       if (!frameCanvas) { done(); return; }
       getWorker().then(function (worker) {
         return worker.recognize(frameCanvas);
@@ -262,44 +297,137 @@
       return;
     }
 
-    navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false
-    }).then(function (s) {
-      if (closed) {
-        s.getTracks().forEach(function (t) { t.stop(); });
-        return;
-      }
+    /* Łagodne parametry: pełna rozdzielczość sensora + OCR potrafi
+       przeciążyć podgląd na słabszych telefonach. Jak urządzenie
+       odrzuci parametry, schodzimy do prostszych. */
+    var constraintSets = [
+      { video: { facingMode: { ideal: 'environment' },
+                 width: { ideal: 1280 }, height: { ideal: 720 },
+                 frameRate: { ideal: 30, max: 30 } }, audio: false },
+      { video: { facingMode: { ideal: 'environment' } }, audio: false },
+      { video: true, audio: false }
+    ];
+
+    function requestStream(index) {
+      return navigator.mediaDevices.getUserMedia(constraintSets[index]).catch(function (e) {
+        var name = e && e.name ? e.name : '';
+        var retryable = name === 'OverconstrainedError' || name === 'NotReadableError' ||
+          name === 'AbortError';
+        if (retryable && index + 1 < constraintSets.length) return requestStream(index + 1);
+        throw e;
+      });
+    }
+
+    function attachStream(s) {
       stream = s;
       video.srcObject = s;
-      return video.play().then(function () {
-        setStatus(detector
-          ? 'Szukam kodu…'
-          : 'Szukam kodu… Pierwsze skanowanie może chwilę potrwać (ładowanie rozpoznawania).');
-        var track = s.getVideoTracks()[0];
-        var caps = track && track.getCapabilities ? track.getCapabilities() : null;
-        if (caps && caps.torch) {
-          torchBtn.classList.remove('hidden');
-          var torchOn = false;
-          torchBtn.addEventListener('click', function () {
-            torchOn = !torchOn;
-            track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () {
-              torchBtn.classList.add('hidden');
-            });
-          });
-        }
-        startLoop();
-      });
-    }).catch(function (e) {
-      var name = e && e.name ? e.name : '';
-      if (name === 'NotAllowedError' || name === 'SecurityError') {
-        fail('Brak zgody na kamerę. Zezwól na kamerę w przeglądarce albo wpisz kod ręcznie.');
-      } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-        fail('Nie znaleziono kamery w tym telefonie.');
-      } else {
-        fail('Nie udało się uruchomić kamery.');
+      captureVideo.srcObject = s;
+      var track = s.getVideoTracks()[0];
+      if (track) {
+        track.addEventListener('ended', function () {
+          if (!closed && !failed) restartOrFail('Kamera przestała działać.');
+        });
       }
-    });
+      var playPreview = video.play();
+      var playCapture = captureVideo.play();
+      return Promise.all([
+        playPreview && playPreview.catch ? playPreview : Promise.resolve(),
+        playCapture && playCapture.catch ? playCapture.catch(function () {}) : Promise.resolve()
+      ]);
+    }
+
+    function setupTorch(s) {
+      var track = s.getVideoTracks()[0];
+      var caps = track && track.getCapabilities ? track.getCapabilities() : null;
+      if (caps && caps.torch) {
+        torchBtn.classList.remove('hidden');
+        var torchOn = false;
+        torchBtn.onclick = function () {
+          torchOn = !torchOn;
+          track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () {
+            torchBtn.classList.add('hidden');
+          });
+        };
+      }
+    }
+
+    /* Watchdog podglądu: czarny/zamarznięty obraz nie może zostać
+       bez wyjaśnienia. Najpierw próbujemy wznowić odtwarzanie,
+       potem raz restartujemy stream, na końcu komunikat + retry. */
+    function startWatchdog() {
+      if (watchdog) clearInterval(watchdog);
+      lastTime = -1;
+      frozenChecks = 0;
+      watchdog = setInterval(function () {
+        if (closed || failed || !stream) return;
+        var track = stream.getVideoTracks()[0];
+        if (!track || track.readyState === 'ended') {
+          restartOrFail('Kamera przestała działać.');
+          return;
+        }
+        if (video.paused) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        if (captureVideo.paused) {
+          var pc = captureVideo.play();
+          if (pc && pc.catch) pc.catch(function () {});
+        }
+        if (video.readyState >= 2 && video.currentTime === lastTime) {
+          frozenChecks++;
+          if (frozenChecks >= 3) restartOrFail('Podgląd kamery się zawiesił.');
+        } else {
+          frozenChecks = 0;
+        }
+        lastTime = video.currentTime;
+      }, 1000);
+    }
+
+    function restartOrFail(message) {
+      if (closed || failed) return;
+      if (restarts >= 1) { fail(message); return; }
+      restarts++;
+      setStatus('Wznawiam kamerę…');
+      if (timer) { clearInterval(timer); timer = null; }
+      if (watchdog) { clearInterval(watchdog); watchdog = null; }
+      if (stream) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        stream = null;
+      }
+      video.srcObject = null;
+      captureVideo.srcObject = null;
+      startCamera();
+    }
+
+    function startCamera() {
+      requestStream(0).then(function (s) {
+        if (closed) {
+          s.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+        return attachStream(s).then(function () {
+          if (closed) return;
+          setStatus(detector
+            ? 'Szukam kodu…'
+            : 'Szukam kodu… Pierwsze skanowanie może chwilę potrwać (ładowanie rozpoznawania).');
+          setupTorch(s);
+          startWatchdog();
+          startLoop();
+        });
+      }).catch(function (e) {
+        if (closed) return;
+        var name = e && e.name ? e.name : '';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          fail('Brak zgody na kamerę. Zezwól na kamerę w przeglądarce.');
+        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+          fail('Nie znaleziono kamery w tym telefonie.');
+        } else {
+          fail('Nie udało się uruchomić kamery.');
+        }
+      });
+    }
+
+    startCamera();
   }
 
   window.MSSCodeScanner = { open: open };

@@ -458,8 +458,28 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
 }
 .scanner-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; margin: 6px 0 0; }
 .scanner-hint { font-size: 15px; color: #c9d4e0; margin: 0; max-width: 440px; }
-.scanner-stage { position: relative; width: 100%; max-width: 520px; }
-.scanner-video { width: 100%; border-radius: 14px; background: #000000; display: block; }
+.scanner-stage { position: relative; width: 100%; max-width: 520px; flex: none; }
+.scanner-video {
+  width: 100%;
+  height: min(52dvh, 520px);
+  min-height: 240px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #000000;
+  display: block;
+  transform: translateZ(0);
+}
+/* Ukryty element do kadrów OCR — nie display:none, bo część
+   przeglądarek pauzuje wtedy wideo i kadry przestają płynąć. */
+.scanner-capture-video {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 .scanner-frame {
   position: absolute;
   left: 4%;
