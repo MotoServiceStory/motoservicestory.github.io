@@ -22,6 +22,10 @@ const css = readFileSync(join(repo, 'assets', 'app.css'), 'utf8');
 const logic = readFileSync(join(repo, 'assets', 'logic.js'), 'utf8');
 const qr = readFileSync(join(repo, 'assets', 'qrcode.js'), 'utf8');
 const scanner = readFileSync(join(repo, 'assets', 'code-scanner.js'), 'utf8');
+// Logo MSS w nagłówku (i ikona instalacji) jako data URI — demo jest
+// jednoplikowe, względna ścieżka do ikony by się w iframe nie wczytała.
+const logoDataUri = 'data:image/png;base64,' +
+  readFileSync(join(repo, 'assets', 'icons', 'icon-192.png')).toString('base64');
 
 function inlineScript(code) {
   return '<script>\n' + code.replace(/<\/script/gi, '<\\/script') + '\n</script>';
@@ -43,6 +47,7 @@ function buildPage(file) {
   html = html.replace("var DEMO = params.get('demo') === '1';",
     'var DEMO = true; /* demo bundle: tryb demo wymuszony */');
   // Linki do regulaminu/polityki nie prowadzą donikąd w jednym pliku.
+  html = html.split('assets/icons/icon-192.png').join(logoDataUri);
   html = html.replace(/href="(regulamin|polityka-prywatnosci)\.html"/g, 'href="#"');
   // SDK Supabase nigdy się nie ładuje w demo; adres też podmieniamy.
   html = html.replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'about:blank');
