@@ -1266,3 +1266,96 @@ button.vehicle-btn .menu-arrow { color: #e8c87e; }
 .scanner-btn-primary { background: #d8b36a; border-color: #f0d9a8; color: #171204; }
 .footer-links a { color: #d8c491; }
 .message.info { border-color: rgba(216, 179, 106, 0.55); color: #f0e4c8; }
+
+/* v16: Premium na głównej stronie, kod specjalny na wierzchu,
+   kod pojazdu z całością opcji od razu. Styl premium v15 bez zmian. */
+
+/* Przycisk Premium na starcie: złoty, klikalny, zachęca do wejścia.
+   Dla Premium spokojny czarny połysk ze złotą krawędzią (status). */
+button.menu-btn.premium-cta {
+  border: 1.5px solid #f0d9a8;
+  background: linear-gradient(180deg, #f0d9a8 0%, #d8b36a 52%, #b98a3e 100%);
+  color: #171204;
+  box-shadow:
+    0 0 26px rgba(216, 179, 106, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 10px 24px rgba(0, 0, 0, 0.55);
+}
+button.menu-btn.premium-cta .menu-sub { color: rgba(23, 18, 4, 0.78); font-weight: 600; }
+button.menu-btn.premium-cta .menu-arrow { color: #171204; }
+button.menu-btn.premium-cta::after { display: none; }
+button.menu-btn.premium-cta.is-active {
+  border: 1.5px solid rgba(232, 200, 126, 0.85);
+  background:
+    linear-gradient(115deg, transparent 25%, rgba(255, 246, 225, 0.12) 45%, rgba(255, 246, 225, 0.03) 55%, transparent 72%),
+    linear-gradient(160deg, #26241f 0%, #121110 55%, #060606 100%);
+  color: #fbf7ec;
+  box-shadow:
+    0 0 22px rgba(216, 179, 106, 0.30),
+    inset 0 1px 0 rgba(255, 246, 225, 0.40),
+    0 10px 24px rgba(0, 0, 0, 0.55);
+}
+button.menu-btn.premium-cta.is-active .menu-sub { color: #d9cdb2; }
+button.menu-btn.premium-cta.is-active .menu-arrow { color: #e8c87e; }
+
+/* Ekran Premium: kod specjalny widoczny od razu, zakup i kod bez scrolla */
+#screen-premium .plan-box { padding: 10px 14px; margin-top: 8px; }
+.promo-box {
+  margin-top: 14px;
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(232, 200, 126, 0.55);
+  border-radius: 14px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%),
+    #0e0e0f;
+  box-shadow: 0 0 18px rgba(216, 179, 106, 0.22), inset 0 1px 0 rgba(255, 246, 225, 0.28);
+}
+.promo-box label { display: block; font-weight: 700; margin-bottom: 8px; color: #f6f2e9; }
+.promo-row { display: flex; gap: 8px; align-items: stretch; }
+.promo-row input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.promo-row button { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+
+/* Kod pojazdu: całość opcji od razu, zwarta, mieści się na ekranie */
+#screen-qr .qr-options { display: block; }
+#screen-qr .qr-options > button { width: 100%; }
+#screen-qr button { min-height: 52px; margin-top: 8px; }
+#screen-qr .back-btn { min-height: 44px; margin-top: 0; }
+#screen-qr .vehicle-code { margin-top: 10px; padding: 10px 12px; }
+#screen-qr .qr-box { padding: 6px 0 2px; }
+#screen-qr .qr-box canvas { width: 176px; height: 176px; }
+#screen-qr .qr-link { font-size: 11px; margin: 4px 0 0; overflow-wrap: anywhere; }
+#screen-qr .btn-row { display: flex; gap: 8px; }
+#screen-qr .btn-row button { flex: 1 1 0; min-width: 0; }
+#screen-qr p.muted { margin: 6px 0 0; }
+
+/* v16 poprawka proporcji po screenshotach: pole kodu specjalnego
+   ma mieć normalną szerokość, a całość opcji kodu pojazdu ma
+   mieścić się na jednym ekranie bez przewijania. */
+.promo-row input { width: auto; }
+.promo-row button { width: auto; padding-left: 18px; padding-right: 18px; }
+#screen-premium button { min-height: 54px; }
+#screen-premium .back-btn { min-height: 44px; }
+#screen-qr button { min-height: 46px; margin-top: 7px; font-size: 16.5px; }
+#screen-qr .back-btn { min-height: 42px; margin-top: 0; }
+#screen-qr .screen-title { margin: 8px 0 4px; }
+#screen-qr > p.muted { font-size: 14.5px; line-height: 1.35; margin: 0; }
+#screen-qr .vehicle-code { margin-top: 8px; padding: 8px 12px; font-size: 30px; }
+#screen-qr .qr-box { padding: 5px 0 0; }
+#screen-qr .qr-box canvas { width: 134px; height: 134px; }
+#screen-qr .qr-link {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 3px 0 0;
+}
+#screen-qr p.muted { font-size: 13.5px; }
+#screen-qr .qr-box canvas { width: 122px; height: 122px; }
+#screen-qr button { min-height: 44px; }
+.promo-row input { font-size: 15px; }
+/* canvas QR ma inline style z biblioteki — rozmiar ekranowy wymuszamy */
+#screen-qr .qr-box canvas { width: 148px !important; height: 148px !important; }
+#screen-qr { padding: 14px 16px; }
+#screen-qr .back-btn { min-height: 40px; }
+#screen-qr .screen-title { font-size: 24px; margin: 6px 0 3px; }
+#screen-qr .vehicle-code { font-size: 28px; padding: 7px 12px; margin-top: 7px; }
+#screen-qr button { min-height: 42px; margin-top: 6px; padding-top: 8px; padding-bottom: 8px; }
+#screen-qr .btn-row button { font-size: 15.5px; padding-left: 8px; padding-right: 8px; }
+#screen-qr p.muted { font-size: 12.5px; margin-top: 4px; }

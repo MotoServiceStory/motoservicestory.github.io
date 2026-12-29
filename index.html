@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body class="app">
 
@@ -77,6 +77,7 @@
     <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Pojazdy i konto">
+      <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
@@ -166,13 +167,15 @@
     <button id="buyLifetimeBtn">Premium na zawsze — 49,99 zł (pierwszych 50)</button>
     <p class="muted">Płatność przez Stripe, anulowanie w każdej chwili.
       <a href="oferta.html">Oferta</a> · <a href="regulamin-sprzedazy.html" target="_blank" rel="noopener">regulamin sprzedaży</a></p>
-    <details class="quiet">
-      <summary>Masz kod testera?</summary>
-      <input id="promoCodeInput" type="text" maxlength="17" autocomplete="off"
-        autocapitalize="characters" spellcheck="false" placeholder="MSS-TESTER-XXXXXX"
-        aria-label="Kod testera">
-      <button id="redeemPromoBtn">Aktywuj kod</button>
-    </details>
+    <div class="promo-box">
+      <label for="promoCodeInput">Masz kod specjalny?</label>
+      <div class="promo-row">
+        <input id="promoCodeInput" type="text" maxlength="17" autocomplete="off"
+          autocapitalize="characters" spellcheck="false" placeholder="MSS-TESTER-…"
+          aria-label="Kod specjalny">
+        <button id="redeemPromoBtn">Aktywuj kod</button>
+      </div>
+    </div>
     <p id="premiumMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
@@ -277,14 +280,15 @@
       wpisze go na stronie i zobaczy historię. Bez drukowania.</p>
     <div class="vehicle-code" id="vehicleCode">MSS-XXXXX</div>
     <button id="showMechanicBtn" class="primary">Pokaż kod mechanikowi</button>
-    <details class="quiet">
-      <summary>Naklejki, grafika i link</summary>
-      <button id="listingGraphicBtn">Pobierz grafikę do ogłoszenia</button>
+    <div class="qr-options">
+      <div class="btn-row">
+        <button id="listingGraphicBtn">Grafika ogłoszenia</button>
+        <button id="stickerBtn">Naklejka do druku</button>
+      </div>
       <div class="qr-box">
         <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
         <p class="qr-link" id="qrLink"></p>
       </div>
-      <button id="stickerBtn">Pobierz naklejkę do druku</button>
       <button id="orderStickersBtn">Zamów naklejki — 14,99 zł / 2 szt.</button>
       <p class="muted">2 gotowe naklejki, wysyłka listem w cenie, do 7 dni roboczych.
         <a href="regulamin-sprzedazy.html">Regulamin sprzedaży</a></p>
@@ -293,7 +297,7 @@
         <button id="rotateTokenBtn" class="small danger">Nowy kod QR</button>
       </div>
       <p class="muted">Nowy kod QR unieważnia poprzednią naklejkę i link.</p>
-    </details>
+    </div>
     <p id="qrMessage" class="message" role="status" aria-live="polite"></p>
 
     
@@ -332,7 +336,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=15"></script>
+<script src="assets/pwa.js?v=16"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -343,9 +347,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=15"></script>
-<script src="assets/code-scanner.js?v=15"></script>
-<script src="assets/qrcode.js?v=15"></script>
+<script src="assets/logic.js?v=16"></script>
+<script src="assets/code-scanner.js?v=16"></script>
+<script src="assets/qrcode.js?v=16"></script>
 <script>
 'use strict';
 
@@ -635,10 +639,21 @@ async function loadProfile() {
 }
 
 function renderPlan() {
+  var premium = L.isPremium(profile);
   $('planStatus').textContent = L.planLabel(profile) +
-    L.isPremium(profile)
+    (premium
       ? ' · pojazdy: ' + vehicles.length + ' (bez limitu)'
-      : ' · pojazdy: ' + vehicles.length + '/' + L.vehicleLimit(profile);
+      : ' · pojazdy: ' + vehicles.length + '/' + L.vehicleLimit(profile));
+  var homeBtn = $('homePremiumBtn');
+  if (homeBtn) {
+    homeBtn.classList.toggle('is-active', premium);
+    $('homePremiumTitle').textContent = premium
+      ? 'Premium aktywne'
+      : 'Premium · 24,99 zł/rok';
+    $('homePremiumSub').textContent = premium
+      ? L.planLabel(profile) + ' · pojazdy i wpisy bez limitu'
+      : 'Pojazdy i wpisy bez limitu · PT/OC/AC · PDF';
+  }
 }
 
 function handlePaymentReturn() {
