@@ -495,13 +495,13 @@ test('createNavigator: zły ekran startowy spada na pierwszy z listy', () => {
 /* Plan Free / Premium i ceny                                          */
 /* ------------------------------------------------------------------ */
 
-test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, naklejki 14,99 zł/2 szt., limity 1/5', () => {
+test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, naklejki 14,99 zł/2 szt., Free 1 pojazd, Premium bez limitu', () => {
   assert.equal(L.PRICING.premiumYearPln, 24.99);
   assert.equal(L.PRICING.lifetimePln, 49.99);
   assert.equal(L.PRICING.stickersPln, 14.99);
   assert.equal(L.PRICING.stickersCount, 2);
   assert.equal(L.PRICING.freeVehicleLimit, 1);
-  assert.equal(L.PRICING.premiumVehicleLimit, 5);
+  assert.equal(L.PRICING.premiumVehicleLimit, Infinity);
   assert.equal(L.PRICING.freeEntryLimit, 10);
 });
 
@@ -515,7 +515,7 @@ test('isPremium: free, premium aktywne, wygasłe i lifetime', () => {
   assert.equal(L.isPremium({ plan: 'premium', subscription_expires_at: null }, now), true);
 });
 
-test('canAddVehicle: Free 1 pojazd, Premium 5, istniejące ponad limit zostają', () => {
+test('canAddVehicle: Free 1 pojazd, Premium bez limitu, istniejące ponad limit zostają', () => {
   const now = new Date(2026, 11, 28);
   const free = { plan: 'free' };
   const premium = { plan: 'premium', subscription_expires_at: null };
@@ -523,9 +523,10 @@ test('canAddVehicle: Free 1 pojazd, Premium 5, istniejące ponad limit zostają'
   assert.equal(L.canAddVehicle(free, 1, now), false);
   assert.equal(L.canAddVehicle(free, 3, now), false); // nie dodaje, ale nic nie traci
   assert.equal(L.canAddVehicle(premium, 4, now), true);
-  assert.equal(L.canAddVehicle(premium, 5, now), false);
+  assert.equal(L.canAddVehicle(premium, 5, now), true);
   assert.equal(L.vehicleLimit(free, now), 1);
-  assert.equal(L.vehicleLimit(premium, now), 5);
+  assert.equal(L.vehicleLimit(premium, now), Infinity);
+  assert.equal(L.canAddVehicle(premium, 50, now), true);
 });
 
 test('premiumFeatureAllowed: PDF, przekazanie i PT/OC/AC tylko Premium', () => {

@@ -83,7 +83,7 @@ po ustawieniu `STRIPE_PRICE_PREMIUM_YEAR` można go usunąć.
   naklejka do druku, akceptacja zgłoszeń, przyjęcie pojazdu.
   Limity tylko na dodawanie; triggery w bazie, migracje
   `0002_premium_gating.sql` i `0003_free_limits.sql`.
-- Premium (24,99 zł/rok): do 5 pojazdów, wpisy bez limitu, terminy
+- Premium (24,99 zł/rok): pojazdy bez limitu, wpisy bez limitu, terminy
   PT/OC/AC z ostrzeżeniami, PDF historii, przekazanie pojazdu.
 - Istniejące pojazdy, wpisy i daty PT/OC/AC ponad limit zostają
   dostępne/widoczne po wygaśnięciu Premium; blokowane jest tylko

@@ -454,7 +454,7 @@
   /* ------------------------------------------------------------------ */
   /* Plan Free / Premium (sprzedaż B2C)                                  */
   /* Free: 1 pojazd, max 10 wpisów na pojazd, QR+naklejka, akceptacja.   */
-  /* Premium 24,99 zł/rok: do 5 pojazdów, wpisy bez limitu, terminy      */
+  /* Premium 24,99 zł/rok: pojazdy bez limitu, wpisy bez limitu,        */
   /* PT/OC/AC z ostrzeżeniami, PDF historii, przekazanie pojazdu.        */
   /* Założyciele: 49,99 zł na zawsze. Limity tylko na dodawanie nowych   */
   /* pojazdów/wpisów — istniejące zawsze zostają widoczne.               */
@@ -465,7 +465,7 @@
     stickersPln: 14.99,
     stickersCount: 2,
     freeVehicleLimit: 1,
-    premiumVehicleLimit: 5,
+    premiumVehicleLimit: Infinity, // Premium: pojazdy bez limitu (2026-12-29)
     freeEntryLimit: 10
   };
 

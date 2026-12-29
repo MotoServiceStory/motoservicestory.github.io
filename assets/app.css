@@ -766,3 +766,223 @@ button.vehicle-btn .vehicle-warn { font-size: 14.5px; margin-top: 4px; }
 body:has(> #vehicleView) #codeEntryView,
 body:has(> #vehicleView) #errorView { flex: 0 1 auto; margin-block: auto; }
 #errorView { flex: 0 1 auto; margin-block: auto; justify-content: flex-start; }
+
+/* ===== v13 2026-12-29: wygląd według pierwotnego zamysłu Kuby =====
+   Ciemny granat, siatka techniczna w tle, świecące niebieskie linie
+   i krawędzie, karta pojazdu z nazwą wielkimi literami, zakładki
+   HISTORIA / DODAJ WPIS / KOD, wpisy oddzielone świecącymi liniami,
+   duży świecący przycisk. Pomarańczowe podświetlenie pojazdu ustępuje
+   niebieskiemu świeceniu z zamysłu (spójność całości); pomarańcz
+   zostaje tylko w ostrzeżeniach PT/OC/AC. Proporcje v11/v12 bez zmian:
+   kafle stałej wysokości, duży tekst, treść wyśrodkowana. */
+:root {
+  --bg: #040b16;
+  --panel: #0a1830;
+  --panel-2: #0d2140;
+  --line: rgba(96, 178, 255, 0.32);
+  --text: #eef6ff;
+  --muted: #a9c3de;
+  --accent: #2f9df4;
+  --accent-strong: #8fd0ff;
+  --glow: rgba(47, 157, 244, 0.55);
+}
+body {
+  background:
+    radial-gradient(120% 55% at 50% -10%, rgba(47, 157, 244, 0.22), transparent 60%),
+    linear-gradient(rgba(80, 160, 240, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80, 160, 240, 0.07) 1px, transparent 1px),
+    linear-gradient(180deg, #061426 0%, #040b16 55%, #030812 100%);
+  background-size: auto, 44px 44px, 44px 44px, auto;
+}
+h1 {
+  font-size: 29px;
+  letter-spacing: 0.6px;
+  color: #f2f9ff;
+  text-shadow: 0 0 18px rgba(96, 190, 255, 0.65), 0 0 42px rgba(47, 157, 244, 0.35);
+}
+.tagline { color: #b9d6f2; }
+.card {
+  background: linear-gradient(180deg, rgba(18, 44, 78, 0.92), rgba(7, 20, 40, 0.96));
+  border: 1px solid rgba(96, 178, 255, 0.38);
+  border-radius: 18px;
+  box-shadow:
+    0 0 22px rgba(47, 157, 244, 0.16),
+    inset 0 1px 0 rgba(160, 215, 255, 0.28),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.screen-title { color: #f2f9ff; text-shadow: 0 0 14px rgba(96, 190, 255, 0.35); }
+
+/* Duży świecący przycisk jak GENERUJ QR z zamysłu */
+button, .btn {
+  background: linear-gradient(180deg, #16345c, #0b1f3a);
+  border-color: rgba(96, 178, 255, 0.35);
+}
+button:hover, .btn:hover { background: linear-gradient(180deg, #1d4474, #102a4c); }
+button.primary {
+  background: linear-gradient(180deg, #2b7fc4 0%, #1763a8 55%, #0f4d87 100%);
+  border: 1px solid #6fc2ff;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 0 20px rgba(47, 157, 244, 0.55), inset 0 1px 0 rgba(210, 240, 255, 0.65);
+}
+button.primary:hover { background: linear-gradient(180deg, #3591dc, #1b72bd 55%, #125a99); }
+input, select, textarea {
+  background: rgba(4, 14, 28, 0.9);
+  border-color: rgba(96, 178, 255, 0.35);
+}
+input:focus, select:focus, textarea:focus {
+  outline-color: #6fc2ff;
+  border-color: #6fc2ff;
+  box-shadow: 0 0 14px rgba(47, 157, 244, 0.45);
+}
+
+/* Kafle menu: granat + świecąca niebieska kreska u dołu */
+button.menu-btn { border-color: rgba(96, 178, 255, 0.32); }
+button.menu-btn::after {
+  background: linear-gradient(90deg,
+    rgba(47, 157, 244, 0) 0%,
+    rgba(47, 157, 244, 0.55) 22%,
+    rgba(140, 210, 255, 0.95) 50%,
+    rgba(47, 157, 244, 0.55) 78%,
+    rgba(47, 157, 244, 0) 100%);
+}
+button.menu-btn .menu-arrow { color: #7cc7ff; }
+button.menu-btn[aria-pressed="true"] {
+  border-color: #6fc2ff;
+  background: linear-gradient(180deg, #2b7fc4, #125a99);
+  box-shadow: 0 0 16px rgba(47, 157, 244, 0.55);
+}
+
+/* Kafel pojazdu: niebieskie świecenie zamiast pomarańczowego */
+button.vehicle-btn {
+  border: 2px solid #3fa9f5;
+  background:
+    radial-gradient(120% 160% at 15% 0%, rgba(90, 190, 255, 0.35), transparent 55%),
+    linear-gradient(160deg, #14406e 0%, #0a2447 55%, #061831 100%);
+  box-shadow:
+    0 0 26px rgba(47, 157, 244, 0.5),
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(190, 230, 255, 0.4);
+}
+button.vehicle-btn:hover {
+  background:
+    radial-gradient(120% 160% at 15% 0%, rgba(110, 205, 255, 0.45), transparent 55%),
+    linear-gradient(160deg, #18507f 0%, #0d2d57 55%, #08203e 100%);
+}
+button.vehicle-btn::before {
+  background: linear-gradient(180deg, #bfe6ff, #3fa9f5 55%, #1763a8);
+}
+button.vehicle-btn::after {
+  background: linear-gradient(90deg,
+    rgba(140, 210, 255, 0) 0%,
+    rgba(140, 210, 255, 0.9) 22%,
+    rgba(220, 245, 255, 1) 50%,
+    rgba(140, 210, 255, 0.9) 78%,
+    rgba(140, 210, 255, 0) 100%);
+}
+button.vehicle-btn .vehicle-name {
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 16px rgba(110, 200, 255, 0.6);
+}
+button.vehicle-btn .vehicle-meta { color: #bfe1ff; }
+button.vehicle-btn .menu-arrow { color: #8fd0ff; }
+
+/* Widok pojazdu jak zamysł: nazwa wielkimi literami na środku karty,
+   pod nią model/przebieg/kod, zakładki HISTORIA / DODAJ WPIS / KOD */
+#screen-vehicleMenu .screen-title,
+#vehicleView .screen-title {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 30px;
+}
+#screen-vehicleMenu #vehicleMeta,
+#screen-vehicleMenu #entryCountMenu,
+#vehicleView #vehicleMeta { text-align: center; }
+#screen-vehicleMenu .menu-list,
+#vehicleView .menu-list {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+#vehicleView .menu-list > button:nth-child(-n+3) {
+  grid-column: span 1;
+  height: 64px;
+  min-height: 64px;
+  padding: 10px 6px;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3) .menu-arrow,
+#vehicleView .menu-list > button:nth-child(-n+3) .menu-arrow { display: none; }
+#screen-vehicleMenu .menu-list > button:nth-child(n+4) { grid-column: 1 / -1; }
+#screen-vehicleMenu .menu-list > button:nth-child(1) {
+  border-color: #6fc2ff;
+  background: linear-gradient(180deg, #2b7fc4, #125a99);
+  box-shadow: 0 0 16px rgba(47, 157, 244, 0.55);
+}
+
+/* Wpisy historii: wiersze oddzielone świecącymi liniami */
+.entry {
+  position: relative;
+  padding: 16px 2px;
+  border-bottom: none;
+}
+.entry::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    rgba(47, 157, 244, 0) 0%,
+    rgba(96, 190, 255, 0.75) 30%,
+    rgba(170, 225, 255, 0.95) 50%,
+    rgba(96, 190, 255, 0.75) 70%,
+    rgba(47, 157, 244, 0) 100%);
+  box-shadow: 0 0 8px rgba(47, 157, 244, 0.45);
+}
+.entry:last-child::after { display: none; }
+.entry-title {
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #f2f9ff;
+}
+.entry-meta { font-size: 15px; color: #b9d6f2; margin-top: 3px; }
+.badge-author { border-color: rgba(96, 178, 255, 0.55); color: #bfe1ff; }
+
+/* Kod pojazdu, plany, terminy, skaner w tym samym stylu */
+.vehicle-code {
+  background: rgba(6, 24, 49, 0.9);
+  border: 1px solid #3fa9f5;
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(110, 200, 255, 0.65);
+  box-shadow: 0 0 20px rgba(47, 157, 244, 0.4), inset 0 1px 0 rgba(190, 230, 255, 0.35);
+}
+.plan-box { background: rgba(9, 28, 54, 0.85); border-color: rgba(96, 178, 255, 0.32); }
+.plan-box:last-of-type {
+  border-color: #3fa9f5;
+  box-shadow: 0 0 18px rgba(47, 157, 244, 0.35);
+}
+.deadline-row { border-bottom-color: rgba(96, 178, 255, 0.25); }
+.transfer-code { border-color: #3fa9f5; box-shadow: 0 0 16px rgba(47, 157, 244, 0.35); }
+.segmented button[aria-pressed="true"] {
+  border-color: #6fc2ff;
+  background: linear-gradient(180deg, #2b7fc4, #125a99);
+  box-shadow: 0 0 14px rgba(47, 157, 244, 0.5);
+}
+.scanner-overlay { background: #040b16; }
+.scanner-frame { border-color: #3fa9f5; }
+.scanner-btn-primary { background: #2b7fc4; border-color: #6fc2ff; color: #ffffff; }
+.footer-links a { color: #8fd0ff; }
+/* v13 korekta: treść kafla pojazdu nie może być ucinana przy zawijaniu nazwy/meta */
+button.vehicle-btn { height: auto; min-height: 132px; }
+button.vehicle-btn .vehicle-name { font-size: 26px; }

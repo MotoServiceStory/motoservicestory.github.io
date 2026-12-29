@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link rel="stylesheet" href="assets/app.css?v=13">
 </head>
 <body class="app">
 
@@ -160,7 +160,7 @@
     </div>
     <div class="plan-box">
       <p class="plan-name">Premium · 24,99 zł/rok</p>
-      <p class="plan-points">5 pojazdów · wpisy bez limitu · PT/OC/AC · PDF · przekazanie pojazdu</p>
+      <p class="plan-points">Pojazdy bez limitu · wpisy bez limitu · PT/OC/AC · PDF · przekazanie pojazdu</p>
     </div>
     <button id="buyPremiumBtn" class="primary">Kup Premium — 24,99 zł/rok</button>
     <button id="buyLifetimeBtn">Premium na zawsze — 49,99 zł (pierwszych 50)</button>
@@ -332,7 +332,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=12"></script>
+<script src="assets/pwa.js?v=13"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -343,9 +343,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=12"></script>
-<script src="assets/code-scanner.js?v=12"></script>
-<script src="assets/qrcode.js?v=12"></script>
+<script src="assets/logic.js?v=13"></script>
+<script src="assets/code-scanner.js?v=13"></script>
+<script src="assets/qrcode.js?v=13"></script>
 <script>
 'use strict';
 
@@ -636,7 +636,9 @@ async function loadProfile() {
 
 function renderPlan() {
   $('planStatus').textContent = L.planLabel(profile) +
-    ' · pojazdy: ' + vehicles.length + '/' + L.vehicleLimit(profile);
+    L.isPremium(profile)
+      ? ' · pojazdy: ' + vehicles.length + ' (bez limitu)'
+      : ' · pojazdy: ' + vehicles.length + '/' + L.vehicleLimit(profile);
 }
 
 function handlePaymentReturn() {
@@ -797,7 +799,7 @@ async function addVehicle() {
   if (!DEMO && !L.canAddVehicle(profile, vehicles.length)) {
     setMessage('addVehicleMessage',
       'Masz już ' + vehicles.length + ' pojazd(y) — limit planu darmowego to 1. ' +
-      'Włącz Premium (24,99 zł/rok), aby dodać kolejny (do 5).', 'error');
+      'Włącz Premium (24,99 zł/rok), aby dodać kolejne pojazdy bez limitu.', 'error');
     showScreen('premium');
     return;
   }

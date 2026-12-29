@@ -31,11 +31,11 @@ function buildPage(file) {
   let html = readFileSync(join(repo, file), 'utf8');
   // Funkcje-zamienniki, nie stringi: kod bibliotek zawiera wzorce $&, $'
   // itd., które w stringu zamiennika wstawiłyby fragmenty oryginału.
-  html = html.replace('<link rel="stylesheet" href="assets/app.css">',
+  html = html.replace(/<link rel="stylesheet" href="assets\/app\.css(\?v=\d+)?">/,
     () => '<style>\n' + css + '\n</style>');
-  html = html.replace('<script src="assets/logic.js"></script>', () => inlineScript(logic));
-  html = html.replace('<script src="assets/qrcode.js"></script>', () => inlineScript(qr));
-  html = html.replace('<script src="assets/code-scanner.js"></script>', () => inlineScript(scanner));
+  html = html.replace(/<script src="assets\/logic\.js(\?v=\d+)?"><\/script>/, () => inlineScript(logic));
+  html = html.replace(/<script src="assets\/qrcode\.js(\?v=\d+)?"><\/script>/, () => inlineScript(qr));
+  html = html.replace(/<script src="assets\/code-scanner\.js(\?v=\d+)?"><\/script>/, () => inlineScript(scanner));
   // Fikcyjna konfiguracja: w demo nie ma prawdziwego adresu ani klucza.
   html = html.replace(/var SUPABASE_URL = '[^']*';/, "var SUPABASE_URL = 'https://demo.invalid';");
   html = html.replace(/var SUPABASE_KEY = '[^']*';/, "var SUPABASE_KEY = 'demo-key';");
