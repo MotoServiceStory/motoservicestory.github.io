@@ -27,6 +27,7 @@ const FUNCTIONS = [
   'create_checkout',
   'rapid-processor',
   'redeem-promo',
+  'create-sticker-checkout',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)

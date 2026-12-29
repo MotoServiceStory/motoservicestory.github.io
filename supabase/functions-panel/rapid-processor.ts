@@ -515,6 +515,8 @@ const PREMIUM_REQUIRED_MESSAGE =
 // Weryfikuje podpis (STRIPE_WEBHOOK_SECRET), nadaje/odbiera Premium:
 //  - checkout.session.completed: Premium rok (subscription) albo
 //    na zawsze (payment/lifetime, subscription_expires_at=NULL),
+//    a przy metadata type=stickers tworzy zamówienie naklejek
+//    w sticker_orders (status paid, adres wysyłki ze Stripe),
 //  - invoice.paid: odnowienie subskrypcji przedłuża Premium do końca okresu,
 //  - customer.subscription.created/updated/deleted: status i koniec okresu,
 //  - invoice.payment_failed: Premium kończy się z końcem opłaconego okresu
@@ -645,6 +647,49 @@ async function userIdForSubscription(
   return byCustomer?.id ?? null;
 }
 
+
+/** Zamówienie naklejek po płatności (metadata type=stickers).
+ *  Idempotentne po stripe_session_id: ponowny webhook nie tworzy
+ *  drugiego zamówienia i nie nadpisuje statusu realizacji. */
+async function createStickerOrder(
+  supabase: SupabaseClient,
+  session: Stripe.Checkout.Session,
+): Promise<void> {
+  const userId = session.metadata?.user_id ?? session.client_reference_id;
+  const vehicleId = session.metadata?.vehicle_id;
+  if (!userId || !vehicleId) return;
+  if (session.payment_status !== "paid") return;
+  const shipping = (session as unknown as {
+    shipping_details?: {
+      name?: string | null;
+      address?: Record<string, string | null> | null;
+    } | null;
+  }).shipping_details;
+  const address = shipping?.address ?? session.customer_details?.address;
+  const paymentIntentId = typeof session.payment_intent === "string"
+    ? session.payment_intent
+    : session.payment_intent?.id ?? null;
+  const { error } = await supabase
+    .from("sticker_orders")
+    .upsert({
+      user_id: userId,
+      vehicle_id: vehicleId,
+      status: "paid",
+      shipping_name: shipping?.name ?? session.customer_details?.name ?? null,
+      shipping_line1: address?.line1 ?? null,
+      shipping_line2: address?.line2 ?? null,
+      shipping_postal_code: address?.postal_code ?? null,
+      shipping_city: address?.city ?? null,
+      shipping_country: address?.country ?? null,
+      customer_email: session.customer_details?.email ?? null,
+      amount_total: session.amount_total ?? null,
+      currency: session.currency ?? null,
+      stripe_session_id: session.id,
+      stripe_payment_intent_id: paymentIntentId,
+    }, { onConflict: "stripe_session_id", ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+}
+
 serve(async (req) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
@@ -679,6 +724,10 @@ serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (session.metadata?.type === "stickers") {
+          await createStickerOrder(supabase, session);
+          break;
+        }
         const userId = session.metadata?.user_id ??
           session.client_reference_id;
         const plan = session.metadata?.plan ?? "premium_year";

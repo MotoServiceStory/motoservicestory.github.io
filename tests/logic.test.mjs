@@ -495,9 +495,11 @@ test('createNavigator: zły ekran startowy spada na pierwszy z listy', () => {
 /* Plan Free / Premium i ceny                                          */
 /* ------------------------------------------------------------------ */
 
-test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, limity 1/5', () => {
+test('PRICING: Premium 24,99 zł/rok, założyciele 49,99 zł, naklejki 14,99 zł/2 szt., limity 1/5', () => {
   assert.equal(L.PRICING.premiumYearPln, 24.99);
   assert.equal(L.PRICING.lifetimePln, 49.99);
+  assert.equal(L.PRICING.stickersPln, 14.99);
+  assert.equal(L.PRICING.stickersCount, 2);
   assert.equal(L.PRICING.freeVehicleLimit, 1);
   assert.equal(L.PRICING.premiumVehicleLimit, 5);
   assert.equal(L.PRICING.freeEntryLimit, 10);

@@ -462,6 +462,8 @@
   var PRICING = {
     premiumYearPln: 24.99,
     lifetimePln: 49.99,
+    stickersPln: 14.99,
+    stickersCount: 2,
     freeVehicleLimit: 1,
     premiumVehicleLimit: 5,
     freeEntryLimit: 10

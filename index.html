@@ -250,6 +250,11 @@
     <button id="stickerBtn" class="primary">Pobierz naklejkę do druku</button>
     <p class="muted">Plik PNG z kodem QR i nazwą pojazdu. Wydrukuj na folii wodoodpornej
       (w domu albo w punkcie druku) i przyklej pod siedzeniem.</p>
+    <button id="orderStickersBtn" class="primary">Zamów naklejki — 14,99 zł / 2 szt.</button>
+    <p class="muted">Nie chcesz drukować sam? Zamów 2 gotowe wodoodporne naklejki
+      z kodem QR tego pojazdu. Wysyłka listem na terenie Polski w cenie,
+      realizacja do 7 dni roboczych. Adres podajesz przy płatności.
+      Kupując, akceptujesz <a href="regulamin-sprzedazy.html">regulamin sprzedaży</a>.</p>
     <div class="btn-row">
       <button id="copyLinkBtn" class="small">Kopiuj link</button>
       <button id="rotateTokenBtn" class="small danger">Wygeneruj nowy kod QR</button>
@@ -601,6 +606,15 @@ function handlePaymentReturn() {
   } else if (payment === 'cancel') {
     showScreen('premium');
     setMessage('premiumMessage', 'Płatność anulowana. Nic nie zostało pobrane.', 'info');
+  } else if (payment === 'stickers-success') {
+    showScreen('home');
+    setMessage('vehicleListMessage',
+      'Zamówienie naklejek przyjęte. Wyślemy 2 naklejki listem na podany adres — realizacja do 7 dni roboczych.',
+      'success');
+  } else if (payment === 'stickers-cancel') {
+    showScreen('home');
+    setMessage('vehicleListMessage',
+      'Zamówienie naklejek anulowane. Nic nie zostało pobrane.', 'info');
   }
 }
 
@@ -646,6 +660,26 @@ async function buyPremium(plan, button) {
     window.location.href = data.url;
   } catch (e) {
     setMessage('premiumMessage', e.message, 'error');
+    busy(button, false);
+  }
+}
+
+async function buyStickers() {
+  if (!currentVehicle) return;
+  if (DEMO) {
+    setMessage('qrMessage', 'W trybie demo zamawianie naklejek jest wyłączone.', 'info');
+    return;
+  }
+  var button = $('orderStickersBtn');
+  busy(button, true, 'Przekierowanie do płatności…');
+  setMessage('qrMessage', '');
+  try {
+    var data = await callFunction('create-sticker-checkout',
+      { vehicle_id: currentVehicle.id }, true);
+    if (!data.url) throw new Error('Nie udało się rozpocząć płatności.');
+    window.location.href = data.url;
+  } catch (e) {
+    setMessage('qrMessage', e.message, 'error');
     busy(button, false);
   }
 }
@@ -1379,6 +1413,7 @@ function bindEvents() {
   });
   $('copyLinkBtn').addEventListener('click', copyLink);
   $('stickerBtn').addEventListener('click', downloadSticker);
+  $('orderStickersBtn').addEventListener('click', buyStickers);
   $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
   $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });
   $('redeemPromoBtn').addEventListener('click', redeemPromo);
