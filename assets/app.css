@@ -448,6 +448,8 @@ button.vehicle-btn .menu-arrow { color: #e08a3c; font-size: 26px; line-height: 1
   text-align: center;
 }
 .mechanic-overlay.hidden { display: none; }
+.mechanic-logo { width: 72px; height: 72px; border-radius: 16px; }
+.mechanic-brand { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
 .mechanic-overlay canvas { background: #ffffff; max-width: 92vw; height: auto; }
 .mechanic-code { font-size: 44px; font-weight: 800; letter-spacing: 4px; }
 .mechanic-name { font-size: 20px; font-weight: 600; }

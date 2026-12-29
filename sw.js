@@ -7,17 +7,17 @@
    offline), HTML/CSS/JS network-first, ikony cache-first. */
 'use strict';
 
-var CACHE_VERSION = 'mss-pwa-v29';
+var CACHE_VERSION = 'mss-pwa-v30';
 var PRECACHE = [
   './',
   'index.html',
   'oferta.html',
   'manifest.webmanifest',
-  'assets/app.css?v=29',
-  'assets/logic.js?v=29',
-  'assets/code-scanner.js?v=29',
-  'assets/qrcode.js?v=29',
-  'assets/pwa.js?v=29',
+  'assets/app.css?v=30',
+  'assets/logic.js?v=30',
+  'assets/code-scanner.js?v=30',
+  'assets/qrcode.js?v=30',
+  'assets/pwa.js?v=30',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-192.png',

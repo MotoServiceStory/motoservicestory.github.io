@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=29">
+<link rel="stylesheet" href="assets/app.css?v=30">
 </head>
 <body class="app">
 
@@ -342,15 +342,14 @@
     <div class="qr-options">
       <div class="btn-row">
         <button id="listingGraphicBtn">Grafika ogłoszenia</button>
-        <button id="stickerBtn">Naklejka do druku</button>
+        <button id="stickerBtn" class="primary">Naklejka do druku z logo MSS</button>
       </div>
+      <p class="muted">Naklejkę z kodem QR i logo MSS pobierzesz jako plik PNG
+        i wydrukujesz samodzielnie, np. na folii wodoodpornej.</p>
       <div class="qr-box">
         <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
         <p class="qr-link" id="qrLink"></p>
       </div>
-      <button id="orderStickersBtn">Zamów naklejki — 14,99 zł / 2 szt.</button>
-      <p class="muted">2 gotowe naklejki, wysyłka listem w cenie, do 7 dni roboczych.
-        <a href="regulamin-sprzedazy.html">Regulamin sprzedaży</a></p>
       <div class="btn-row">
         <button id="copyLinkBtn" class="small">Kopiuj link</button>
         <button id="rotateTokenBtn" class="small danger">Nowy kod QR</button>
@@ -395,9 +394,11 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=29"></script>
+<script src="assets/pwa.js?v=30"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
+  <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
+  <div class="mechanic-brand">Moto Service Story</div>
   <div class="mechanic-name" id="mechanicVehicleName"></div>
   <canvas id="mechanicQrCanvas" width="340" height="340" aria-label="Kod QR pojazdu"></canvas>
   <div class="mechanic-code" id="mechanicCode">MSS-XXXXX</div>
@@ -406,9 +407,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=29"></script>
-<script src="assets/code-scanner.js?v=29"></script>
-<script src="assets/qrcode.js?v=29"></script>
+<script src="assets/logic.js?v=30"></script>
+<script src="assets/code-scanner.js?v=30"></script>
+<script src="assets/qrcode.js?v=30"></script>
 <script>
 'use strict';
 
@@ -830,25 +831,6 @@ async function buyPremium(plan, button) {
   }
 }
 
-async function buyStickers() {
-  if (!currentVehicle) return;
-  if (DEMO) {
-    setMessage('qrMessage', 'W trybie demo zamawianie naklejek jest wyłączone.', 'info');
-    return;
-  }
-  var button = $('orderStickersBtn');
-  busy(button, true, 'Przekierowanie do płatności…');
-  setMessage('qrMessage', '');
-  try {
-    var data = await callFunction('create-sticker-checkout',
-      { vehicle_id: currentVehicle.id }, true);
-    if (!data.url) throw new Error('Nie udało się rozpocząć płatności.');
-    window.location.href = data.url;
-  } catch (e) {
-    setMessage('qrMessage', e.message, 'error');
-    busy(button, false);
-  }
-}
 
 /* ---------------- pojazdy ---------------- */
 async function loadVehicles() {
@@ -1137,39 +1119,79 @@ function renderQr() {
   $('vehicleCode').textContent = currentVehicle.short_code || 'MSS-XXXXX';
 }
 
-function downloadSticker() {
+function loadMssLogo() {
+  return new Promise(function (resolve) {
+    var img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { resolve(null); };
+    img.src = 'assets/icons/icon-192.png';
+  });
+}
+
+async function downloadSticker() {
   if (!currentVehicle) return;
   try {
     var qr = $('qrCanvas');
+    var logo = await loadMssLogo();
     var canvas = document.createElement('canvas');
     canvas.width = 900;
-    canvas.height = 1180;
+    canvas.height = 1300;
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    /* Ramka jako linia cięcia naklejki. */
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 4;
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(24, 24, canvas.width - 48, canvas.height - 48, 36);
+      ctx.stroke();
+    } else {
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+    }
+    /* Sygnatura MSS: logo zębatki + nazwa, obok siebie w nagłówku. */
     ctx.fillStyle = '#111111';
+    if (logo) {
+      ctx.drawImage(logo, 105, 58, 124, 124);
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 50px sans-serif';
+      ctx.fillText('Moto Service Story', 258, 122);
+      ctx.font = '31px sans-serif';
+      ctx.fillStyle = '#444444';
+      ctx.fillText('Historia serwisowa pojazdu', 260, 168);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.fillText('Moto Service Story', 450, 112);
+      ctx.font = '34px sans-serif';
+      ctx.fillStyle = '#444444';
+      ctx.fillText('Historia serwisowa pojazdu', 450, 162);
+    }
+    /* Kod QR z zachowaną strefą ciszy (margines jest w canvasie QR). */
+    ctx.drawImage(qr, 120, 212, 660, 660);
     ctx.textAlign = 'center';
-    ctx.font = 'bold 54px sans-serif';
-    ctx.fillText('Moto Service Story', 450, 90);
-    ctx.font = '36px sans-serif';
-    ctx.fillText('Historia serwisowa pojazdu', 450, 145);
-    ctx.drawImage(qr, 90, 190, 720, 720);
-    ctx.font = 'bold 44px sans-serif';
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 46px sans-serif';
     var name = String(currentVehicle.name || 'Pojazd').slice(0, 34);
-    ctx.fillText(name, 450, 985);
+    ctx.fillText(name, 450, 952);
+    ctx.font = 'bold 64px monospace';
+    ctx.fillStyle = '#8a6d2f';
+    ctx.fillText(currentVehicle.short_code || '', 450, 1032);
     ctx.font = '32px sans-serif';
-    ctx.fillText('Zeskanuj kod, aby zobaczyć historię', 450, 1045);
-    ctx.fillText('i dodać wpis serwisowy.', 450, 1090);
+    ctx.fillStyle = '#111111';
+    ctx.fillText('Zeskanuj kod, aby zobaczyć historię', 450, 1102);
+    ctx.fillText('i dodać wpis serwisowy.', 450, 1146);
     ctx.font = '26px sans-serif';
     ctx.fillStyle = '#555555';
-    ctx.fillText('Wydrukuj na folii wodoodpornej, przyklej pod siedzeniem.', 450, 1145);
+    ctx.fillText('Wydrukuj na folii wodoodpornej, przyklej pod siedzeniem.', 450, 1204);
+    ctx.fillText('motoservicestory.github.io', 450, 1246);
     var a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
     a.download = 'naklejka-qr-' + name.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase() + '.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setMessage('qrMessage', 'Naklejka pobrana. Wydrukuj ją na folii wodoodpornej.', 'success');
+    setMessage('qrMessage', 'Naklejka z logo MSS pobrana. Wydrukuj ją na folii wodoodpornej.', 'success');
   } catch (e) {
     console.error(e);
     setMessage('qrMessage', 'Nie udało się przygotować naklejki. Spróbuj ponownie.', 'error');
@@ -1230,7 +1252,7 @@ function hideMechanicCode() {
   }
 }
 
-function downloadListingGraphic() {
+async function downloadListingGraphic() {
   if (!currentVehicle) return;
   try {
     var qr = $('qrCanvas');
@@ -1240,6 +1262,8 @@ function downloadListingGraphic() {
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#070a0e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var logo = await loadMssLogo();
+    if (logo) ctx.drawImage(logo, 52, 38, 104, 104);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 64px sans-serif';
@@ -1797,7 +1821,6 @@ function bindEvents() {
   $('showMechanicBtn').addEventListener('click', showMechanicCode);
   $('mechanicCloseBtn').addEventListener('click', hideMechanicCode);
   $('listingGraphicBtn').addEventListener('click', downloadListingGraphic);
-  $('orderStickersBtn').addEventListener('click', buyStickers);
   $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
   $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });
   $('redeemPromoBtn').addEventListener('click', redeemPromo);
