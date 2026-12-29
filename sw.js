@@ -7,7 +7,7 @@
    offline), assets cache-first z odświeżaniem w tle. */
 'use strict';
 
-var CACHE_VERSION = 'mss-pwa-v10';
+var CACHE_VERSION = 'mss-pwa-v11';
 var PRECACHE = [
   './',
   'index.html',

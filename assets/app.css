@@ -709,3 +709,49 @@ button.vehicle-btn .vehicle-meta { font-size: 14.5px; }
 #loginView .checkbox-row { margin: 8px 0; }
 #loginView button, #codeEntryView button.primary { min-height: 56px; margin-top: 9px; }
 #codeEntryView .muted { margin: 8px 0 0; }
+
+/* ===== v11 2026-12-29: korekta proporcji po screenshotach Kuby =====
+   v10 rozciągała kafle na całą wysokość ekranu (flex/grid 1fr):
+   ogromne puste prostokąty, mały tekst w środku. Teraz kafle mają
+   stałą, sensowną wysokość i większą typografię, a karta menu jest
+   wyśrodkowana w pionie między nagłówkiem a stopką. */
+.card.screen .menu-list {
+  flex: 0 0 auto;
+  grid-auto-rows: auto;
+  gap: 12px;
+}
+button.menu-btn {
+  height: 84px;
+  min-height: 84px;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 16px 18px;
+}
+button.menu-btn .menu-sub { font-size: 14.5px; margin-top: 2px; }
+button.menu-btn .menu-arrow { font-size: 28px; }
+
+/* Start: kafel pojazdu większy i pomarańczowy, ale normalny */
+#screen-home .vehicle-list { flex: 0 0 auto; }
+button.vehicle-btn {
+  flex: 0 0 auto;
+  height: 132px;
+  min-height: 132px;
+  padding: 20px 20px 20px 26px;
+}
+button.vehicle-btn .vehicle-name { font-size: 30px; }
+button.vehicle-btn .vehicle-meta { font-size: 15.5px; margin-top: 6px; }
+button.vehicle-btn .vehicle-warn { font-size: 14.5px; margin-top: 4px; }
+#screen-home .menu-list { grid-auto-rows: auto; }
+#screen-home .menu-list button.menu-btn { height: 80px; min-height: 80px; }
+
+/* Karty menu wyśrodkowane w pionie: treść nie wisi na górze
+   i nie ma pustej dolnej połowy ekranu. */
+#screen-home, #screen-vehicleMenu, #screen-account, #screen-vehicleMore {
+  flex: 0 1 auto;
+  margin-block: auto;
+  width: 100%;
+}
+#screen-home .screen-title { font-size: 24px; margin-bottom: 14px; }
+#screen-vehicleMenu .screen-title { font-size: 28px; }
+#screen-vehicleMenu #vehicleMeta,
+#screen-vehicleMenu #entryCountMenu { font-size: 15.5px; margin-bottom: 4px; }
