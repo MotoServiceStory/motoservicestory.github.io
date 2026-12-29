@@ -4,20 +4,20 @@
    obsługiwane są tylko żądania GET z tego samego pochodzenia (same-origin),
    a Supabase działa na innym originie, więc zawsze idzie prosto do sieci.
    Strategia: HTML network-first (świeża wersja, cache tylko jako fallback
-   offline), assets cache-first z odświeżaniem w tle. */
+   offline), HTML/CSS/JS network-first, ikony cache-first. */
 'use strict';
 
-var CACHE_VERSION = 'mss-pwa-v11';
+var CACHE_VERSION = 'mss-pwa-v12';
 var PRECACHE = [
   './',
   'index.html',
   'oferta.html',
   'manifest.webmanifest',
-  'assets/app.css',
-  'assets/logic.js',
-  'assets/code-scanner.js',
-  'assets/qrcode.js',
-  'assets/pwa.js',
+  'assets/app.css?v=12',
+  'assets/logic.js?v=12',
+  'assets/code-scanner.js?v=12',
+  'assets/qrcode.js?v=12',
+  'assets/pwa.js?v=12',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-192.png',
@@ -28,7 +28,7 @@ var PRECACHE = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then(function (cache) { return cache.addAll(PRECACHE); })
+      .then(function (cache) { return cache.addAll(PRECACHE.map(function (u) { return new Request(u, { cache: 'reload' }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -55,7 +55,8 @@ self.addEventListener('fetch', function (event) {
   if (url.pathname.endsWith('/public.html')) return;
 
   var isHtml = req.mode === 'navigate' ||
-    (req.headers.get('accept') || '').indexOf('text/html') !== -1;
+    (req.headers.get('accept') || '').indexOf('text/html') !== -1 ||
+    /\.(css|js)$/.test(url.pathname); // CSS/JS też network-first: nigdy stara wersja
 
   if (isHtml) {
     // Network-first: świeża wersja aplikacji, cache tylko offline.

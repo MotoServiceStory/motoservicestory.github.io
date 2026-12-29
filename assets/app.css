@@ -755,3 +755,14 @@ button.vehicle-btn .vehicle-warn { font-size: 14.5px; margin-top: 4px; }
 #screen-vehicleMenu .screen-title { font-size: 28px; }
 #screen-vehicleMenu #vehicleMeta,
 #screen-vehicleMenu #entryCountMenu { font-size: 15.5px; margin-bottom: 4px; }
+
+/* ===== v12 2026-12-29: logowanie bez pustej gigantycznej karty =====
+   #loginView nie rośnie już na całą wysokość (flex:1 z v10 robił pustą
+   kartę z treścią w środku, a karta kodu była ucięta na dole przy
+   overflow:hidden). Obie karty mają naturalną wysokość i razem mieszczą
+   się na jednym ekranie wysokiego telefonu. */
+#loginView { flex: 0 1 auto; overflow: visible; justify-content: flex-start; margin-top: auto; }
+#codeEntryView { flex: 0 0 auto; justify-content: flex-start; }
+body:has(> #vehicleView) #codeEntryView,
+body:has(> #vehicleView) #errorView { flex: 0 1 auto; margin-block: auto; }
+#errorView { flex: 0 1 auto; margin-block: auto; justify-content: flex-start; }

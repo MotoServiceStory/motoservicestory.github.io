@@ -8,8 +8,25 @@
   'use strict';
 
   if ('serviceWorker' in navigator) {
+    // Wymuszenie aktualizacji: nowy SW przejmuje kontrolę (skipWaiting +
+    // clients.claim w sw.js), a strona przeładowuje się dokładnie raz,
+    // żeby telefon sam pobrał nową wersję bez czyszczenia danych.
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloading) return; // pierwsza instalacja: bez reloadu
+      reloading = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* PWA opcjonalna */ });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(function (reg) {
+          reg.update().catch(function () {});
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') reg.update().catch(function () {});
+          });
+        })
+        .catch(function () { /* PWA opcjonalna */ });
     });
   }
 
