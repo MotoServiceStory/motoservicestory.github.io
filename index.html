@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=19">
+<link rel="stylesheet" href="assets/app.css?v=20">
 </head>
 <body class="app">
 
@@ -64,10 +64,24 @@
       oraz <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Politykę prywatności</a></span>
   </label>
 
-  <button id="magicLinkBtn" class="primary" disabled>Wyślij link na e-mail</button>
-  <button id="googleBtn" class="google-btn" disabled>Zaloguj przez Google</button>
+  <button id="magicLinkBtn" class="primary">Wyślij link na e-mail</button>
+  <button id="googleBtn" class="google-btn">Zaloguj przez Google</button>
   <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
 </section>
+
+<!-- Potwierdzenie regulaminu dopiero po kliknięciu logowania (v20):
+     przyciski są aktywne od razu, zgoda nadal wymagana przed logowaniem. -->
+<div id="termsDialog" class="terms-overlay hidden" role="dialog" aria-modal="true"
+  aria-labelledby="termsDialogTitle">
+  <div class="terms-dialog card">
+    <h2 id="termsDialogTitle">Jeszcze jeden krok</h2>
+    <p>Zaakceptuj <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a>
+      oraz <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Politykę prywatności</a>,
+      aby kontynuować logowanie.</p>
+    <button id="termsAcceptBtn" class="primary">Akceptuję i kontynuuję</button>
+    <button id="termsCancelBtn">Anuluj</button>
+  </div>
+</div>
 
 
 
@@ -371,7 +385,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=19"></script>
+<script src="assets/pwa.js?v=20"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -382,9 +396,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=19"></script>
-<script src="assets/code-scanner.js?v=19"></script>
-<script src="assets/qrcode.js?v=19"></script>
+<script src="assets/logic.js?v=20"></script>
+<script src="assets/code-scanner.js?v=20"></script>
+<script src="assets/qrcode.js?v=20"></script>
 <script>
 'use strict';
 
@@ -577,23 +591,58 @@ function demoData() {
 }
 
 /* ---------------- logowanie ---------------- */
+/* Przyciski logowania są aktywne od razu (v20). Zgoda na regulamin
+   nadal jest wymagana przed logowaniem, ale potwierdzenie pokazuje się
+   dopiero po kliknięciu wybranej metody — wyszarzone przyciski nie
+   mówiły, dlaczego nie działają. */
+var pendingLogin = null;
+
 function updateLoginButtons() {
-  var accepted = $('termsCheckbox').checked;
-  $('magicLinkBtn').disabled = !accepted;
-  $('googleBtn').disabled = !accepted;
+  /* Przycisków już nie wyszarzamy; zaznaczenie zgody zdejmuje wyróżnienie. */
+  if ($('termsCheckbox').checked) {
+    document.querySelector('#loginView .checkbox-row').classList.remove('terms-highlight');
+  }
+}
+
+function requireTerms(action) {
+  if ($('termsCheckbox').checked) return true;
+  pendingLogin = action;
+  show('termsDialog', true);
+  $('termsAcceptBtn').focus();
+  return false;
+}
+
+function closeTermsDialog() {
+  show('termsDialog', false);
+}
+
+function acceptTermsAndContinue() {
+  $('termsCheckbox').checked = true;
+  updateLoginButtons();
+  closeTermsDialog();
+  var action = pendingLogin;
+  pendingLogin = null;
+  if (action) action();
+}
+
+function cancelTermsDialog() {
+  pendingLogin = null;
+  closeTermsDialog();
+  document.querySelector('#loginView .checkbox-row').classList.add('terms-highlight');
+  setMessage('loginMessage',
+    'Aby się zalogować, zaakceptuj Regulamin i Politykę prywatności.', 'error');
+  $('termsCheckbox').focus();
 }
 
 async function sendMagicLink() {
   clearFieldErrors([]);
-  if (!$('termsCheckbox').checked) {
-    setMessage('loginMessage', 'Musisz zaakceptować Regulamin i Politykę prywatności.', 'error');
-    return;
-  }
   var email = $('emailInput').value.trim();
   if (!L.isValidEmail(email)) {
     setMessage('loginMessage', 'Podaj poprawny adres e-mail.', 'error');
+    $('emailInput').focus();
     return;
   }
+  if (!requireTerms(sendMagicLink)) return;
   busy($('magicLinkBtn'), true, 'Wysyłanie…');
   try {
     var result = await db.auth.signInWithOtp({
@@ -614,10 +663,7 @@ async function sendMagicLink() {
 }
 
 async function loginWithGoogle() {
-  if (!$('termsCheckbox').checked) {
-    setMessage('loginMessage', 'Musisz zaakceptować Regulamin i Politykę prywatności.', 'error');
-    return;
-  }
+  if (!requireTerms(loginWithGoogle)) return;
   busy($('googleBtn'), true, 'Przekierowanie…');
   try {
     var result = await db.auth.signInWithOAuth({
@@ -1679,6 +1725,16 @@ function bindEvents() {
   $('termsCheckbox').addEventListener('change', updateLoginButtons);
   $('magicLinkBtn').addEventListener('click', sendMagicLink);
   $('googleBtn').addEventListener('click', loginWithGoogle);
+  $('termsAcceptBtn').addEventListener('click', acceptTermsAndContinue);
+  $('termsCancelBtn').addEventListener('click', cancelTermsDialog);
+  $('termsDialog').addEventListener('click', function (event) {
+    if (event.target === $('termsDialog')) cancelTermsDialog();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !$('termsDialog').classList.contains('hidden')) {
+      cancelTermsDialog();
+    }
+  });
   $('addVehicleBtn').addEventListener('click', addVehicle);
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
   $('createWorkshopBtn').addEventListener('click', createWorkshop);

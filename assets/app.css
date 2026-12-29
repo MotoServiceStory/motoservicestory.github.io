@@ -1439,3 +1439,32 @@ button.scan-vehicle-tile::after { display: none; }
   outline: 2px solid #f0d9a8;
   outline-offset: 2px;
 }
+
+/* v20: logowanie aktywne od razu, potwierdzenie regulaminu po kliknięciu.
+   Dialog w stylu premium: czerń w połysku, złota ramka. */
+.terms-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+}
+.terms-overlay.hidden { display: none; }
+.terms-dialog {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  text-align: center;
+}
+.terms-dialog h2 { margin-top: 0; }
+.terms-dialog p { line-height: 1.5; }
+.terms-dialog button { min-height: 60px; font-size: 18px; }
+#loginView .checkbox-row.terms-highlight {
+  outline: 2px solid #d8b36a;
+  outline-offset: 6px;
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(216, 179, 106, 0.45);
+}
