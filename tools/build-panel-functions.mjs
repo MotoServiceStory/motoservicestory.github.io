@@ -28,6 +28,7 @@ const FUNCTIONS = [
   'rapid-processor',
   'redeem-promo',
   'create-sticker-checkout',
+  'public-history-by-code',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)

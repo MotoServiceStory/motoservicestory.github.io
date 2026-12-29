@@ -24,6 +24,19 @@
   <button id="retryBtn" class="hidden">Spróbuj ponownie</button>
 </section>
 
+<section id="codeEntryView" class="card hidden">
+  <h2>Wpisz kod pojazdu</h2>
+  <p class="muted">Kod znajdziesz na pojeździe (np. napisany pod siedzeniem)
+    albo w ogłoszeniu sprzedaży. Format: MSS-XXXXX. Bez logowania.</p>
+  <div class="code-entry-row">
+    <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
+      aria-label="Kod pojazdu">
+    <button id="vehicleCodeBtn" class="primary">Pokaż historię pojazdu</button>
+  </div>
+  <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+
 <main id="vehicleView" class="hidden">
   <section class="card">
     <h2 class="screen-title" id="vehicleTitle"></h2>
@@ -106,6 +119,7 @@ var L = window.MSSLogic;
 var params = new URLSearchParams(window.location.search);
 var DEMO = params.get('demo') === '1';
 var token = params.get('token');
+var vehicleCode = L.normalizeVehicleCode(params.get('code') || '');
 
 var db = null;
 var mode = 'pin'; /* 'pin' = warsztat z PIN-em, 'submit' = zgłoszenie bez konta */
@@ -227,7 +241,7 @@ function renderVehicle(vehicle, reports) {
   show('loadingView', false);
   show('errorView', false);
   $('vehicleTitle').textContent = vehicle.name || 'Pojazd';
-  $('vehicleMeta').textContent = [vehicle.model,
+  $('vehicleMeta').textContent = [vehicle.short_code, vehicle.model,
     vehicle.current_mileage !== null && vehicle.current_mileage !== undefined
       ? 'przebieg: ' + L.formatMileage(vehicle.current_mileage) : null]
     .filter(Boolean).join(' · ');
@@ -237,10 +251,20 @@ function renderVehicle(vehicle, reports) {
 
 async function loadHistory() {
   if (DEMO) return;
-  var result = await db.rpc('get_public_history', { p_token: token });
-  if (result.error) throw result.error;
-  if (!result.data || !result.data.vehicle) return null;
-  return result.data;
+  if (token) {
+    var result = await db.rpc('get_public_history', { p_token: token });
+    if (result.error) throw result.error;
+    if (!result.data || !result.data.vehicle) return null;
+    return result.data;
+  }
+  try {
+    var data = await callFunction('public-history-by-code', { code: vehicleCode });
+    if (!data || !data.vehicle) return null;
+    return data;
+  } catch (e) {
+    if (String(e.message || '').indexOf('Nie znaleziono pojazdu') !== -1) return null;
+    throw e;
+  }
 }
 
 /* ---------------- nawigacja: jeden ekran = jedno zadanie ----------------
@@ -309,7 +333,8 @@ async function submitEntry() {
   if (!valid) return;
 
   var payload = {
-    token: token,
+    token: token || undefined,
+    code: vehicleCode || undefined,
     type: check.values.type,
     title: check.values.title,
     note: check.values.note,
@@ -381,7 +406,7 @@ async function downloadPdf() {
         'Content-Type': 'application/json',
         'apikey': SUPABASE_KEY
       },
-      body: JSON.stringify({ token: token })
+      body: JSON.stringify(token ? { token: token } : { code: vehicleCode })
     });
     if (!res.ok) {
       var data = null;
@@ -435,7 +460,7 @@ function initDemo() {
     }
   ];
   renderVehicle(
-    { name: 'Mój motocykl', model: 'Yamaha MT-07', current_mileage: 24500 },
+    { name: 'Mój motocykl', model: 'Yamaha MT-07', current_mileage: 24500, short_code: 'MSS-7K2P9' },
     demoReports
   );
 }
@@ -454,6 +479,20 @@ function loadSupabaseSdk() {
   });
 }
 
+
+function openVehicleByCode() {
+  var code = L.normalizeVehicleCode($('vehicleCodeInput').value);
+  if (!code) {
+    setMessage('vehicleCodeMessage',
+      'Wpisz prawidłowy kod pojazdu, np. MSS-7K2P9.', 'error');
+    return;
+  }
+  var url = new URL('public.html', window.location.href);
+  url.searchParams.set('code', code);
+  if (DEMO) url.searchParams.set('demo', '1');
+  window.location.href = url.toString();
+}
+
 async function init() {
   var select = $('entryType');
   L.SERVICE_TYPES.forEach(function (t) {
@@ -470,6 +509,10 @@ async function init() {
   $('submitEntryBtn').addEventListener('click', submitEntry);
   $('pdfBtn').addEventListener('click', downloadPdf);
   $('retryBtn').addEventListener('click', function () { window.location.reload(); });
+  $('vehicleCodeBtn').addEventListener('click', openVehicleByCode);
+  $('vehicleCodeInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') openVehicleByCode();
+  });
   showScreen('history');
 
   if (DEMO) {
@@ -477,10 +520,9 @@ async function init() {
     return;
   }
 
-  if (!token) {
-    showError('Brak kodu pojazdu',
-      'Ten link nie zawiera kodu pojazdu. Zeskanuj kod QR z naklejki na pojeździe jeszcze raz.',
-      false);
+  if (!token && !vehicleCode) {
+    show('loadingView', false);
+    show('codeEntryView', true);
     return;
   }
 
@@ -490,8 +532,9 @@ async function init() {
     var data = await loadHistory();
     if (!data) {
       showError('Nie znaleziono pojazdu',
-        'Kod z tego linku jest nieprawidłowy albo został unieważniony przez właściciela pojazdu.',
+        'Kod jest nieprawidłowy albo został unieważniony przez właściciela pojazdu. Sprawdź kod i wpisz go poniżej.',
         false);
+      show('codeEntryView', true);
       return;
     }
     renderVehicle(data.vehicle, data.reports);

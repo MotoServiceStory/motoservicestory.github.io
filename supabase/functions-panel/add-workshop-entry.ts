@@ -404,6 +404,54 @@ type VehicleLookup =
   | { ok: true; vehicle: VehicleRow }
   | { ok: false; status: number; error: string };
 
+/** Krótki kod pojazdu MSS-XXXXX (5 znaków, alfabet bez 0/O/1/I/L).
+ *  Akceptuje zapis z prefiksem i myślnikiem albo samych 5 znaków,
+ *  małe/wielkie litery. Zwraca znormalizowany kod albo null. */
+function normalizeVehicleCode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const compact = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const body = compact.startsWith("MSS") ? compact.slice(3) : compact;
+  return /^[A-HJKMNP-Z2-9]{5}$/.test(body) ? `MSS-${body}` : null;
+}
+
+async function findVehicleByCode(
+  supabase: SupabaseClient,
+  code: string,
+): Promise<VehicleLookup> {
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select("id, user_id, name, model, current_mileage")
+    .eq("short_code", code)
+    .maybeSingle();
+  if (error) {
+    console.error("findVehicleByCode error:", error.message);
+    return { ok: false, status: 500, error: "Błąd serwera. Spróbuj ponownie." };
+  }
+  if (!data) {
+    return { ok: false, status: 404, error: "Nie znaleziono pojazdu." };
+  }
+  return { ok: true, vehicle: data as VehicleRow };
+}
+
+/** Pojazd po tokenie QR (body.token) albo krótkim kodzie (body.code).
+ *  Tokenu QR nigdy nie zwracamy w odpowiedzi — kod nie ujawnia tokenu. */
+async function findVehicleByTokenOrCode(
+  supabase: SupabaseClient,
+  body: Record<string, unknown>,
+): Promise<VehicleLookup> {
+  if (body.token !== undefined && body.token !== null && body.token !== "") {
+    if (!isValidToken(body.token)) {
+      return { ok: false, status: 400, error: "Brak prawidłowego kodu QR pojazdu." };
+    }
+    return findVehicleByToken(supabase, (body.token as string).trim());
+  }
+  const code = normalizeVehicleCode(body.code);
+  if (!code) {
+    return { ok: false, status: 400, error: "Wpisz prawidłowy kod pojazdu, np. MSS-7K2P9." };
+  }
+  return findVehicleByCode(supabase, code);
+}
+
 async function findVehicleByToken(
   supabase: SupabaseClient,
   token: string,
@@ -512,7 +560,7 @@ const PREMIUM_REQUIRED_MESSAGE =
 
 // ---- add-workshop-entry/index.ts ----
 // add-workshop-entry — wpis warsztatu z kontem i PIN-em (kontrakt pkt 1).
-// POST {token, pin, type, title, note, mileage, date}
+// POST {token|code, pin, type, title, note, mileage, date}
 //   -> 201 {ok:true, workshop_name}; wpis approved/workshop, snapshot nazwy.
 // Błędny PIN: 401 generyczny komunikat, bez ujawniania, czy warsztat istnieje.
 // verify_jwt=false: autoryzacją jest token QR pojazdu + PIN warsztatu,
@@ -571,10 +619,13 @@ serve(async (req) => {
     const body = await parseJsonBody(req);
     if (!body) return errorResponse("Nieprawidłowe dane żądania.", 400);
 
-    if (!isValidToken(body.token)) {
-      return errorResponse("Brak prawidłowego kodu QR pojazdu.", 400);
+    const vehicleKey = isValidToken(body.token)
+      ? (body.token as string).trim()
+      : normalizeVehicleCode(body.code);
+    if (!vehicleKey) {
+      return errorResponse("Brak prawidłowego kodu pojazdu.", 400);
     }
-    const token = (body.token as string).trim();
+    const token = vehicleKey;
 
     const entry = validateEntryFields(body);
     if (!entry.ok) return errorResponse(entry.error, 400);
@@ -597,7 +648,7 @@ serve(async (req) => {
 
     const supabase = createServiceClient();
 
-    const vehicleResult = await findVehicleByToken(supabase, token);
+    const vehicleResult = await findVehicleByTokenOrCode(supabase, body);
     if (!vehicleResult.ok) {
       return errorResponse(vehicleResult.error, vehicleResult.status);
     }

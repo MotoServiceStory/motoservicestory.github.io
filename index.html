@@ -50,6 +50,20 @@
   <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 
+
+<section id="codeEntryView" class="card">
+  <h2>Masz kod pojazdu?</h2>
+  <p class="muted">Wpisz krótki kod z pojazdu albo ogłoszenia (np. MSS-7K2P9),
+    aby zobaczyć historię serwisową. Bez logowania i bez konta.</p>
+  <div class="code-entry-row">
+    <input id="vehicleCodeInput" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX"
+      aria-label="Kod pojazdu">
+    <button id="vehicleCodeBtn" class="primary">Pokaż historię pojazdu</button>
+  </div>
+  <p id="vehicleCodeMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+
 <div id="loadingView" class="loading hidden">
   <div class="spinner" aria-hidden="true"></div>
   <p>Ładowanie…</p>
@@ -136,7 +150,7 @@
     <p class="muted" id="planStatus">Plan darmowy (Free)</p>
     <p class="muted">Free: 1 pojazd, maksymalnie 10 wpisów historii pojazdu, wpisy
       właściciela i warsztatu, historia po kodzie QR i akceptacja zgłoszeń.
-      Naklejkę QR drukujesz sam z aplikacji.</p>
+      Kod pojazdu do napisania markerem, QR na ekranie dla mechanika i grafika do ogłoszenia — bez drukowania.</p>
     <p class="muted">Premium za <strong>24,99 zł/rok</strong>: do 5 pojazdów, wpisy bez limitu,
       terminy PT/OC/AC z ostrzeżeniami, historia w PDF dla kupującego
       i przekazanie pojazdu wraz z historią przy sprzedaży.</p>
@@ -162,7 +176,7 @@
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="pending"><span class="menu-label">Akceptacja <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod QR</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod pojazdu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
@@ -240,9 +254,16 @@
 
   <section id="screen-qr" class="card screen hidden" data-screen="qr">
     <button type="button" class="back-btn" data-back>← Wróć do menu pojazdu</button>
-    <h2 class="screen-title">Kod QR pojazdu</h2>
-<p class="muted">Naklejka z tym kodem (np. pod siedzeniem) prowadzi do publicznej historii
-      pojazdu. Kod generowany jest lokalnie w Twojej przeglądarce.</p>
+    <h2 class="screen-title">Kod pojazdu</h2>
+<p class="muted">Nie musisz nic drukować. Napisz kod pojazdu markerem pod siedzeniem
+      albo na owiewce — mechanik lub kupujący wpisze go na stronie i zobaczy historię.
+      Możesz też pokazać mechanikowi kod QR z ekranu telefonu.</p>
+    <div class="vehicle-code" id="vehicleCode">MSS-XXXXX</div>
+    <button id="showMechanicBtn" class="primary">Pokaż kod mechanikowi</button>
+    <p class="muted">Pełny ekran z dużym kodem QR do zeskanowania przez mechanika.</p>
+    <button id="listingGraphicBtn">Pobierz grafikę do ogłoszenia</button>
+    <p class="muted">Grafika PNG z kodem QR i kodem pojazdu do wklejenia w ogłoszenie
+      sprzedaży — kupujący sprawdzi historię jeszcze przed przyjazdem.</p>
     <div class="qr-box">
       <canvas id="qrCanvas" width="264" height="264" aria-label="Kod QR pojazdu"></canvas>
       <p class="qr-link" id="qrLink"></p>
@@ -301,6 +322,16 @@
 </footer>
 
 <script src="assets/pwa.js"></script>
+
+<div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
+  <div class="mechanic-name" id="mechanicVehicleName"></div>
+  <canvas id="mechanicQrCanvas" width="340" height="340" aria-label="Kod QR pojazdu"></canvas>
+  <div class="mechanic-code" id="mechanicCode">MSS-XXXXX</div>
+  <p class="mechanic-hint">Mechaniku: zeskanuj kod QR telefonem albo wpisz kod pojazdu
+    na stronie motoservicestory.github.io — dodasz wpis po serwisie.</p>
+  <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
+</div>
+
 <script src="assets/logic.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -449,14 +480,14 @@ function demoData() {
   vehicles = [
     {
       id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: null,
-      current_mileage: 24500, public_token: 'demo-token-motocykl',
+      current_mileage: 24500, public_token: 'demo-token-motocykl', short_code: 'MSS-7K2P9',
       inspection_date: daysFromNow(12),
       insurance_oc_date: daysFromNow(210),
       insurance_ac_date: daysFromNow(-5)
     },
     {
       id: 'demo-2', name: 'Auto rodzinne', model: 'Skoda Octavia', vin: null,
-      current_mileage: 118300, public_token: 'demo-token-auto',
+      current_mileage: 118300, public_token: 'demo-token-auto', short_code: 'MSS-3M8XD',
       inspection_date: daysFromNow(160),
       insurance_oc_date: daysFromNow(95),
       insurance_ac_date: null
@@ -690,7 +721,7 @@ async function loadVehicles() {
   if (DEMO) { renderVehicles(); return; }
   $('vehicleList').replaceChildren(el('p', 'muted', 'Ładowanie pojazdów…'));
   var result = await db.from('vehicles')
-    .select('id, name, model, vin, current_mileage, public_token, inspection_date, insurance_oc_date, insurance_ac_date, created_at')
+    .select('id, name, model, vin, current_mileage, public_token, short_code, inspection_date, insurance_oc_date, insurance_ac_date, created_at')
     .eq('user_id', currentUser.id)
     .order('created_at', { ascending: true });
   if (result.error) {
@@ -762,7 +793,7 @@ async function addVehicle() {
     if (DEMO) {
       vehicles.push(Object.assign({}, check.values, {
         id: 'demo-' + Date.now(),
-        public_token: 'demo-token-' + Date.now(),
+        public_token: 'demo-token-' + Date.now(), short_code: 'MSS-DEMO1',
         inspection_date: null, insurance_oc_date: null, insurance_ac_date: null
       }));
       renderVehicles();
@@ -868,6 +899,7 @@ function renderQr() {
     setMessage('qrMessage', 'Nie udało się wygenerować kodu QR.', 'error');
   }
   $('qrLink').textContent = url;
+  $('vehicleCode').textContent = currentVehicle.short_code || 'MSS-XXXXX';
 }
 
 function downloadSticker() {
@@ -906,6 +938,86 @@ function downloadSticker() {
   } catch (e) {
     console.error(e);
     setMessage('qrMessage', 'Nie udało się przygotować naklejki. Spróbuj ponownie.', 'error');
+  }
+}
+
+
+/* ---------------- krótki kod pojazdu ---------------- */
+function openVehicleByCode() {
+  var code = L.normalizeVehicleCode($('vehicleCodeInput').value);
+  if (!code) {
+    setMessage('vehicleCodeMessage',
+      'Wpisz prawidłowy kod pojazdu, np. MSS-7K2P9.', 'error');
+    return;
+  }
+  var url = new URL('public.html', window.location.href);
+  url.searchParams.set('code', code);
+  if (DEMO) url.searchParams.set('demo', '1');
+  window.location.href = url.toString();
+}
+
+function showMechanicCode() {
+  if (!currentVehicle) return;
+  $('mechanicVehicleName').textContent = currentVehicle.name || 'Pojazd';
+  $('mechanicCode').textContent = currentVehicle.short_code || '';
+  try {
+    window.MSSQR.drawToCanvas($('mechanicQrCanvas'),
+      publicUrlFor(currentVehicle), { size: 340 });
+  } catch (e) {
+    console.error(e);
+  }
+  show('mechanicOverlay', true);
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(function () {});
+  }
+}
+
+function hideMechanicCode() {
+  show('mechanicOverlay', false);
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(function () {});
+  }
+}
+
+function downloadListingGraphic() {
+  if (!currentVehicle) return;
+  try {
+    var qr = $('qrCanvas');
+    var canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 900;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#070a0e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 64px sans-serif';
+    ctx.fillText('Historia tego motocykla', 600, 105);
+    ctx.font = '36px sans-serif';
+    ctx.fillStyle = '#c9d4e0';
+    ctx.fillText('Moto Service Story — historia serwisowa pod kodem QR', 600, 160);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(360, 200, 480, 480);
+    ctx.drawImage(qr, 390, 230, 420, 420);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 72px sans-serif';
+    ctx.fillText(currentVehicle.short_code || '', 600, 775);
+    ctx.font = '34px sans-serif';
+    ctx.fillStyle = '#c9d4e0';
+    ctx.fillText('Zeskanuj kod albo wpisz go na motoservicestory.github.io', 600, 835);
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'historia-pojazdu-' +
+      String(currentVehicle.short_code || 'kod').toLowerCase() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setMessage('qrMessage',
+      'Grafika do ogłoszenia pobrana. Wklej ją jako zdjęcie w ogłoszeniu sprzedaży.',
+      'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('qrMessage', 'Nie udało się przygotować grafiki. Spróbuj ponownie.', 'error');
   }
 }
 
@@ -1413,6 +1525,13 @@ function bindEvents() {
   });
   $('copyLinkBtn').addEventListener('click', copyLink);
   $('stickerBtn').addEventListener('click', downloadSticker);
+  $('vehicleCodeBtn').addEventListener('click', openVehicleByCode);
+  $('vehicleCodeInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') openVehicleByCode();
+  });
+  $('showMechanicBtn').addEventListener('click', showMechanicCode);
+  $('mechanicCloseBtn').addEventListener('click', hideMechanicCode);
+  $('listingGraphicBtn').addEventListener('click', downloadListingGraphic);
   $('orderStickersBtn').addEventListener('click', buyStickers);
   $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
   $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });

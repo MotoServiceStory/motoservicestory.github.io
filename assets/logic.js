@@ -520,6 +520,16 @@
     return /^MSS-TESTER-[A-HJ-NP-Z2-9]{6}$/.test(code) ? code : null;
   }
 
+  /* Krótki kod pojazdu MSS-XXXXX (5 znaków, alfabet bez mylących
+     0/O/1/I/L). Akceptuje zapis z prefiksem i myślnikiem albo samych
+     5 znaków, małe/wielkie litery. Zwraca znormalizowany kod albo null. */
+  function normalizeVehicleCode(value) {
+    if (typeof value !== 'string') return null;
+    var compact = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var body = compact.indexOf('MSS') === 0 ? compact.slice(3) : compact;
+    return /^[A-HJKMNP-Z2-9]{5}$/.test(body) ? 'MSS-' + body : null;
+  }
+
   function planLabel(profile, now) {
     if (!isPremium(profile, now)) return 'Plan darmowy (Free)';
     if (!profile.subscription_expires_at) return 'Premium na zawsze';
@@ -537,6 +547,7 @@
     entryCountLabel: entryCountLabel,
     premiumFeatureAllowed: premiumFeatureAllowed,
     normalizePromoCode: normalizePromoCode,
+    normalizeVehicleCode: normalizeVehicleCode,
     planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,
     STATUS_LABELS: STATUS_LABELS,

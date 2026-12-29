@@ -1,5 +1,6 @@
 // submit-entry — zgłoszenie wpisu przez warsztat bez konta (kontrakt pkt 2).
-// POST {token, workshop_name, type, title, note, mileage, date}
+// POST {token|code, workshop_name, type, title, note, mileage, date}
+// token = token QR, code = krótki kod pojazdu MSS-XXXXX.
 //   -> 201 {ok:true}; wpis pending/workshop_unverified do akceptacji
 //      właściciela (review-entry). Limit: maks. 10 pending na pojazd (429),
 //      egzekwowany też triggerem w bazie (enforce_pending_limit).
@@ -10,9 +11,8 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import {
   createServiceClient,
   errorResponse,
-  findVehicleByToken,
+  findVehicleByTokenOrCode,
   handleOptions,
-  isValidToken,
   jsonResponse,
   parseJsonBody,
   requirePost,
@@ -32,11 +32,6 @@ serve(async (req) => {
     const body = await parseJsonBody(req);
     if (!body) return errorResponse("Nieprawidłowe dane żądania.", 400);
 
-    if (!isValidToken(body.token)) {
-      return errorResponse("Brak prawidłowego kodu QR pojazdu.", 400);
-    }
-    const token = (body.token as string).trim();
-
     const workshopName = validateWorkshopName(body.workshop_name);
     if (!workshopName.ok) return errorResponse(workshopName.error, 400);
 
@@ -45,7 +40,7 @@ serve(async (req) => {
 
     const supabase = createServiceClient();
 
-    const vehicleResult = await findVehicleByToken(supabase, token);
+    const vehicleResult = await findVehicleByTokenOrCode(supabase, body);
     if (!vehicleResult.ok) {
       return errorResponse(vehicleResult.error, vehicleResult.status);
     }

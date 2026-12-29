@@ -394,3 +394,49 @@ button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13
 .install-text p { margin: 0; }
 .install-close { flex: none; width: 44px; min-height: 44px; min-width: 44px; padding: 0; margin-top: 0; }
 .install-tile .primary { margin-top: 10px; width: 100%; }
+
+/* Krótki kod pojazdu (marker pod siedzeniem) */
+.vehicle-code {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-align: center;
+  padding: 14px 8px;
+  margin: 10px 0;
+  background: var(--panel-2);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  word-break: break-all;
+}
+.code-entry-row { display: grid; gap: 8px; }
+
+/* Pełny ekran dla mechanika: jasne tło, duży QR i kod */
+.mechanic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #ffffff;
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+.mechanic-overlay.hidden { display: none; }
+.mechanic-overlay canvas { background: #ffffff; max-width: 92vw; height: auto; }
+.mechanic-code { font-size: 44px; font-weight: 800; letter-spacing: 4px; }
+.mechanic-name { font-size: 20px; font-weight: 600; }
+.mechanic-hint { font-size: 16px; color: #444444; max-width: 420px; }
+.mechanic-close {
+  min-width: 200px;
+  padding: 14px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid #111111;
+  background: #111111;
+  color: #ffffff;
+}

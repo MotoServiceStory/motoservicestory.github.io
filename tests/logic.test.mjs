@@ -584,3 +584,18 @@ test('normalizePromoCode: kod testera MSS-TESTER-XXXXXX', () => {
   assert.equal(L.normalizePromoCode(null), null);
   assert.equal(L.normalizePromoCode(123456), null);
 });
+
+test('normalizeVehicleCode: kod pojazdu MSS-XXXXX', () => {
+  assert.equal(L.normalizeVehicleCode('MSS-7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.normalizeVehicleCode('mss-7k2p9'), 'MSS-7K2P9');
+  assert.equal(L.normalizeVehicleCode('7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.normalizeVehicleCode('MSS 7K2P9'), 'MSS-7K2P9');
+  assert.equal(L.normalizeVehicleCode('  MSS7K2P9 '), 'MSS-7K2P9');
+  assert.equal(L.normalizeVehicleCode('MSS-7K2P'), null);
+  assert.equal(L.normalizeVehicleCode('MSS-7K2P99'), null);
+  assert.equal(L.normalizeVehicleCode('MSS-OK2P9'), null); // mylące O
+  assert.equal(L.normalizeVehicleCode('MSS-1K2P9'), null); // mylące 1
+  assert.equal(L.normalizeVehicleCode('MSS-LK2P9'), null); // mylące L
+  assert.equal(L.normalizeVehicleCode(''), null);
+  assert.equal(L.normalizeVehicleCode(null), null);
+});

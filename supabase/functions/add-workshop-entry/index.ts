@@ -1,5 +1,5 @@
 // add-workshop-entry — wpis warsztatu z kontem i PIN-em (kontrakt pkt 1).
-// POST {token, pin, type, title, note, mileage, date}
+// POST {token|code, pin, type, title, note, mileage, date}
 //   -> 201 {ok:true, workshop_name}; wpis approved/workshop, snapshot nazwy.
 // Błędny PIN: 401 generyczny komunikat, bez ujawniania, czy warsztat istnieje.
 // verify_jwt=false: autoryzacją jest token QR pojazdu + PIN warsztatu,
@@ -9,7 +9,8 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import {
   createServiceClient,
   errorResponse,
-  findVehicleByToken,
+  findVehicleByTokenOrCode,
+  normalizeVehicleCode,
   handleOptions,
   isValidPin,
   isValidToken,
@@ -73,10 +74,13 @@ serve(async (req) => {
     const body = await parseJsonBody(req);
     if (!body) return errorResponse("Nieprawidłowe dane żądania.", 400);
 
-    if (!isValidToken(body.token)) {
-      return errorResponse("Brak prawidłowego kodu QR pojazdu.", 400);
+    const vehicleKey = isValidToken(body.token)
+      ? (body.token as string).trim()
+      : normalizeVehicleCode(body.code);
+    if (!vehicleKey) {
+      return errorResponse("Brak prawidłowego kodu pojazdu.", 400);
     }
-    const token = (body.token as string).trim();
+    const token = vehicleKey;
 
     const entry = validateEntryFields(body);
     if (!entry.ok) return errorResponse(entry.error, 400);
@@ -99,7 +103,7 @@ serve(async (req) => {
 
     const supabase = createServiceClient();
 
-    const vehicleResult = await findVehicleByToken(supabase, token);
+    const vehicleResult = await findVehicleByTokenOrCode(supabase, body);
     if (!vehicleResult.ok) {
       return errorResponse(vehicleResult.error, vehicleResult.status);
     }

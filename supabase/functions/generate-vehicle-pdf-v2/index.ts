@@ -18,10 +18,10 @@ import {
   corsHeaders,
   createServiceClient,
   errorResponse,
-  findVehicleByToken,
+  findVehicleByTokenOrCode,
+  normalizeVehicleCode,
   handleOptions,
   isUuid,
-  isValidToken,
   parseJsonBody,
   requirePost,
   requireUser,
@@ -70,14 +70,9 @@ serve(async (req) => {
     // --- Autoryzacja: token QR albo JWT właściciela -----------------------
     let vehicle: VehicleRow;
 
-    if (body.token !== undefined && body.token !== null && body.token !== "") {
-      if (!isValidToken(body.token)) {
-        return errorResponse("Brak prawidłowego kodu QR pojazdu.", 400);
-      }
-      const result = await findVehicleByToken(
-        supabase,
-        (body.token as string).trim(),
-      );
+    if ((body.token !== undefined && body.token !== null && body.token !== "") ||
+        normalizeVehicleCode(body.code)) {
+      const result = await findVehicleByTokenOrCode(supabase, body);
       if (!result.ok) return errorResponse(result.error, result.status);
       vehicle = result.vehicle;
     } else {
