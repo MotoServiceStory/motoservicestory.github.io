@@ -592,3 +592,120 @@ details.quiet > summary {
 details.quiet > summary::-webkit-details-marker { display: none; }
 details.quiet > summary::after { content: " ›"; }
 details.quiet[open] > summary::after { content: " ⌄"; }
+
+/* ===== v10 2026-12-29: kafel pojazdu świeci pomarańczowo,
+   treść wypełnia cały ekran (uwagi Kuby ze screenshota) =====
+   Wcześniej karta rozciągała się na wysokość, ale treść wisiała
+   na górze i dolna połowa ekranu była pusta. Teraz kafle rosną
+   i rozkładają się na wysokość ekranu, a skala jest większa. */
+
+/* Większa, czytelna skala */
+body { font-size: 17px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+h1 { font-size: 27px; }
+h2 { font-size: 23px; margin-bottom: 12px; }
+.tagline { font-size: 15.5px; margin-bottom: 18px; }
+.card { padding: 20px; }
+small, .muted { font-size: 14.5px; }
+button, .btn { min-height: 60px; font-size: 17px; padding: 13px 16px; }
+input, select, textarea { min-height: 60px; font-size: 17px; padding: 13px 14px; }
+label { font-size: 16px; }
+button.back-btn { min-height: 56px; font-size: 16.5px; margin-bottom: 14px; }
+
+/* Ekrany zadań: kolumna na całą wysokość karty */
+main > .card.screen { display: flex; flex-direction: column; }
+.card.screen .menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+button.menu-btn { min-height: 72px; font-size: 18px; padding: 14px 16px; border-radius: 14px; }
+button.menu-btn .menu-sub { font-size: 14px; }
+button.menu-btn .menu-arrow { font-size: 26px; }
+
+/* Start: kafel pojazdu rośnie jak bohater ekranu,
+   Dodaj pojazd / Konto spokojne pod spodem */
+#screen-home .vehicle-list { flex: 1 1 auto; min-height: 0; gap: 12px; }
+#screen-home .menu-list { flex: 0 0 auto; grid-auto-rows: 84px; }
+#screen-home .menu-list button.menu-btn { min-height: 84px; }
+
+/* Kafel pojazdu PODŚWIETLANY NA POMARAŃCZOWO (Kuba wprost):
+   pomarańczowe tło z poświatą, mocna ramka, duża nazwa.
+   Od razu widać, który kafel to pojazd. */
+button.vehicle-btn {
+  flex: 1 1 auto;
+  min-height: 132px;
+  padding: 20px 18px 20px 24px;
+  border: 2px solid #e07b24;
+  background:
+    radial-gradient(120% 160% at 15% 0%, rgba(255, 150, 50, 0.38), transparent 55%),
+    linear-gradient(160deg, #7a3c0d 0%, #4a2408 55%, #2e1706 100%);
+  box-shadow:
+    0 0 24px rgba(224, 123, 36, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 200, 140, 0.35);
+}
+button.vehicle-btn:hover {
+  background:
+    radial-gradient(120% 160% at 15% 0%, rgba(255, 160, 60, 0.48), transparent 55%),
+    linear-gradient(160deg, #8a460f 0%, #552a09 55%, #361b07 100%);
+}
+button.vehicle-btn::before {
+  width: 7px;
+  background: linear-gradient(180deg, #ffb066, #e07b24 55%, #9a4a12);
+}
+button.vehicle-btn::after {
+  height: 4px;
+  background: linear-gradient(90deg,
+    rgba(255, 176, 102, 0) 0%,
+    rgba(255, 176, 102, 0.9) 22%,
+    rgba(255, 205, 150, 1) 50%,
+    rgba(255, 176, 102, 0.9) 78%,
+    rgba(255, 176, 102, 0) 100%);
+}
+button.vehicle-btn .vehicle-name { font-size: 27px; color: #fff3e6; }
+button.vehicle-btn .vehicle-meta { color: #ffd9ae; font-size: 15px; margin-top: 5px; }
+button.vehicle-btn .vehicle-warn { color: #ffe1a1; font-size: 14px; }
+button.vehicle-btn .menu-arrow { color: #ffb066; font-size: 36px; }
+
+/* Logowanie i wpisywanie kodu: treść wyśrodkowana w karcie,
+   karta rośnie na wysokość, nic nie wisi na górze */
+#loginView, #codeEntryView, #errorView {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#loginView { flex: 1 1 auto; }
+#codeEntryView { flex: 0 0 auto; }
+#loginView button, #codeEntryView button.primary { min-height: 64px; font-size: 18px; }
+
+/* Historia: lista rośnie i przewija się w karcie,
+   bez sztywnego limitu wysokości z niższych ekranów */
+.history-scroll { max-height: none; }
+#screen-history #historyList { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* public.html: karta kodu/błędu sama na ekranie rośnie na wysokość */
+body:has(> #vehicleView) #codeEntryView,
+body:has(> #vehicleView) #errorView { flex: 1 1 auto; }
+
+/* Aplikacja (index/public) trzyma się wysokości ekranu:
+   kafle menu dopasowują się do miejsca, długie formularze
+   przewijają się wewnątrz karty, strona nie rośnie ponad ekran. */
+body.app { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+body.app main { min-height: 0; }
+main > .card.screen { overflow-y: auto; }
+.card.screen .menu-list { grid-auto-rows: minmax(0, 1fr); }
+.card.screen button.menu-btn { min-height: 64px; }
+#loginView { min-height: 0; overflow-y: auto; justify-content: safe center; }
+#codeEntryView, #errorView { justify-content: safe center; }
+.footer-links { font-size: 13px; padding-top: 10px; }
+.footer-links a { padding: 6px 6px; }
+button.vehicle-btn .vehicle-meta { font-size: 14.5px; }
+
+/* Logowanie + kod pojazdu mieszczą się razem na jednym ekranie */
+#loginView, #codeEntryView { padding: 18px 20px; }
+#loginView h2, #codeEntryView h2 { margin-bottom: 8px; }
+#loginView input[type="email"], #codeEntryView input { min-height: 56px; }
+#loginView .checkbox-row { margin: 8px 0; }
+#loginView button, #codeEntryView button.primary { min-height: 56px; margin-top: 9px; }
+#codeEntryView .muted { margin: 8px 0 0; }
