@@ -3231,3 +3231,27 @@ body.app #screen-qr > button.back-btn {
   margin-bottom: calc(2 * var(--u));
 }
 body.app #screen-premium { flex: 0 1 auto; margin-top: auto; margin-bottom: auto; }
+
+
+/* ===== v29 2026-12-29: VIN widoczny dla właściciela =====
+   VIN ma własny, wyraźny wiersz w menu pojazdu zamiast ginąć
+   w jednej linii z modelem i przebiegiem. Brak VIN-u też jest
+   nazwany wprost. Widok publiczny po kodzie/QR bez zmian:
+   nadal nie pokazuje VIN-u. */
+body.app #screen-vehicleMenu #vehicleVin,
+body.app #screen-editVehicle .vehicle-vin-current {
+  margin: calc(1.2 * var(--u)) 0 calc(1.8 * var(--u));
+  color: #d9cdb2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(3.05 * var(--u));
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+body.app #screen-vehicleMenu #vehicleVin { text-align: center; }
+body.app #screen-editVehicle .vehicle-vin-current {
+  padding: calc(1.7 * var(--u)) calc(3 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.28);
+  border-radius: calc(2 * var(--u));
+  background: rgba(216, 179, 106, 0.05);
+}

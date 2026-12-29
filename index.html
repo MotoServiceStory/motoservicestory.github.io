@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=28">
+<link rel="stylesheet" href="assets/app.css?v=29">
 </head>
 <body class="app">
 
@@ -214,6 +214,7 @@
     <button type="button" class="back-btn" data-back>← Wróć do listy pojazdów</button>
     <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
+    <p id="vehicleVin" class="vehicle-vin"></p>
     <p id="entryCountMenu" class="muted"></p>
     <p id="vehicleMenuMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Zadania pojazdu">
@@ -252,6 +253,7 @@
     <input id="editVehicleMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
     <p class="field-error" id="err-editVehicleMileage"></p>
 
+    <p id="editVehicleVinCurrent" class="vehicle-vin vehicle-vin-current"></p>
     <label for="editVehicleVin">VIN (opcjonalnie)</label>
     <input id="editVehicleVin" type="text" maxlength="17" autocomplete="off" placeholder="Numer VIN">
     <p class="field-error" id="err-editVehicleVin"></p>
@@ -393,7 +395,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=28"></script>
+<script src="assets/pwa.js?v=29"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -404,9 +406,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=28"></script>
-<script src="assets/code-scanner.js?v=28"></script>
-<script src="assets/qrcode.js?v=28"></script>
+<script src="assets/logic.js?v=29"></script>
+<script src="assets/code-scanner.js?v=29"></script>
+<script src="assets/qrcode.js?v=29"></script>
 <script>
 'use strict';
 
@@ -552,7 +554,7 @@ function demoData() {
   profile = { plan: 'premium', subscription_expires_at: null };
   vehicles = [
     {
-      id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: null,
+      id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: 'DEMOVIN0000000001',
       current_mileage: 24500, public_token: 'demo-token-motocykl', short_code: 'MSS-7K2P9',
       inspection_date: daysFromNow(12),
       insurance_oc_date: daysFromNow(210),
@@ -959,9 +961,7 @@ async function addVehicle() {
 /* ---------------- widok pojazdu ---------------- */
 function openVehicle(vehicle) {
   currentVehicle = vehicle;
-  $('vehicleTitle').textContent = vehicle.name;
-  $('vehicleMeta').textContent = [vehicle.model, L.formatMileage(vehicle.current_mileage),
-    vehicle.vin ? 'VIN: ' + vehicle.vin : null].filter(Boolean).join(' · ');
+  renderVehicleHeader();
   var deadlinesAllowed = DEMO || L.premiumFeatureAllowed('deadlines', profile);
   $('inspectionInput').value = deadlinesAllowed ? (vehicle.inspection_date || '') : '';
   $('ocInput').value = deadlinesAllowed ? (vehicle.insurance_oc_date || '') : '';
@@ -987,6 +987,9 @@ function fillEditVehicleForm() {
   $('editVehicleMileage').value = currentVehicle.current_mileage != null
     ? currentVehicle.current_mileage : '';
   $('editVehicleVin').value = currentVehicle.vin || '';
+  $('editVehicleVinCurrent').textContent = currentVehicle.vin
+    ? 'Zapisany VIN: ' + currentVehicle.vin
+    : 'Zapisany VIN: nie podano';
   clearFieldErrors(['editVehicleName', 'editVehicleModel',
     'editVehicleMileage', 'editVehicleVin']);
   setMessage('editVehicleMessage', '');
@@ -996,9 +999,11 @@ function renderVehicleHeader() {
   if (!currentVehicle) return;
   $('vehicleTitle').textContent = currentVehicle.name;
   $('vehicleMeta').textContent = [currentVehicle.model,
-    L.formatMileage(currentVehicle.current_mileage),
-    currentVehicle.vin ? 'VIN: ' + currentVehicle.vin : null]
+    L.formatMileage(currentVehicle.current_mileage)]
     .filter(Boolean).join(' · ');
+  $('vehicleVin').textContent = currentVehicle.vin
+    ? 'VIN: ' + currentVehicle.vin
+    : 'VIN: nie podano';
 }
 
 async function saveVehicleEdit() {
