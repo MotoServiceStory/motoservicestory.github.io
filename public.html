@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moto Service Story — historia pojazdu</title>
-<link rel="stylesheet" href="assets/app.css?v=30">
+<link rel="stylesheet" href="assets/app.css?v=31">
 </head>
 <body class="app">
 
@@ -117,8 +117,8 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/logic.js?v=30"></script>
-<script src="assets/code-scanner.js?v=30"></script>
+<script src="assets/logic.js?v=31"></script>
+<script src="assets/code-scanner.js?v=31"></script>
 <script>
 'use strict';
 
@@ -249,10 +249,23 @@ function renderHistory(reports) {
   reports.forEach(function (report) { list.appendChild(entryCard(report)); });
 }
 
+/* Ikona typu pojazdu (motocykl/samochód) — ten sam rysunek co
+   w aplikacji właściciela. Widok publiczny pokazuje typ, nie VIN. */
+function vehicleTypeIconSvg(type) {
+  if (L.normalizeVehicleType(type) === 'car') {
+    return '<svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 9 13c.5-1.6 2-3 4-3h20c2 0 3.7 1.2 4.6 3L42 22M5 22h38M5 22v4h5M43 22v4h-5"/><circle cx="14" cy="25" r="3.4"/><circle cx="34" cy="25" r="3.4"/><path d="M17.4 25h13.2M16 10l2.5 6M32 10l-2.5 6M12 16h24"/></svg>';
+  }
+  return '<svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="6"/><circle cx="39" cy="23" r="6"/><path d="M9 23 17 12h7l4 7M17 12l-3-4h-4M24 12l5-6h5M28 19h6l5 4M15 23h9"/></svg>';
+}
+
 function renderVehicle(vehicle, reports) {
   show('loadingView', false);
   show('errorView', false);
-  $('vehicleTitle').textContent = vehicle.name || 'Pojazd';
+  $('vehicleTitle').innerHTML =
+    '<span class="vehicle-title-icon" title="' +
+    L.escapeHtml(L.vehicleTypeLabel(vehicle.vehicle_type)) + '">' +
+    vehicleTypeIconSvg(vehicle.vehicle_type) + '</span>' +
+    '<span>' + L.escapeHtml(vehicle.name || 'Pojazd') + '</span>';
   $('vehicleMeta').textContent = [vehicle.short_code, vehicle.model,
     vehicle.current_mileage !== null && vehicle.current_mileage !== undefined
       ? 'przebieg: ' + L.formatMileage(vehicle.current_mileage) : null]
@@ -472,7 +485,7 @@ function initDemo() {
     }
   ];
   renderVehicle(
-    { name: 'Mój motocykl', model: 'Yamaha MT-07', current_mileage: 24500, short_code: 'MSS-7K2P9' },
+    { name: 'Mój motocykl', model: 'Yamaha MT-07', vehicle_type: 'motorcycle', current_mileage: 24500, short_code: 'MSS-7K2P9' },
     demoReports
   );
 }

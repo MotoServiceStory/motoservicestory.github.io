@@ -411,6 +411,19 @@ test('validateVehicle: nazwa wymagana, limity długości, zły VIN i przebieg', 
   assert.ok(L.validateVehicle({ name: 'Auto', mileage: -1 }).errors.mileage);
 });
 
+test('validateVehicle: typ pojazdu domyślnie motocykl, samochód do wyboru', () => {
+  assert.equal(L.validateVehicle({ name: 'R6' }).values.vehicle_type, 'motorcycle');
+  assert.equal(
+    L.validateVehicle({ name: 'Auto', vehicle_type: 'car' }).values.vehicle_type,
+    'car');
+  assert.ok(L.validateVehicle({ name: 'X', vehicle_type: 'rower' }).errors.vehicle_type);
+  assert.equal(L.normalizeVehicleType('car'), 'car');
+  assert.equal(L.normalizeVehicleType(null), 'motorcycle');
+  assert.equal(L.normalizeVehicleType('cokolwiek'), 'motorcycle');
+  assert.equal(L.vehicleTypeLabel('car'), 'Samochód');
+  assert.equal(L.vehicleTypeLabel(undefined), 'Motocykl');
+});
+
 test('validateWorkshop: nazwa 2–120 i PIN 6 cyfr', () => {
   assert.equal(L.validateWorkshop({ name: 'Moto Serwis', pin: '482910' }).ok, true);
   assert.ok(L.validateWorkshop({ name: 'M', pin: '482910' }).errors.name);

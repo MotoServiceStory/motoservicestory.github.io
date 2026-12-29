@@ -49,6 +49,22 @@
     { value: 'inne', label: 'Inne' }
   ];
 
+  /* Typ pojazdu — ikona przy pojeździe (Kuba 2026-12-29, jak na
+     reklamie: motocykl albo samochód). Domyślnie motocykl, także
+     dla pojazdów sprzed tej zmiany i nieznanych wartości. */
+  var VEHICLE_TYPES = [
+    { value: 'motorcycle', label: 'Motocykl' },
+    { value: 'car', label: 'Samochód' }
+  ];
+
+  function normalizeVehicleType(value) {
+    return value === 'car' ? 'car' : 'motorcycle';
+  }
+
+  function vehicleTypeLabel(value) {
+    return normalizeVehicleType(value) === 'car' ? 'Samochód' : 'Motocykl';
+  }
+
   var STATUS_LABELS = {
     approved: 'Zatwierdzony',
     pending: 'Oczekuje na akceptację',
@@ -331,6 +347,16 @@
       errors.model = 'Model może mieć najwyżej ' + LIMITS.vehicleModelMax + ' znaków.';
     }
 
+    var vehicleType = 'motorcycle';
+    if (data.vehicle_type !== undefined && data.vehicle_type !== null &&
+        data.vehicle_type !== '') {
+      if (data.vehicle_type === 'motorcycle' || data.vehicle_type === 'car') {
+        vehicleType = data.vehicle_type;
+      } else {
+        errors.vehicle_type = 'Wybierz typ pojazdu: motocykl albo samochód.';
+      }
+    }
+
     var vin = typeof data.vin === 'string' ? data.vin.trim().toUpperCase() : '';
     if (vin && (vin.length > LIMITS.vinMax || !/^[A-Z0-9]+$/.test(vin))) {
       errors.vin = 'VIN może mieć najwyżej ' + LIMITS.vinMax + ' znaków (litery i cyfry).';
@@ -356,7 +382,8 @@
         name: name,
         model: model || null,
         vin: vin || null,
-        current_mileage: mileage
+        current_mileage: mileage,
+        vehicle_type: vehicleType
       }
     };
   }
@@ -569,6 +596,9 @@
     extractVehicleCodeFromText: extractVehicleCodeFromText,
     planLabel: planLabel,
     SERVICE_TYPES: SERVICE_TYPES,
+    VEHICLE_TYPES: VEHICLE_TYPES,
+    normalizeVehicleType: normalizeVehicleType,
+    vehicleTypeLabel: vehicleTypeLabel,
     STATUS_LABELS: STATUS_LABELS,
     AUTHOR_LABELS: AUTHOR_LABELS,
     escapeHtml: escapeHtml,

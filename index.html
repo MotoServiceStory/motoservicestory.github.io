@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=30">
+<link rel="stylesheet" href="assets/app.css?v=31">
 </head>
 <body class="app">
 
@@ -70,7 +70,7 @@
   </label>
 
   <button id="magicLinkBtn" class="primary">Wyślij link na e-mail</button>
-  <button id="googleBtn" class="google-btn">Zaloguj przez Google</button>
+  <button id="googleBtn" class="google-btn"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.6 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Zaloguj przez Google</span></button>
   <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 
@@ -129,6 +129,13 @@
   <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Dodaj pojazd</h2>
+    <span class="field-label" id="newVehicleTypeLabel">Typ pojazdu</span>
+    <div class="vehicle-type-choice" id="newVehicleType" role="radiogroup" aria-labelledby="newVehicleTypeLabel">
+      <button type="button" role="radio" aria-checked="true" data-vehicle-type="motorcycle"><svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="6"/><circle cx="39" cy="23" r="6"/><path d="M9 23 17 12h7l4 7M17 12l-3-4h-4M24 12l5-6h5M28 19h6l5 4M15 23h9"/></svg><span>Motocykl</span></button>
+      <button type="button" role="radio" aria-checked="false" data-vehicle-type="car"><svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 9 13c.5-1.6 2-3 4-3h20c2 0 3.7 1.2 4.6 3L42 22M5 22h38M5 22v4h5M43 22v4h-5"/><circle cx="14" cy="25" r="3.4"/><circle cx="34" cy="25" r="3.4"/><path d="M17.4 25h13.2M16 10l2.5 6M32 10l-2.5 6M12 16h24"/></svg><span>Samochód</span></button>
+    </div>
+    <p class="field-error" id="err-newVehicleType"></p>
+
 <label for="newVehicleName">Nazwa pojazdu</label>
     <input id="newVehicleName" type="text" maxlength="80" placeholder="np. Mój motocykl">
     <p class="field-error" id="err-newVehicleName"></p>
@@ -240,7 +247,14 @@
   <section id="screen-editVehicle" class="card screen hidden" data-screen="editVehicle">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Edytuj pojazd</h2>
-    <p class="muted">Zmień nazwę, model, przebieg albo dodaj VIN. Kod pojazdu i kod QR zostają bez zmian.</p>
+    <p class="muted">Zmień typ, nazwę, model, przebieg albo dodaj VIN. Kod pojazdu i kod QR zostają bez zmian.</p>
+    <span class="field-label" id="editVehicleTypeLabel">Typ pojazdu</span>
+    <div class="vehicle-type-choice" id="editVehicleType" role="radiogroup" aria-labelledby="editVehicleTypeLabel">
+      <button type="button" role="radio" aria-checked="true" data-vehicle-type="motorcycle"><svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="6"/><circle cx="39" cy="23" r="6"/><path d="M9 23 17 12h7l4 7M17 12l-3-4h-4M24 12l5-6h5M28 19h6l5 4M15 23h9"/></svg><span>Motocykl</span></button>
+      <button type="button" role="radio" aria-checked="false" data-vehicle-type="car"><svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 9 13c.5-1.6 2-3 4-3h20c2 0 3.7 1.2 4.6 3L42 22M5 22h38M5 22v4h5M43 22v4h-5"/><circle cx="14" cy="25" r="3.4"/><circle cx="34" cy="25" r="3.4"/><path d="M17.4 25h13.2M16 10l2.5 6M32 10l-2.5 6M12 16h24"/></svg><span>Samochód</span></button>
+    </div>
+    <p class="field-error" id="err-editVehicleType"></p>
+
     <label for="editVehicleName">Nazwa pojazdu</label>
     <input id="editVehicleName" type="text" maxlength="80" placeholder="np. Mój motocykl">
     <p class="field-error" id="err-editVehicleName"></p>
@@ -394,7 +408,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=30"></script>
+<script src="assets/pwa.js?v=31"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -407,9 +421,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=30"></script>
-<script src="assets/code-scanner.js?v=30"></script>
-<script src="assets/qrcode.js?v=30"></script>
+<script src="assets/logic.js?v=31"></script>
+<script src="assets/code-scanner.js?v=31"></script>
+<script src="assets/qrcode.js?v=31"></script>
 <script>
 'use strict';
 
@@ -535,11 +549,13 @@ async function callFunction(name, body, withAuth) {
 function busy(button, isBusy, busyText) {
   if (!button) return;
   if (isBusy) {
-    button.dataset.label = button.textContent;
+    /* innerHTML, nie textContent: przycisk Google ma logo SVG,
+       które musi wrócić po zakończeniu oczekiwania. */
+    button.dataset.label = button.innerHTML;
     button.textContent = busyText || 'Chwila…';
     button.disabled = true;
   } else {
-    if (button.dataset.label) button.textContent = button.dataset.label;
+    if (button.dataset.label) button.innerHTML = button.dataset.label;
     button.disabled = false;
   }
 }
@@ -555,14 +571,14 @@ function demoData() {
   profile = { plan: 'premium', subscription_expires_at: null };
   vehicles = [
     {
-      id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vin: 'DEMOVIN0000000001',
+      id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vehicle_type: 'motorcycle', vin: 'DEMOVIN0000000001',
       current_mileage: 24500, public_token: 'demo-token-motocykl', short_code: 'MSS-7K2P9',
       inspection_date: daysFromNow(12),
       insurance_oc_date: daysFromNow(210),
       insurance_ac_date: daysFromNow(-5)
     },
     {
-      id: 'demo-2', name: 'Auto rodzinne', model: 'Skoda Octavia', vin: null,
+      id: 'demo-2', name: 'Auto rodzinne', model: 'Skoda Octavia', vehicle_type: 'car', vin: null,
       current_mileage: 118300, public_token: 'demo-token-auto', short_code: 'MSS-3M8XD',
       inspection_date: daysFromNow(160),
       insurance_oc_date: daysFromNow(95),
@@ -833,12 +849,59 @@ async function buyPremium(plan, button) {
 
 
 /* ---------------- pojazdy ---------------- */
+/* Ikona typu pojazdu (motocykl/samochód), jak na reklamie.
+   Ten sam rysunek co w wyborze typu w formularzach. */
+function vehicleTypeIconSvg(type) {
+  if (L.normalizeVehicleType(type) === 'car') {
+    return '<svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 9 13c.5-1.6 2-3 4-3h20c2 0 3.7 1.2 4.6 3L42 22M5 22h38M5 22v4h5M43 22v4h-5"/><circle cx="14" cy="25" r="3.4"/><circle cx="34" cy="25" r="3.4"/><path d="M17.4 25h13.2M16 10l2.5 6M32 10l-2.5 6M12 16h24"/></svg>';
+  }
+  return '<svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="6"/><circle cx="39" cy="23" r="6"/><path d="M9 23 17 12h7l4 7M17 12l-3-4h-4M24 12l5-6h5M28 19h6l5 4M15 23h9"/></svg>';
+}
+
+function vehicleTypeIcon(type) {
+  var span = el('span', 'vehicle-type-badge');
+  span.title = L.vehicleTypeLabel(type);
+  span.setAttribute('aria-label', L.vehicleTypeLabel(type));
+  span.innerHTML = vehicleTypeIconSvg(type);
+  return span;
+}
+
+/* Wybór typu w formularzu dodawania/edycji: dwa przyciski-radio. */
+function setVehicleTypeChoice(containerId, type) {
+  var box = $(containerId);
+  if (!box) return;
+  var value = L.normalizeVehicleType(type);
+  box.dataset.value = value;
+  box.querySelectorAll('[data-vehicle-type]').forEach(function (btn) {
+    btn.setAttribute('aria-checked',
+      btn.dataset.vehicleType === value ? 'true' : 'false');
+  });
+}
+
+function getVehicleTypeChoice(containerId) {
+  var box = $(containerId);
+  return L.normalizeVehicleType(box ? box.dataset.value : null);
+}
+
+function initVehicleTypeChoices() {
+  ['newVehicleType', 'editVehicleType'].forEach(function (containerId) {
+    var box = $(containerId);
+    if (!box) return;
+    setVehicleTypeChoice(containerId, 'motorcycle');
+    box.querySelectorAll('[data-vehicle-type]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setVehicleTypeChoice(containerId, btn.dataset.vehicleType);
+      });
+    });
+  });
+}
+
 async function loadVehicles() {
   setMessage('vehicleListMessage', '');
   if (DEMO) { renderVehicles(); return; }
   $('vehicleList').replaceChildren(el('p', 'muted', 'Ładowanie pojazdów…'));
   var result = await db.from('vehicles')
-    .select('id, name, model, vin, current_mileage, public_token, short_code, inspection_date, insurance_oc_date, insurance_ac_date, created_at')
+    .select('id, name, model, vehicle_type, vin, current_mileage, public_token, short_code, inspection_date, insurance_oc_date, insurance_ac_date, created_at')
     .eq('user_id', currentUser.id)
     .order('created_at', { ascending: true });
   if (result.error) {
@@ -874,6 +937,7 @@ function renderVehicles() {
     if (soon.length) {
       info.appendChild(el('span', 'vehicle-warn', '⚠ Zbliża się lub minął termin PT/OC/AC'));
     }
+    item.appendChild(vehicleTypeIcon(vehicle.vehicle_type));
     item.appendChild(info);
     item.appendChild(el('span', 'menu-arrow', '›'));
     item.addEventListener('click', function () { openVehicle(vehicle); });
@@ -883,15 +947,17 @@ function renderVehicles() {
 
 async function addVehicle() {
   var ids = ['newVehicleName', 'newVehicleModel', 'newVehicleMileage', 'newVehicleVin'];
-  clearFieldErrors(ids);
+  clearFieldErrors(ids.concat(['newVehicleType']));
   setMessage('addVehicleMessage', '');
   var check = L.validateVehicle({
     name: $('newVehicleName').value,
     model: $('newVehicleModel').value,
     mileage: $('newVehicleMileage').value,
-    vin: $('newVehicleVin').value
+    vin: $('newVehicleVin').value,
+    vehicle_type: getVehicleTypeChoice('newVehicleType')
   });
   if (!check.ok) {
+    if (check.errors.vehicle_type) setFieldError('newVehicleType', check.errors.vehicle_type);
     if (check.errors.name) setFieldError('newVehicleName', check.errors.name);
     if (check.errors.model) setFieldError('newVehicleModel', check.errors.model);
     if (check.errors.mileage) setFieldError('newVehicleMileage', check.errors.mileage);
@@ -918,6 +984,7 @@ async function addVehicle() {
       var result = await db.from('vehicles').insert({
         name: check.values.name,
         model: check.values.model,
+        vehicle_type: check.values.vehicle_type,
         vin: check.values.vin,
         current_mileage: check.values.current_mileage,
         user_id: currentUser.id
@@ -926,6 +993,7 @@ async function addVehicle() {
       await loadVehicles();
     }
     ids.forEach(function (id) { $(id).value = ''; });
+    setVehicleTypeChoice('newVehicleType', 'motorcycle');
     setMessage('addVehicleMessage', '');
     showScreen('home');
     setMessage('vehicleListMessage', 'Pojazd dodany. Wybierz go z listy.', 'success');
@@ -964,6 +1032,7 @@ function openVehicle(vehicle) {
 
 function fillEditVehicleForm() {
   if (!currentVehicle) return;
+  setVehicleTypeChoice('editVehicleType', currentVehicle.vehicle_type);
   $('editVehicleName').value = currentVehicle.name || '';
   $('editVehicleModel').value = currentVehicle.model || '';
   $('editVehicleMileage').value = currentVehicle.current_mileage != null
@@ -972,14 +1041,18 @@ function fillEditVehicleForm() {
   $('editVehicleVinCurrent').textContent = currentVehicle.vin
     ? 'Zapisany VIN: ' + currentVehicle.vin
     : 'Zapisany VIN: nie podano';
-  clearFieldErrors(['editVehicleName', 'editVehicleModel',
+  clearFieldErrors(['editVehicleType', 'editVehicleName', 'editVehicleModel',
     'editVehicleMileage', 'editVehicleVin']);
   setMessage('editVehicleMessage', '');
 }
 
 function renderVehicleHeader() {
   if (!currentVehicle) return;
-  $('vehicleTitle').textContent = currentVehicle.name;
+  $('vehicleTitle').innerHTML =
+    '<span class="vehicle-title-icon" title="' +
+    L.escapeHtml(L.vehicleTypeLabel(currentVehicle.vehicle_type)) + '">' +
+    vehicleTypeIconSvg(currentVehicle.vehicle_type) + '</span>' +
+    '<span>' + L.escapeHtml(currentVehicle.name || '') + '</span>';
   $('vehicleMeta').textContent = [currentVehicle.model,
     L.formatMileage(currentVehicle.current_mileage)]
     .filter(Boolean).join(' · ');
@@ -992,15 +1065,17 @@ async function saveVehicleEdit() {
   if (!currentVehicle) return;
   var ids = ['editVehicleName', 'editVehicleModel',
     'editVehicleMileage', 'editVehicleVin'];
-  clearFieldErrors(ids);
+  clearFieldErrors(ids.concat(['editVehicleType']));
   setMessage('editVehicleMessage', '');
   var check = L.validateVehicle({
     name: $('editVehicleName').value,
     model: $('editVehicleModel').value,
     mileage: $('editVehicleMileage').value,
-    vin: $('editVehicleVin').value
+    vin: $('editVehicleVin').value,
+    vehicle_type: getVehicleTypeChoice('editVehicleType')
   });
   if (!check.ok) {
+    if (check.errors.vehicle_type) setFieldError('editVehicleType', check.errors.vehicle_type);
     if (check.errors.name) setFieldError('editVehicleName', check.errors.name);
     if (check.errors.model) setFieldError('editVehicleModel', check.errors.model);
     if (check.errors.mileage) setFieldError('editVehicleMileage', check.errors.mileage);
@@ -1014,7 +1089,7 @@ async function saveVehicleEdit() {
         .update(check.values)
         .eq('id', currentVehicle.id)
         .eq('user_id', currentUser.id)
-        .select('id, name, model, vin, current_mileage')
+        .select('id, name, model, vehicle_type, vin, current_mileage')
         .single();
       if (result.error) throw result.error;
       Object.assign(currentVehicle, result.data);
@@ -1786,6 +1861,7 @@ function bindEvents() {
       cancelTermsDialog();
     }
   });
+  initVehicleTypeChoices();
   $('addVehicleBtn').addEventListener('click', addVehicle);
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
   $('createWorkshopBtn').addEventListener('click', createWorkshop);

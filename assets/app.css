@@ -3257,3 +3257,100 @@ body.app #screen-editVehicle .vehicle-vin-current {
   border-radius: calc(2 * var(--u));
   background: rgba(216, 179, 106, 0.05);
 }
+
+/* ===== v31 2026-12-29: czytelne logowanie Google + typ pojazdu =====
+   Kuba: „Słabo widoczne logowanie przez google” — przycisk był ciemny
+   na ciemnym i wyglądał na wyłączony. Teraz jasny, z logo Google,
+   na równi z „Wyślij link na e-mail”. Do tego ikona motocykla albo
+   samochodu przy pojeździe, jak na reklamie: wybór typu przy
+   dodawaniu/edycji, ikona w tabeli „Moje pojazdy”, w menu pojazdu
+   i w widoku publicznym. Minimalizm v28-v30 zostaje. */
+
+/* Logowanie przez Google: jasny przycisk, ciemny tekst, logo Google.
+   Reguła na końcu pliku wygrywa z ciemnymi nadpisaniami minimalizmu. */
+body.app #loginView button.google-btn {
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+  font-weight: 600;
+  opacity: 1;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+body.app #loginView button.google-btn:hover { background: #f8f9fa; }
+body.app #loginView button.google-btn:active { background: #eef1f4; }
+body.app #loginView button.google-btn:disabled {
+  background: #e8eaed;
+  color: #5f6368;
+  opacity: 1;
+}
+body.app #loginView button.google-btn .google-logo {
+  width: calc(5.2 * var(--u));
+  height: calc(5.2 * var(--u));
+  flex: 0 0 auto;
+}
+
+/* Wybór typu pojazdu: dwa wąskie wiersze-radio z ikonami. */
+body.app .field-label {
+  display: block;
+  margin: calc(2.6 * var(--u)) 0 calc(1.4 * var(--u));
+  font-size: calc(3.05 * var(--u));
+  font-weight: 600;
+  color: #d9cdb2;
+}
+body.app .vehicle-type-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(2.2 * var(--u));
+}
+body.app .vehicle-type-choice > button {
+  min-height: calc(11 * var(--u));
+  margin-top: 0;
+  gap: calc(2 * var(--u));
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #a79e8c;
+  font-weight: 550;
+}
+body.app .vehicle-type-choice > button:hover { background: rgba(255, 255, 255, 0.055); }
+body.app .vehicle-type-choice > button[aria-checked="true"] {
+  background: rgba(216, 179, 106, 0.12);
+  border-color: rgba(216, 179, 106, 0.65);
+  color: #e8d5a8;
+}
+body.app .vehicle-type-icon {
+  width: calc(7.5 * var(--u));
+  height: calc(5 * var(--u));
+  flex: 0 0 auto;
+}
+
+/* Ikona typu w tabeli „Moje pojazdy”: złota, po lewej wiersza. */
+body.app #screen-home button.vehicle-btn .vehicle-type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-right: calc(3 * var(--u));
+  color: rgba(216, 179, 106, 0.9);
+}
+body.app #screen-home button.vehicle-btn > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Ikona typu przy nazwie pojazdu (menu pojazdu i widok publiczny). */
+body.app #vehicleTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2.6 * var(--u));
+}
+body.app #vehicleTitle .vehicle-title-icon {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(216, 179, 106, 0.9);
+}
+body.app #vehicleTitle .vehicle-title-icon .vehicle-type-icon {
+  width: calc(9 * var(--u));
+  height: calc(6 * var(--u));
+}
