@@ -1042,32 +1042,6 @@ button.vehicle-btn > span:first-child { flex: 1 1 auto; }
   overflow-x: clip;
 }
 
-/* Szeroki viewport telefonu (tryb desktop / duży zoom systemowy):
-   treść ma wypełniać ekran i być czytelna, a nie wisieć jako wąska
-   kolumna 560px na środku siatki. */
-@media (min-width: 700px) {
-  body.app { padding: 28px 28px calc(28px + env(safe-area-inset-bottom)); }
-  body.app h1 { font-size: 46px; }
-  body.app .tagline { font-size: 24px; margin-bottom: 26px; }
-  body.app .card { padding: 30px; border-radius: 24px; }
-  body.app .screen-title { font-size: 36px; }
-  body.app button, body.app .btn { min-height: 88px; font-size: 24px; }
-  body.app input, body.app select, body.app textarea { min-height: 88px; font-size: 24px; }
-  body.app button.menu-btn { height: 118px; min-height: 118px; font-size: 28px; }
-  body.app #screen-home .menu-list button.menu-btn { height: 112px; min-height: 112px; }
-  body.app button.vehicle-btn { min-height: 190px; }
-  body.app button.vehicle-btn .vehicle-name { font-size: 40px; }
-  body.app button.vehicle-btn .vehicle-meta { font-size: 22px; }
-  body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
-  body.app #vehicleView .menu-list > button:nth-child(-n+3) {
-    height: 92px;
-    min-height: 92px;
-    font-size: 22px;
-  }
-  body.app .entry-title { font-size: 27px; }
-  body.app .entry-meta { font-size: 21px; }
-  body.app .footer-links { font-size: 18px; }
-}
 /* Karty logowania/kodu nie mogą kurczyć się poniżej treści
    (komunikat błędu nachodził na kartę kodu w 390x844). */
 #loginView, #codeEntryView { flex: 0 0 auto; min-height: fit-content; }
@@ -1349,7 +1323,7 @@ button.menu-btn.premium-cta.is-active .menu-arrow { color: #e8c87e; }
 #screen-qr p.muted { font-size: 13.5px; }
 #screen-qr .qr-box canvas { width: 122px; height: 122px; }
 #screen-qr button { min-height: 44px; }
-.promo-row input { font-size: 15px; }
+.promo-row input { font-size: 16px; }
 /* canvas QR ma inline style z biblioteki — rozmiar ekranowy wymuszamy */
 #screen-qr .qr-box canvas { width: 148px !important; height: 148px !important; }
 #screen-qr { padding: 14px 16px; }
@@ -1585,3 +1559,24 @@ button.scan-vehicle-tile { min-height: 78px; padding: 14px 18px; }
   body.app .entry-meta { font-size: 17px; }
   body.app .footer-links { font-size: 15px; }
 }
+
+/* ===== v22 2026-12-29: koniec rozpieprzania wielkości =====
+   Kuba: „Caky czas rozpieprza wielkości” — widok powiększony
+   i przesunięty, treść ucięta z prawej, widać fragment nagłówka.
+   Przyczyny: (1) maximum-scale=1 + user-scalable=no z v14 blokowały
+   oddalenie widoku, więc po zoomie przeglądarki na polu formularza
+   (kod pojazdu / e-mail) ekran zostawał powiększony i przesunięty
+   i nie dało się z niego wyjść gestem; (2) regulamin i polityka
+   prywatności nie miały meta viewport, więc otwierały się w skali
+   desktopowej; (3) pole kodu specjalnego miało 15px, co samo
+   wywołuje zoom przy dotknięciu; (4) kolumna 1100px i reguły
+   szerokiego widoku robiły gigantyczne kafle, gdy telefon pokazywał
+   aplikację w szerokim widoku (tryb desktop / duży zoom systemowy).
+   Naprawa: standardowy viewport bez blokady zoomu we wszystkich
+   stronach, pola formularzy min. 16px, kolumna aplikacji max 560px
+   wyśrodkowana (na telefonie wypełnia ekran, w szerokim widoku
+   normalne proporcje zamiast gigantów), podwójne dotknięcie nie
+   zoomuje przypadkiem, gest szczypania działa normalnie. */
+body.app { max-width: 560px; }
+body { touch-action: manipulation; }
+input, select, textarea { font-size: max(16px, 1em); }
