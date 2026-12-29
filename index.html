@@ -760,7 +760,7 @@ function renderVehicles() {
     item.type = 'button';
     var info = el('span');
     info.appendChild(el('span', 'vehicle-name', vehicle.name));
-    var meta = [vehicle.model, L.formatMileage(vehicle.current_mileage)]
+    var meta = [vehicle.model, L.formatMileage(vehicle.current_mileage), vehicle.short_code]
       .filter(Boolean).join(' · ');
     info.appendChild(el('span', 'vehicle-meta', meta));
     var soon = (!L.isPremium(profile) ? [] :

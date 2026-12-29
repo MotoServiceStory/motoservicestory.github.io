@@ -365,19 +365,37 @@ button.back-btn {
   border-radius: 12px;
 }
 
-/* Pojazd na liście = jeden przycisk */
+/* Pojazd na liście = jeden przycisk. Kafel pojazdu ma się wyraźnie
+   odróżniać od kafli menu/akcji (Kuba 2026-12-29): większy, cieplejsze
+   i jaśniejsze tło, pomarańczowy pasek z boku, większa nazwa.
+   „Dodaj pojazd” i „Konto” zostają zwykłymi, spokojnymi kaflami. */
 button.vehicle-btn {
-  min-height: 64px;
+  min-height: 78px;
   margin-top: 0;
-  padding: 12px 14px;
+  padding: 15px 16px 15px 20px;
   justify-content: space-between;
   text-align: left;
-  border-radius: 13px;
+  border-radius: 14px;
+  border-color: rgba(217, 119, 36, 0.45);
+  background: linear-gradient(180deg, #2a2118, #1c1712);
+  box-shadow: inset 0 1px 0 rgba(255, 190, 120, 0.10), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
-button.vehicle-btn .vehicle-name { display: block; font-size: 17.5px; font-weight: 700; line-height: 1.3; }
-button.vehicle-btn .vehicle-meta { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 1px; }
-button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13px; font-weight: 600; margin-top: 2px; }
-.vehicle-list { display: flex; flex-direction: column; gap: 9px; }
+button.vehicle-btn:hover { background: linear-gradient(180deg, #33281c, #211a14); }
+button.vehicle-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, #d97724, #9a4a12);
+  pointer-events: none;
+}
+button.vehicle-btn .vehicle-name { display: block; font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: 0.2px; }
+button.vehicle-btn .vehicle-meta { display: block; color: #cbb9a6; font-size: 13.5px; font-weight: 400; margin-top: 3px; }
+button.vehicle-btn .vehicle-warn { display: block; color: #ffd98a; font-size: 13px; font-weight: 600; margin-top: 3px; }
+button.vehicle-btn .menu-arrow { color: #e08a3c; font-size: 26px; line-height: 1; flex: 0 0 auto; }
+.vehicle-list { display: flex; flex-direction: column; gap: 11px; }
 
 /* Widok po QR: historia przewija się wewnątrz karty, strona mieści się
    na jednym ekranie razem z nagłówkiem i przyciskami menu. */
@@ -533,6 +551,18 @@ button.menu-btn::after, button.vehicle-btn::after {
   pointer-events: none;
 }
 button.menu-btn.danger::after { display: none; }
+/* Kafel pojazdu: kreska grubsza i mocniejsza niż w kaflach menu */
+button.vehicle-btn::after {
+  left: 20px;
+  right: 16px;
+  height: 3px;
+  background: linear-gradient(90deg,
+    rgba(217, 119, 36, 0) 0%,
+    rgba(217, 119, 36, 0.75) 22%,
+    rgba(240, 150, 60, 1) 50%,
+    rgba(217, 119, 36, 0.75) 78%,
+    rgba(217, 119, 36, 0) 100%);
+}
 
 /* Spokojny ekran Premium: dwa krótkie bloki planów */
 .plan-box {
