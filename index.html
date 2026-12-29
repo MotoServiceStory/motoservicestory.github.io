@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=16">
+<link rel="stylesheet" href="assets/app.css?v=17">
 </head>
 <body class="app">
 
@@ -77,9 +77,9 @@
     <div id="vehicleList" class="vehicle-list"></div>
     <p id="vehicleListMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Pojazdy i konto">
-      <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" id="homePremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="homePremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="homePremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
@@ -184,6 +184,7 @@
     <h2 class="screen-title" id="vehicleTitle"></h2>
     <p id="vehicleMeta" class="muted"></p>
     <p id="entryCountMenu" class="muted"></p>
+    <p id="vehicleMenuMessage" class="message" role="status" aria-live="polite"></p>
     <nav class="menu-list" aria-label="Zadania pojazdu">
       <button type="button" class="menu-btn menu-wide" data-go="history"><span class="menu-label">Historia</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -198,9 +199,34 @@
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Więcej</h2>
     <nav class="menu-list" aria-label="Więcej opcji pojazdu">
+      <button type="button" class="menu-btn menu-wide" data-go="editVehicle"><span class="menu-label">Edytuj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
+  </section>
+
+  <section id="screen-editVehicle" class="card screen hidden" data-screen="editVehicle">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Edytuj pojazd</h2>
+    <p class="muted">Zmień nazwę, model, przebieg albo dodaj VIN. Kod pojazdu i kod QR zostają bez zmian.</p>
+    <label for="editVehicleName">Nazwa pojazdu</label>
+    <input id="editVehicleName" type="text" maxlength="80" placeholder="np. Mój motocykl">
+    <p class="field-error" id="err-editVehicleName"></p>
+
+    <label for="editVehicleModel">Model</label>
+    <input id="editVehicleModel" type="text" maxlength="80" placeholder="np. Yamaha MT-07">
+    <p class="field-error" id="err-editVehicleModel"></p>
+
+    <label for="editVehicleMileage">Aktualny przebieg (km)</label>
+    <input id="editVehicleMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+    <p class="field-error" id="err-editVehicleMileage"></p>
+
+    <label for="editVehicleVin">VIN (opcjonalnie)</label>
+    <input id="editVehicleVin" type="text" maxlength="17" autocomplete="off" placeholder="Numer VIN">
+    <p class="field-error" id="err-editVehicleVin"></p>
+
+    <button id="saveVehicleBtn" class="primary">Zapisz zmiany</button>
+    <p id="editVehicleMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-history" class="card screen hidden" data-screen="history">
@@ -336,7 +362,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=16"></script>
+<script src="assets/pwa.js?v=17"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -347,9 +373,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=16"></script>
-<script src="assets/code-scanner.js?v=16"></script>
-<script src="assets/qrcode.js?v=16"></script>
+<script src="assets/logic.js?v=17"></script>
+<script src="assets/code-scanner.js?v=17"></script>
+<script src="assets/qrcode.js?v=17"></script>
 <script>
 'use strict';
 
@@ -373,7 +399,7 @@ var profile = null;
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
   ['home', 'account', 'addVehicle', 'accept', 'workshop', 'premium', 'vehicleMenu',
-   'vehicleMore', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
+   'vehicleMore', 'editVehicle', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
 
 function showScreen(name) {
@@ -863,6 +889,8 @@ function openVehicle(vehicle) {
   $('inspectionInput').value = deadlinesAllowed ? (vehicle.inspection_date || '') : '';
   $('ocInput').value = deadlinesAllowed ? (vehicle.insurance_oc_date || '') : '';
   $('acInput').value = deadlinesAllowed ? (vehicle.insurance_ac_date || '') : '';
+  fillEditVehicleForm();
+  setMessage('vehicleMenuMessage', '');
   renderDeadlineStates();
   renderDeadlinesSummary();
   renderQr();
@@ -873,6 +901,74 @@ function openVehicle(vehicle) {
   $('entryDate').value = L.todayString();
   loadHistory();
   showScreen('vehicleMenu');
+}
+
+function fillEditVehicleForm() {
+  if (!currentVehicle) return;
+  $('editVehicleName').value = currentVehicle.name || '';
+  $('editVehicleModel').value = currentVehicle.model || '';
+  $('editVehicleMileage').value = currentVehicle.current_mileage != null
+    ? currentVehicle.current_mileage : '';
+  $('editVehicleVin').value = currentVehicle.vin || '';
+  clearFieldErrors(['editVehicleName', 'editVehicleModel',
+    'editVehicleMileage', 'editVehicleVin']);
+  setMessage('editVehicleMessage', '');
+}
+
+function renderVehicleHeader() {
+  if (!currentVehicle) return;
+  $('vehicleTitle').textContent = currentVehicle.name;
+  $('vehicleMeta').textContent = [currentVehicle.model,
+    L.formatMileage(currentVehicle.current_mileage),
+    currentVehicle.vin ? 'VIN: ' + currentVehicle.vin : null]
+    .filter(Boolean).join(' · ');
+}
+
+async function saveVehicleEdit() {
+  if (!currentVehicle) return;
+  var ids = ['editVehicleName', 'editVehicleModel',
+    'editVehicleMileage', 'editVehicleVin'];
+  clearFieldErrors(ids);
+  setMessage('editVehicleMessage', '');
+  var check = L.validateVehicle({
+    name: $('editVehicleName').value,
+    model: $('editVehicleModel').value,
+    mileage: $('editVehicleMileage').value,
+    vin: $('editVehicleVin').value
+  });
+  if (!check.ok) {
+    if (check.errors.name) setFieldError('editVehicleName', check.errors.name);
+    if (check.errors.model) setFieldError('editVehicleModel', check.errors.model);
+    if (check.errors.mileage) setFieldError('editVehicleMileage', check.errors.mileage);
+    if (check.errors.vin) setFieldError('editVehicleVin', check.errors.vin);
+    return;
+  }
+  busy($('saveVehicleBtn'), true, 'Zapisywanie…');
+  try {
+    if (!DEMO) {
+      var result = await db.from('vehicles')
+        .update(check.values)
+        .eq('id', currentVehicle.id)
+        .eq('user_id', currentUser.id)
+        .select('id, name, model, vin, current_mileage')
+        .single();
+      if (result.error) throw result.error;
+      Object.assign(currentVehicle, result.data);
+    } else {
+      Object.assign(currentVehicle, check.values);
+    }
+    renderVehicleHeader();
+    renderVehicles();
+    nav.reset('home');
+    showScreen('vehicleMenu');
+    setMessage('vehicleMenuMessage', 'Zmiany pojazdu zapisane.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('editVehicleMessage',
+      'Nie udało się zapisać zmian. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('saveVehicleBtn'), false);
+  }
 }
 
 /* Terminy widoczne w menu pojazdu, nie w „Więcej” (Kuba 2026-12-29).
@@ -1577,6 +1673,7 @@ function bindEvents() {
   document.querySelectorAll('[data-back]').forEach(function (button) {
     button.addEventListener('click', goBack);
   });
+  $('saveVehicleBtn').addEventListener('click', saveVehicleEdit);
   $('saveDeadlinesBtn').addEventListener('click', saveDeadlines);
   ['inspectionInput', 'ocInput', 'acInput'].forEach(function (id) {
     $(id).addEventListener('change', renderDeadlineStates);
