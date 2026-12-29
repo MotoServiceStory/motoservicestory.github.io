@@ -186,6 +186,7 @@
       <button type="button" class="menu-btn" data-go="addEntry"><span class="menu-label">Dodaj wpis</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="qr"><span class="menu-label">Kod pojazdu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide hidden" id="pendingMenuBtn" data-go="pending"><span class="menu-label">Wpisy do akceptacji <span id="pendingCount" class="count-badge hidden"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="deadlines"><span class="menu-label menu-label-stack"><span>PT / OC / AC</span><span class="menu-sub" id="deadlinesSummary"></span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="vehicleMore"><span class="menu-label">Więcej</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
@@ -194,9 +195,8 @@
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Więcej</h2>
     <nav class="menu-list" aria-label="Więcej opcji pojazdu">
-      <button type="button" class="menu-btn" data-go="deadlines"><span class="menu-label">PT / OC / AC</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="pdf"><span class="menu-label">Pobierz PDF</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn menu-wide" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn" data-go="transfer"><span class="menu-label">Przekaż pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
@@ -847,6 +847,7 @@ function openVehicle(vehicle) {
   $('ocInput').value = deadlinesAllowed ? (vehicle.insurance_oc_date || '') : '';
   $('acInput').value = deadlinesAllowed ? (vehicle.insurance_ac_date || '') : '';
   renderDeadlineStates();
+  renderDeadlinesSummary();
   renderQr();
   show('transferCodeBox', false);
   show('cancelTransferBtn', false);
@@ -855,6 +856,31 @@ function openVehicle(vehicle) {
   $('entryDate').value = L.todayString();
   loadHistory();
   showScreen('vehicleMenu');
+}
+
+/* Terminy widoczne w menu pojazdu, nie w „Więcej” (Kuba 2026-12-29).
+   Free: pozycja widoczna, klik prowadzi do Premium jak dotychczas. */
+function renderDeadlinesSummary() {
+  var node = $('deadlinesSummary');
+  if (!node || !currentVehicle) return;
+  if (!DEMO && !L.premiumFeatureAllowed('deadlines', profile)) {
+    node.textContent = 'Terminy z ostrzeżeniami — w Premium';
+    node.className = 'menu-sub';
+    return;
+  }
+  var parts = [
+    ['PT', currentVehicle.inspection_date],
+    ['OC', currentVehicle.insurance_oc_date],
+    ['AC', currentVehicle.insurance_ac_date]
+  ].map(function (pair) {
+    return pair[0] + ' ' + (pair[1] ? L.formatDate(pair[1]) : '—');
+  });
+  var warn = [currentVehicle.inspection_date, currentVehicle.insurance_oc_date,
+    currentVehicle.insurance_ac_date]
+    .map(function (d) { return L.deadlineState(d); })
+    .some(function (s) { return s.state === 'soon' || s.state === 'overdue'; });
+  node.textContent = (warn ? '⚠ ' : '') + parts.join(' · ');
+  node.className = 'menu-sub' + (warn ? ' menu-sub-warn' : '');
 }
 
 function renderDeadlineStates() {
@@ -888,6 +914,7 @@ async function saveDeadlines() {
     }
     Object.assign(currentVehicle, values);
     renderDeadlineStates();
+    renderDeadlinesSummary();
     renderVehicles();
     setMessage('deadlinesMessage', 'Terminy zapisane.', 'success');
   } catch (e) {

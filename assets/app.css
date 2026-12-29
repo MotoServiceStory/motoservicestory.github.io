@@ -339,6 +339,9 @@ button.menu-btn {
 }
 button.menu-btn.menu-wide { grid-column: 1 / -1; }
 button.menu-btn .menu-label { display: flex; align-items: center; gap: 6px; }
+button.menu-btn .menu-label-stack { flex-direction: column; align-items: flex-start; gap: 1px; }
+button.menu-btn .menu-sub { color: var(--muted); font-size: 13px; font-weight: 400; }
+button.menu-btn .menu-sub-warn { color: #ffd98a; font-weight: 600; }
 button.menu-btn .menu-arrow { color: var(--muted); font-size: 20px; line-height: 1; flex: 0 0 auto; }
 button.menu-btn[aria-pressed="true"] {
   border-color: var(--accent);
