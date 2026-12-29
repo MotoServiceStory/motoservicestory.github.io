@@ -5,7 +5,11 @@
    - Android/Chrome: zdarzenie beforeinstallprompt → natywny prompt instalacji,
    - bez zdarzenia (iOS Safari, inna przeglądarka): krótka instrukcja ręczna,
    - aplikacja już zainstalowana (standalone): przycisk znika, widać status.
-   Aplikacji nie ma w Google Play ani App Store — instaluje się z przeglądarki. */
+   Aplikacji nie ma w Google Play ani App Store — instaluje się z przeglądarki.
+   Anonimowy licznik instalacji (Edge Function install-stats): kliknięcie
+   przycisku, przyjęta instalacja i uruchomienie jako zainstalowana PWA
+   (maks. raz dziennie z urządzenia). Wysyłamy wyłącznie typ zdarzenia,
+   platformę i źródło przycisku — bez danych osobowych i identyfikatorów. */
 (function () {
   'use strict';
 
@@ -44,6 +48,38 @@
   }
   function isAndroid() {
     return /android/i.test(navigator.userAgent);
+  }
+
+  // --- Anonimowy licznik instalacji -------------------------------------
+  // Tylko na produkcji: demo i lokalne testy nie zaśmiecają statystyk.
+  var STATS_URL =
+    'https://thmcpoehpycqfbgpdjyf.supabase.co/functions/v1/install-stats';
+  var acceptedSent = false;
+
+  function platform() {
+    if (isAndroid()) return 'android';
+    if (isIos()) return 'ios';
+    if (/windows|macintosh|linux/i.test(navigator.userAgent)) return 'desktop';
+    return 'other';
+  }
+  function sendStat(event, source) {
+    if (window.location.hostname !== 'motoservicestory.github.io') return;
+    try {
+      fetch(STATS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: event, platform: platform(), source: source }),
+        keepalive: true
+      }).catch(function () { /* statystyka nigdy nie blokuje instalacji */ });
+    } catch (e) { /* jak wyżej */ }
+  }
+  function sendAccepted(source) {
+    if (acceptedSent) return; // prompt + appinstalled = jedno zdarzenie
+    acceptedSent = true;
+    sendStat('install_accepted', source);
+  }
+  function boxSource(box) {
+    return (box && box.getAttribute('data-install-source')) || 'login';
   }
 
   function boxes() {
@@ -91,22 +127,38 @@
 
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
+    sendAccepted('standalone');
     markInstalled();
   });
 
   document.addEventListener('DOMContentLoaded', function () {
-    if (isStandalone()) { markInstalled(); return; }
+    if (isStandalone()) {
+      markInstalled();
+      // Uruchomienie zainstalowanej aplikacji: maks. raz dziennie
+      // z urządzenia (flaga z datą w localStorage, bez identyfikatora).
+      try {
+        var today = new Date().toISOString().slice(0, 10);
+        if (window.localStorage.getItem('mss-standalone-day') !== today) {
+          window.localStorage.setItem('mss-standalone-day', today);
+          sendStat('standalone_launch', 'standalone');
+        }
+      } catch (e) { /* brak localStorage: pomijamy statystykę */ }
+      return;
+    }
     boxes().forEach(function (box) {
       var btn = box.querySelector('[data-install-btn]');
       if (!btn) return;
       btn.addEventListener('click', function () {
+        sendStat('install_click', boxSource(box));
         if (!deferredPrompt) { showHelp(box); return; }
         var promptEvent = deferredPrompt;
         deferredPrompt = null;
         promptEvent.prompt();
         promptEvent.userChoice.then(function (choice) {
-          if (choice && choice.outcome === 'accepted') markInstalled();
-          else showHelp(box);
+          if (choice && choice.outcome === 'accepted') {
+            sendAccepted(boxSource(box));
+            markInstalled();
+          } else showHelp(box);
         }).catch(function () { showHelp(box); });
       });
     });

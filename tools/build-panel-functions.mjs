@@ -29,6 +29,7 @@ const FUNCTIONS = [
   'redeem-promo',
   'create-sticker-checkout',
   'public-history-by-code',
+  'install-stats',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)
