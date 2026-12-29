@@ -2634,3 +2634,373 @@ body.app #vehicleView button.menu-btn {
 }
 body.app .entry-title { font-size: calc(4.1 * var(--u)); font-weight: 650; }
 body.app .entry-meta { font-size: calc(3.25 * var(--u)); }
+
+/* ===== v27 2026-12-29: minimalizm =====
+   Kuba po v26: „Ok dalej to jest toporne, idźmy w minimalizm, wąskie
+   kafle, mogą być trochę większe odstępy, czcionka mała ale czytelna”.
+   Płynny układ v25 i logo w nagłówku z v26 zostają, ale forma schodzi
+   do minimum: wąskie kafle-wiersze zamiast wielkich bloków, większe
+   odstępy między nimi, mała czytelna czcionka, cienkie linie zamiast
+   grubych ramek i poświat, dużo czerni i oddechu. Złoto tylko jako
+   delikatny akcent (tekst, cienka kreska, strzałka) — koniec litych
+   złotych bloków. Kafle dalej wygodne do dotknięcia: ok. 48 px
+   wysokości w normalnym widoku telefonu. */
+
+/* Tło: czerń z ledwo widocznym brokatem, bez smugi połysku. */
+body {
+  background:
+    radial-gradient(120% 45% at 50% -12%, rgba(255, 232, 190, 0.045), transparent 60%),
+    radial-gradient(circle, rgba(255, 242, 214, 0.30) 0.8px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.20) 0.7px, transparent 1.4px),
+    radial-gradient(circle, rgba(232, 200, 126, 0.26) 1px, transparent 1.8px),
+    linear-gradient(180deg, #070707 0%, #030303 55%, #000000 100%);
+  background-size: auto, 97px 97px, 139px 139px, 181px 181px, auto;
+  background-position: 0 0, 12px 30px, 58px 8px, 30px 74px, 0 0;
+}
+
+/* Nagłówek marki: mniejsze logo, lekki wordmark, podpis wersalikami. */
+.brand-header { gap: calc(2.4 * var(--u)); margin: calc(0.4 * var(--u)) 0 calc(2.6 * var(--u)); }
+.brand-logo {
+  width: calc(10.5 * var(--u));
+  height: calc(10.5 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+  border-color: rgba(216, 179, 106, 0.20);
+  box-shadow: none;
+}
+.brand-header h1 {
+  font-size: calc(4.4 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+.brand-header .tagline {
+  font-size: calc(2.55 * var(--u));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f8776;
+  margin-top: calc(0.9 * var(--u));
+}
+
+/* Karta: prawie płaska czerń, jedna cienka linia, bez poświaty. */
+body.app .card {
+  padding: calc(4.2 * var(--u));
+  border-radius: calc(2.6 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 40%), #080808;
+  box-shadow: none;
+}
+body.app { font-size: calc(3.4 * var(--u)); }
+body:not(.app) { font-size: calc(3.4 * var(--u)); }
+body.app .screen-title {
+  font-size: calc(3.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #cfc7b4;
+  text-shadow: none;
+  margin: 0 0 calc(2.6 * var(--u));
+}
+body.app .muted { font-size: calc(3.05 * var(--u)); color: #a79e8c; }
+body.app label { font-size: calc(3.15 * var(--u)); font-weight: 500; color: #cfc7b4; }
+body.app .footer-links { font-size: calc(2.7 * var(--u)); }
+body.app .message { font-size: calc(3.05 * var(--u)); border-radius: calc(2 * var(--u)); box-shadow: none; }
+body.app .demo-banner { font-size: calc(2.7 * var(--u)); box-shadow: none; }
+body.app button.back-btn {
+  min-height: calc(10 * var(--u));
+  font-size: calc(3.2 * var(--u));
+  margin-bottom: calc(2.6 * var(--u));
+}
+
+/* Przyciski i pola: płaskie wiersze, cienka linia, mała czcionka. */
+body.app button, body.app .btn {
+  min-height: calc(11.5 * var(--u));
+  font-size: calc(3.5 * var(--u));
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  padding: calc(2 * var(--u)) calc(3.4 * var(--u));
+  border-radius: calc(2.2 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+}
+body.app button:hover, body.app .btn:hover { background: rgba(255, 255, 255, 0.055); }
+body.app button.primary {
+  border: 1px solid rgba(216, 179, 106, 0.55);
+  background: rgba(216, 179, 106, 0.10);
+  color: #f0d9a8;
+  box-shadow: none;
+}
+body.app button.primary:hover { background: rgba(216, 179, 106, 0.16); }
+body.app input, body.app select, body.app textarea {
+  min-height: calc(11.5 * var(--u));
+  font-size: max(16px, calc(3.5 * var(--u)));
+  padding: calc(2 * var(--u)) calc(3.2 * var(--u));
+  border-radius: calc(2.2 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+}
+body.app input:focus, body.app select:focus, body.app textarea:focus {
+  border-color: rgba(216, 179, 106, 0.65);
+  box-shadow: none;
+}
+
+/* Kafle menu: wąskie wiersze, większe odstępy, złoto tylko w akcencie. */
+body.app .card.screen .menu-list {
+  grid-auto-rows: minmax(calc(12 * var(--u)), calc(14.5 * var(--u)));
+  align-content: space-evenly;
+  gap: calc(5 * var(--u)) calc(4 * var(--u));
+  margin-top: calc(2.6 * var(--u));
+}
+body.app .card.screen button.menu-btn,
+body.app #screen-vehicleMenu button.menu-btn,
+body.app #screen-account button.menu-btn,
+body.app #screen-vehicleMore button.menu-btn,
+body.app #screen-home .menu-list button.menu-btn {
+  min-height: calc(12 * var(--u));
+  font-size: calc(3.55 * var(--u));
+  font-weight: 550;
+  padding: calc(2 * var(--u)) calc(3.6 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+}
+body.app .card.screen button.menu-btn .menu-sub {
+  font-size: calc(2.85 * var(--u));
+  font-weight: 400;
+  color: #9c9482;
+  margin-top: calc(0.5 * var(--u));
+}
+body.app .card.screen button.menu-btn .menu-arrow {
+  font-size: calc(4.2 * var(--u));
+  color: rgba(216, 179, 106, 0.75);
+}
+body.app button.menu-btn::after { opacity: 0.35; }
+body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+  min-height: calc(11.5 * var(--u));
+  font-size: calc(2.8 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: calc(1.8 * var(--u)) calc(0.8 * var(--u));
+}
+/* Aktywna zakładka HISTORIA: ciemny wiersz, złoty tekst i kreska. */
+body.app #screen-vehicleMenu .menu-list > button:nth-child(1),
+body.app button.menu-btn[aria-pressed="true"],
+body.app .segmented button[aria-pressed="true"] {
+  border-color: rgba(216, 179, 106, 0.55);
+  background: rgba(216, 179, 106, 0.10);
+  color: #f0d9a8;
+  box-shadow: none;
+}
+body.app #screen-vehicleMenu .screen-title {
+  font-size: calc(4.8 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #f6f2e9;
+}
+body.app #screen-vehicleMenu #vehicleMeta,
+body.app #screen-vehicleMenu #entryCountMenu { font-size: calc(3.1 * var(--u)); color: #a79e8c; }
+
+/* Start: pojazdy jako lekkie wiersze, menu rozłożone z oddechem,
+   Premium na samym dole. */
+body.app #screen-home { padding: calc(4.2 * var(--u)); }
+body.app #screen-home .screen-title { font-size: calc(3.5 * var(--u)); margin-bottom: calc(2.8 * var(--u)); }
+body.app #screen-home .vehicle-list { gap: calc(4.4 * var(--u)); justify-content: space-evenly; }
+body.app #screen-home button.vehicle-btn {
+  min-height: calc(14.5 * var(--u));
+  max-height: calc(17.5 * var(--u));
+  padding: calc(2.6 * var(--u)) calc(3.6 * var(--u)) calc(2.6 * var(--u)) calc(4.6 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+body.app #screen-home button.vehicle-btn:hover { background: rgba(255, 255, 255, 0.055); }
+body.app #screen-home button.vehicle-btn::before { width: 2px; opacity: 0.8; }
+body.app #screen-home button.vehicle-btn::after { opacity: 0.35; }
+body.app #screen-home button.vehicle-btn .vehicle-name {
+  font-size: calc(4.3 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+body.app #screen-home button.vehicle-btn .vehicle-meta {
+  font-size: calc(2.95 * var(--u));
+  color: #a79e8c;
+  margin-top: calc(0.7 * var(--u));
+}
+body.app #screen-home button.vehicle-btn .vehicle-warn { font-size: calc(2.85 * var(--u)); }
+body.app #screen-home button.vehicle-btn .menu-arrow { font-size: calc(4.6 * var(--u)); color: rgba(216, 179, 106, 0.75); }
+body.app #screen-home .menu-list {
+  gap: calc(4.4 * var(--u));
+  margin-top: calc(4.4 * var(--u));
+  justify-content: space-between;
+}
+body.app #screen-home .menu-list button.menu-btn {
+  flex: 0 1 auto;
+  height: calc(12.5 * var(--u));
+  max-height: calc(14.5 * var(--u));
+}
+body.app #screen-home button.scan-vehicle-tile {
+  min-height: calc(12.5 * var(--u));
+  max-height: calc(14.5 * var(--u));
+}
+body.app #screen-home .menu-list button.menu-btn.premium-cta {
+  min-height: calc(12.5 * var(--u));
+  max-height: calc(15 * var(--u));
+}
+
+/* Skanuj pojazd i Premium: ciemne wiersze ze złotym akcentem,
+   dalej pierwsze, co widać, ale bez litego złotego bloku. */
+body.app button.scan-vehicle-tile,
+body.app button.menu-btn.premium-cta {
+  border: 1px solid rgba(216, 179, 106, 0.55);
+  background: rgba(216, 179, 106, 0.09);
+  color: #f0d9a8;
+  box-shadow: none;
+}
+body.app button.scan-vehicle-tile:hover,
+body.app button.menu-btn.premium-cta:hover { background: rgba(216, 179, 106, 0.15); }
+body.app button.menu-btn.premium-cta .menu-sub { color: #b3a888; font-weight: 400; }
+body.app button.menu-btn.premium-cta .menu-arrow { color: rgba(216, 179, 106, 0.85); }
+body.app button.menu-btn.premium-cta.is-active {
+  border: 1px solid rgba(216, 179, 106, 0.40);
+  background: rgba(216, 179, 106, 0.06);
+  color: #f0d9a8;
+  box-shadow: none;
+}
+body.app button.menu-btn.premium-cta.is-active .menu-sub { color: #a79e8c; }
+body.app button.menu-btn.premium-cta.is-active .menu-arrow { color: rgba(216, 179, 106, 0.75); }
+#planStatus.plan-status-active {
+  font-size: calc(3.4 * var(--u));
+  font-weight: 600;
+  border: 1px solid rgba(216, 179, 106, 0.45);
+  border-radius: calc(2.2 * var(--u));
+  background: rgba(216, 179, 106, 0.07);
+}
+
+/* Logowanie + skanowanie: lekkie wiersze, dużo oddechu. */
+body.app #codeEntryView, body.app #loginView { padding: calc(4.2 * var(--u)); }
+body.app #loginView h2 {
+  font-size: calc(3.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #cfc7b4;
+  margin: 0 0 calc(2.6 * var(--u));
+}
+body.app button.scan-vehicle-tile {
+  min-height: calc(13 * var(--u));
+  max-height: calc(15.5 * var(--u));
+  padding: calc(2.4 * var(--u)) calc(3.6 * var(--u));
+  margin-bottom: calc(3 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+}
+body.app .scan-tile-title { font-size: calc(4.1 * var(--u)); font-weight: 600; letter-spacing: 0.01em; }
+body.app #screen-home button.scan-vehicle-tile .scan-tile-title { font-size: calc(3.9 * var(--u)); }
+body.app .scan-tile-sub,
+body.app #screen-home button.scan-vehicle-tile .scan-tile-sub {
+  font-size: calc(2.9 * var(--u));
+  font-weight: 400;
+  color: #b3a888;
+}
+body.app .scan-tile-arrow { font-size: calc(4.6 * var(--u)); color: rgba(216, 179, 106, 0.85); }
+body.app #loginView button, body.app #codeEntryView button.primary {
+  min-height: calc(11.5 * var(--u));
+  max-height: calc(13.5 * var(--u));
+  font-size: calc(3.5 * var(--u));
+  margin-top: calc(2.6 * var(--u));
+}
+body.app #loginView .checkbox-row { font-size: calc(3.05 * var(--u)); color: #a79e8c; margin: calc(2.6 * var(--u)) 0; }
+body.app #codeEntryView .muted { font-size: calc(2.9 * var(--u)); margin-top: calc(2 * var(--u)); }
+
+/* Premium, kod pojazdu, historia, widok publiczny: ta sama lekkość. */
+body.app #screen-premium, body.app #screen-qr { padding: calc(4.2 * var(--u)); }
+body.app #screen-premium .screen-title, body.app #screen-qr .screen-title { font-size: calc(3.5 * var(--u)); }
+body.app #screen-premium .plan-box,
+body.app #screen-premium .promo-box {
+  padding: calc(3 * var(--u)) calc(3.4 * var(--u));
+  margin-top: calc(2.6 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: none;
+}
+body.app #screen-premium .plan-box:last-of-type { border-color: rgba(216, 179, 106, 0.40); }
+body.app #screen-premium .plan-box .plan-name { font-size: calc(3.6 * var(--u)); font-weight: 600; }
+body.app #screen-premium .plan-box .plan-points { font-size: calc(3.05 * var(--u)); color: #a79e8c; }
+body.app #screen-premium > button {
+  min-height: calc(11.5 * var(--u));
+  max-height: calc(13.5 * var(--u));
+  font-size: calc(3.5 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+body.app #screen-premium .promo-row input,
+body.app #screen-premium .promo-row button { min-height: calc(11.5 * var(--u)); }
+body.app #screen-qr .vehicle-code {
+  font-size: calc(6.2 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: calc(2.2 * var(--u));
+  margin-top: calc(2.6 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.40);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(255, 255, 255, 0.025);
+  text-shadow: none;
+  box-shadow: none;
+}
+body.app #screen-qr button {
+  min-height: calc(11 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  margin-top: calc(2.2 * var(--u));
+}
+body.app #screen-qr .qr-box canvas {
+  width: calc(32 * var(--u)) !important;
+  height: calc(32 * var(--u)) !important;
+}
+body.app #screen-qr .qr-options { gap: calc(2.2 * var(--u)); }
+body.app #screen-qr p.muted, body.app #screen-qr > p.muted { font-size: calc(2.9 * var(--u)); }
+body.app #vehicleView .menu-list { gap: calc(4.4 * var(--u)); margin-top: calc(2.6 * var(--u)); }
+body.app #vehicleView button.menu-btn {
+  min-height: calc(12 * var(--u));
+  font-size: calc(3.55 * var(--u));
+  font-weight: 550;
+  padding: calc(2 * var(--u)) calc(3.6 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+}
+body.app .entry-title { font-size: calc(3.7 * var(--u)); font-weight: 600; }
+body.app .entry-meta { font-size: calc(3.05 * var(--u)); color: #a79e8c; }
+body.app .entry::after { opacity: 0.4; box-shadow: none; }
+body.app .badge-author { border-color: rgba(216, 179, 106, 0.35); box-shadow: none; }
+
+/* v27 poprawka po screenshotach: podpis pod logo w jednej linii,
+   strzałka kafla skanowania widoczna, menu rozłożone do dołu karty,
+   kod pojazdu bez scrollbara, baner demo też minimalistyczny. */
+.brand-header .tagline {
+  font-size: calc(2.35 * var(--u));
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+body.app #screen-home button.scan-vehicle-tile .menu-arrow { color: rgba(216, 179, 106, 0.85); }
+body.app .card.screen .menu-list { align-content: space-between; }
+body.app #screen-home .menu-list button.menu-btn { height: auto; }
+body.app .demo-banner {
+  background: rgba(216, 179, 106, 0.07);
+  border: 1px solid rgba(216, 179, 106, 0.30);
+  color: #d9cdb2;
+  border-radius: calc(2.2 * var(--u));
+}
+body.app #screen-qr .qr-box canvas {
+  width: calc(29 * var(--u)) !important;
+  height: calc(29 * var(--u)) !important;
+}
+body.app #screen-qr button { min-height: calc(10.5 * var(--u)); margin-top: calc(1.9 * var(--u)); }
+.brand-header .tagline { font-size: calc(2.15 * var(--u)); letter-spacing: 0.06em; }
+body.app #screen-vehicleMenu .menu-list,
+body.app #screen-account .menu-list,
+body.app #screen-vehicleMore .menu-list {
+  align-content: space-between;
+  gap: calc(5 * var(--u)) calc(4 * var(--u));
+}
+.brand-header .tagline { font-size: calc(1.92 * var(--u)); letter-spacing: 0.045em; }
+body.app .brand-header .tagline { font-size: calc(2.3 * var(--u)); letter-spacing: 0.08em; }

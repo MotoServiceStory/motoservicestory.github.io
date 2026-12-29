@@ -7,7 +7,7 @@
    offline), HTML/CSS/JS network-first, ikony cache-first. */
 'use strict';
 
-var CACHE_VERSION = 'mss-pwa-v26';
+var CACHE_VERSION = 'mss-pwa-v27';
 var PRECACHE = [
   './',
   'index.html',
