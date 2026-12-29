@@ -3004,3 +3004,230 @@ body.app #screen-vehicleMore .menu-list {
 }
 .brand-header .tagline { font-size: calc(1.92 * var(--u)); letter-spacing: 0.045em; }
 body.app .brand-header .tagline { font-size: calc(2.3 * var(--u)); letter-spacing: 0.08em; }
+
+/* ===== v28 2026-12-29: minimalizm, dalsze zwężenie =====
+   Kuba po v27: „Ok jest wężej ale może być jeszcze bardziej.
+   Odstępy za duże. Moje pojazdy w osobnej tabeli”.
+   Kafle jeszcze niższe, odstępy między nimi mniejsze, a pojazdy
+   na starcie to osobna tabela wierszy oddzielona od menu. Płynny
+   układ v25 i minimalizm v27 zostają: karta wypełnia ekran,
+   Premium na dole, złoto tylko w akcentach. Wolne miejsce na
+   starcie zbiera się nad Premium, nie między każdym kaflem. */
+
+/* Ogólnie: niższe przyciski i pola, mniejsze odstępy. */
+body.app button, body.app .btn {
+  min-height: calc(10.5 * var(--u));
+  font-size: calc(3.35 * var(--u));
+  padding: calc(1.7 * var(--u)) calc(3.2 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app input, body.app select, body.app textarea {
+  min-height: calc(10.5 * var(--u));
+  padding: calc(1.7 * var(--u)) calc(3 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app button.back-btn { min-height: calc(9 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+body.app .card { padding: calc(3.8 * var(--u)); }
+body.app .screen-title { margin-bottom: calc(2 * var(--u)); }
+
+/* Kafle menu: jeszcze węższe wiersze, odstępy wyraźnie mniejsze.
+   Menu grupuje się w górnej części karty, Premium trzyma dół. */
+body.app .card.screen .menu-list {
+  grid-auto-rows: minmax(calc(10.5 * var(--u)), calc(12 * var(--u)));
+  align-content: start;
+  gap: calc(2.2 * var(--u)) calc(3 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+body.app .card.screen button.menu-btn,
+body.app #screen-vehicleMenu button.menu-btn,
+body.app #screen-account button.menu-btn,
+body.app #screen-vehicleMore button.menu-btn,
+body.app #screen-home .menu-list button.menu-btn {
+  min-height: calc(10.5 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  padding: calc(1.7 * var(--u)) calc(3.4 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app .card.screen button.menu-btn .menu-sub { font-size: calc(2.75 * var(--u)); }
+body.app .card.screen button.menu-btn .menu-arrow { font-size: calc(3.9 * var(--u)); }
+body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+  min-height: calc(10.5 * var(--u));
+  font-size: calc(2.7 * var(--u));
+  padding: calc(1.6 * var(--u)) calc(0.7 * var(--u));
+}
+body.app #screen-vehicleMenu .menu-list,
+body.app #screen-account .menu-list,
+body.app #screen-vehicleMore .menu-list {
+  align-content: start;
+  gap: calc(2.2 * var(--u)) calc(3 * var(--u));
+}
+/* Ostatni szeroki kafel menu (Premium / Więcej) trzyma dół karty,
+   więc grupa kafli jest zwarta, a dół ekranu nie jest pusty. */
+body.app #screen-account .menu-list > button:last-child,
+body.app #screen-vehicleMenu .menu-list > button:last-child { margin-top: auto; }
+
+/* Start: „Moje pojazdy” jako osobna tabela. */
+body.app #screen-home { padding: calc(3.8 * var(--u)); }
+body.app #screen-home .screen-title { margin-bottom: calc(2.2 * var(--u)); }
+body.app #screen-home .vehicle-table {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: calc(2 * var(--u));
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+body.app #screen-home .vehicle-table-head {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(3 * var(--u));
+  padding: calc(1.8 * var(--u)) calc(3.4 * var(--u));
+  font-size: calc(2.55 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f8776;
+  border-bottom: 1px solid rgba(216, 179, 106, 0.30);
+  background: rgba(216, 179, 106, 0.04);
+}
+body.app #screen-home .vehicle-list {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  justify-content: flex-start;
+}
+body.app #screen-home button.vehicle-btn {
+  flex: 0 0 auto;
+  min-height: calc(12.5 * var(--u));
+  max-height: none;
+  padding: calc(2 * var(--u)) calc(3.4 * var(--u));
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.app #screen-home button.vehicle-btn:last-child { border-bottom: 0; }
+body.app #screen-home button.vehicle-btn:hover { background: rgba(255, 255, 255, 0.045); }
+body.app #screen-home button.vehicle-btn::before { display: none; }
+body.app #screen-home button.vehicle-btn::after { display: none; }
+body.app #screen-home button.vehicle-btn .vehicle-name { font-size: calc(3.95 * var(--u)); }
+body.app #screen-home button.vehicle-btn .vehicle-meta { font-size: calc(2.8 * var(--u)); margin-top: calc(0.5 * var(--u)); }
+body.app #screen-home button.vehicle-btn .vehicle-warn { font-size: calc(2.7 * var(--u)); }
+body.app #screen-home button.vehicle-btn .menu-arrow { font-size: calc(4 * var(--u)); }
+body.app #screen-home .vehicle-list > p.muted {
+  padding: calc(3 * var(--u)) calc(3.4 * var(--u));
+  margin: 0;
+}
+
+/* Menu pod tabelą: zwarte wiersze, Premium na samym dole. */
+body.app #screen-home .menu-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: calc(2.2 * var(--u));
+  margin-top: calc(3.2 * var(--u));
+}
+body.app #screen-home .menu-list button.menu-btn {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: calc(11 * var(--u));
+  max-height: none;
+}
+body.app #screen-home button.scan-vehicle-tile {
+  min-height: calc(11 * var(--u));
+  max-height: none;
+  margin-bottom: 0;
+}
+body.app #screen-home .menu-list button.menu-btn.premium-cta {
+  min-height: calc(11 * var(--u));
+  max-height: none;
+  margin-top: auto;
+}
+body.app #screen-home button.scan-vehicle-tile .scan-tile-title { font-size: calc(3.7 * var(--u)); }
+body.app #screen-home button.scan-vehicle-tile .scan-tile-sub { font-size: calc(2.75 * var(--u)); }
+
+/* Logowanie, Premium, kod pojazdu: ta sama zwartość. */
+body.app #codeEntryView, body.app #loginView { padding: calc(3.8 * var(--u)); }
+body.app button.scan-vehicle-tile {
+  min-height: calc(12 * var(--u));
+  max-height: none;
+  padding: calc(2 * var(--u)) calc(3.4 * var(--u));
+  margin-bottom: calc(2.4 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app .scan-tile-title { font-size: calc(3.9 * var(--u)); }
+body.app .scan-tile-sub { font-size: calc(2.75 * var(--u)); }
+body.app #loginView button, body.app #codeEntryView button.primary {
+  min-height: calc(10.5 * var(--u));
+  max-height: none;
+  font-size: calc(3.35 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+body.app #loginView .checkbox-row { margin: calc(2 * var(--u)) 0; }
+body.app #screen-premium, body.app #screen-qr { padding: calc(3.8 * var(--u)); }
+body.app #screen-premium .plan-box,
+body.app #screen-premium .promo-box {
+  padding: calc(2.6 * var(--u)) calc(3.2 * var(--u));
+  margin-top: calc(2 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app #screen-premium > button {
+  min-height: calc(10.5 * var(--u));
+  max-height: none;
+  font-size: calc(3.35 * var(--u));
+  margin-top: calc(2.4 * var(--u));
+}
+body.app #screen-premium .promo-row input,
+body.app #screen-premium .promo-row button { min-height: calc(10.5 * var(--u)); }
+body.app #screen-qr .vehicle-code {
+  font-size: calc(5.8 * var(--u));
+  padding: calc(1.9 * var(--u));
+  margin-top: calc(2 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+body.app #screen-qr button {
+  min-height: calc(10 * var(--u));
+  font-size: calc(3.3 * var(--u));
+  margin-top: calc(1.7 * var(--u));
+}
+body.app #screen-qr .qr-options { gap: calc(1.8 * var(--u)); }
+body.app #vehicleView .menu-list { gap: calc(2.2 * var(--u)); margin-top: calc(2 * var(--u)); }
+body.app #vehicleView button.menu-btn {
+  min-height: calc(10.5 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  padding: calc(1.7 * var(--u)) calc(3.4 * var(--u));
+  border-radius: calc(2 * var(--u));
+}
+
+/* v28 poprawka po screenshotach: wąskie kafle i małe odstępy nie
+   rozciągają się na całą wysokość karty — karta jest zwarta i
+   wyśrodkowana w pionie, Premium na dole karty. Przyciski
+   logowania i Premium też wąskie, bez rozciągania flexem. */
+body.app #screen-home,
+body.app #screen-account,
+body.app #screen-vehicleMenu,
+body.app #screen-vehicleMore {
+  flex: 0 1 auto;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+body.app #screen-home .menu-list { flex: 0 0 auto; }
+body.app #screen-home .menu-list button.menu-btn.premium-cta { margin-top: calc(2.2 * var(--u)); }
+body.app #screen-account .menu-list > button:last-child,
+body.app #screen-vehicleMenu .menu-list > button:last-child { margin-top: 0; }
+body.app #codeEntryView { flex: 0 1 auto; margin-top: auto; }
+body.app #loginView { flex: 0 1 auto; margin-bottom: auto; }
+body.app button.scan-vehicle-tile { flex: 0 0 auto; }
+body.app #loginView button, body.app #codeEntryView button.primary { flex: 0 0 auto; }
+body.app #screen-premium > button { flex: 0 0 auto; }
+body.app #screen-premium > button.back-btn,
+body.app #screen-qr > button.back-btn {
+  min-height: calc(9 * var(--u));
+  max-height: none;
+  margin-top: 0;
+  margin-bottom: calc(2 * var(--u));
+}
+body.app #screen-premium { flex: 0 1 auto; margin-top: auto; margin-bottom: auto; }
