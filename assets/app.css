@@ -1580,3 +1580,107 @@ button.scan-vehicle-tile { min-height: 78px; padding: 14px 18px; }
 body.app { max-width: 560px; }
 body { touch-action: manipulation; }
 input, select, textarea { font-size: max(16px, 1em); }
+
+/* ===== v23 2026-12-29: mniejsza skala + widoczne Premium =====
+   Kuba po v22: „Teraz za duże. Do tego zniknęło mi premium”.
+   Premium na koncie jest (kod testera, do 29.12.2027), ale przy
+   dużej skali kafel na samym dole startu wypadał poza ekran,
+   a body overflow:hidden ucinał go bez możliwości przewinięcia.
+   Do tego w Koncie kafel zawsze pokazywał cenę zakupu, jakby
+   Premium nie było. Teraz: skala wyraźnie mniejsza (proporcje
+   360x780), ekran przewijalny zamiast ucinania, a status
+   „★ Premium aktywne” wyraźny na starcie, w Koncie i na
+   ekranie Premium. Styl premium bez zmian. */
+body.app { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+body.app h1 { font-size: 24px; }
+body.app .tagline { font-size: 13.5px; margin-bottom: 10px; }
+main > .card.screen { overflow-y: auto; }
+.footer-links { font-size: 12.5px; padding-top: 8px; }
+
+#screen-home { padding: 14px; }
+#screen-home .screen-title { font-size: 20px; margin-bottom: 8px; }
+#screen-home .vehicle-list { gap: 8px; }
+#screen-home button.vehicle-btn { min-height: 88px; padding: 12px 16px 12px 20px; }
+#screen-home button.vehicle-btn .vehicle-name { font-size: 21px; }
+#screen-home button.vehicle-btn .vehicle-meta { font-size: 13.5px; margin-top: 3px; }
+#screen-home button.vehicle-btn .menu-arrow { font-size: 26px; }
+#screen-home .menu-list { gap: 8px; margin-top: 10px; }
+#screen-home .menu-list button.menu-btn {
+  height: 58px; min-height: 58px; font-size: 17px; padding: 10px 14px;
+}
+#screen-home .menu-list button.menu-btn .menu-sub { font-size: 12.5px; }
+#screen-home .menu-list button.menu-btn .menu-arrow { font-size: 24px; }
+#screen-home button.scan-vehicle-tile { min-height: 58px; }
+#screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 20px; }
+#screen-home .menu-list button.menu-btn.premium-cta { height: auto; min-height: 64px; }
+
+/* Aktywne Premium ma być widać od razu: złoty tytuł, mocniejsza
+   złota ramka i poświata, ciemne tło z połyskiem. */
+button.menu-btn.premium-cta.is-active {
+  border: 1.5px solid #d8b36a;
+  background: linear-gradient(180deg, #2a2110 0%, #171204 55%, #0d0a02 100%);
+  color: #f0d9a8;
+  box-shadow: 0 0 22px rgba(216, 179, 106, 0.45), inset 0 1px 0 rgba(240, 217, 168, 0.35);
+}
+button.menu-btn.premium-cta.is-active .menu-sub { color: #e8dcc0; }
+#planStatus.plan-status-active {
+  color: #f0d9a8; font-weight: 700; font-size: 16px;
+  border: 1.5px solid #d8b36a; border-radius: 12px;
+  padding: 10px 12px; background: rgba(216, 179, 106, 0.10);
+}
+
+/* Menu pojazdu i Konto w tej samej zwartej skali. */
+#screen-vehicleMenu, #screen-account { padding: 14px; }
+#screen-vehicleMenu .screen-title { font-size: 23px; }
+#screen-vehicleMenu .menu-list, #screen-account .menu-list { gap: 8px; margin-top: 10px; }
+#screen-vehicleMenu button.menu-btn, #screen-account button.menu-btn {
+  height: 60px; min-height: 60px; font-size: 17px; padding: 10px 14px;
+}
+#screen-account button.menu-btn.premium-cta { height: auto; min-height: 64px; }
+
+/* Logowanie: mniejszy kafel skanowania i przyciski. */
+button.scan-vehicle-tile { min-height: 68px; padding: 12px 16px; }
+.scan-tile-title { font-size: 21px; }
+#loginView button, #codeEntryView button.primary { min-height: 52px; font-size: 16.5px; }
+
+/* Niskie ekrany: jeszcze zwarciej, Premium zawsze w kadrze. */
+@media (max-height: 860px) {
+  body.app h1 { font-size: 22px; }
+  body.app .tagline { font-size: 13px; margin-bottom: 8px; }
+  #screen-home button.vehicle-btn { min-height: 80px; }
+  #screen-home button.vehicle-btn .vehicle-name { font-size: 20px; }
+  #screen-home .menu-list button.menu-btn { height: 54px; min-height: 54px; }
+  #screen-home button.scan-vehicle-tile { min-height: 54px; }
+  #screen-home .menu-list button.menu-btn.premium-cta { min-height: 60px; }
+  #screen-vehicleMenu button.menu-btn, #screen-account button.menu-btn {
+    height: 56px; min-height: 56px;
+  }
+}
+
+/* Szeroki widok: normalna skala, nie giganty. */
+@media (min-width: 700px) {
+  body.app { padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
+  body.app h1 { font-size: 30px; }
+  body.app .tagline { font-size: 16px; margin-bottom: 12px; }
+  body.app .card { padding: 18px; }
+  body.app .screen-title { font-size: 24px; }
+  body.app button, body.app .btn { min-height: 56px; font-size: 18px; }
+  body.app input, body.app select, body.app textarea { min-height: 56px; font-size: 18px; }
+  body.app button.menu-btn { height: 64px; min-height: 64px; font-size: 19px; }
+  body.app #screen-home { padding: 18px; }
+  body.app #screen-home .screen-title { font-size: 22px; }
+  body.app #screen-home .menu-list button.menu-btn { height: 60px; min-height: 60px; font-size: 18px; }
+  body.app #screen-home .menu-list button.menu-btn.premium-cta { height: auto; min-height: 66px; }
+  body.app #screen-home button.vehicle-btn { min-height: 104px; }
+  body.app #screen-home button.vehicle-btn .vehicle-name { font-size: 26px; }
+  body.app #screen-home button.vehicle-btn .vehicle-meta { font-size: 15px; }
+  body.app #screen-home button.scan-vehicle-tile { min-height: 60px; }
+  body.app #screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 21px; }
+  body.app #screen-vehicleMenu .screen-title { font-size: 27px; }
+  body.app #screen-vehicleMenu button.menu-btn,
+  body.app #screen-account button.menu-btn { height: 62px; min-height: 62px; font-size: 18px; }
+  body.app button.scan-vehicle-tile { min-height: 72px; }
+  body.app .scan-tile-title { font-size: 23px; }
+  body.app #loginView button, body.app #codeEntryView button.primary { min-height: 56px; font-size: 18px; }
+  body.app .footer-links { font-size: 13.5px; }
+}

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=22">
+<link rel="stylesheet" href="assets/app.css?v=23">
 </head>
 <body class="app">
 
@@ -113,7 +113,7 @@
     <nav class="menu-list" aria-label="Opcje konta">
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn menu-wide" data-go="premium"><span class="menu-label">Premium · 24,99 zł/rok</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" id="accountPremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="accountPremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="accountPremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
@@ -385,7 +385,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=22"></script>
+<script src="assets/pwa.js?v=23"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <div class="mechanic-name" id="mechanicVehicleName"></div>
@@ -396,9 +396,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=22"></script>
-<script src="assets/code-scanner.js?v=22"></script>
-<script src="assets/qrcode.js?v=22"></script>
+<script src="assets/logic.js?v=23"></script>
+<script src="assets/code-scanner.js?v=23"></script>
+<script src="assets/qrcode.js?v=23"></script>
 <script>
 'use strict';
 
@@ -729,12 +729,26 @@ function renderPlan() {
   if (homeBtn) {
     homeBtn.classList.toggle('is-active', premium);
     $('homePremiumTitle').textContent = premium
-      ? 'Premium aktywne'
+      ? '★ Premium aktywne'
       : 'Premium · 24,99 zł/rok';
     $('homePremiumSub').textContent = premium
       ? L.planLabel(profile) + ' · pojazdy i wpisy bez limitu'
       : 'Pojazdy i wpisy bez limitu · PT/OC/AC · PDF';
   }
+  var accountBtn = $('accountPremiumBtn');
+  if (accountBtn) {
+    accountBtn.classList.toggle('is-active', premium);
+    $('accountPremiumTitle').textContent = premium
+      ? '★ Premium aktywne'
+      : 'Premium · 24,99 zł/rok';
+    $('accountPremiumSub').textContent = premium
+      ? L.planLabel(profile) + ' · pojazdy i wpisy bez limitu'
+      : 'Pojazdy i wpisy bez limitu · PT/OC/AC · PDF';
+  }
+  /* Ekran Premium: status na wierzchu, zakup roczny znika,
+     gdy Premium już działa (zostaje opcja „na zawsze”). */
+  $('planStatus').classList.toggle('plan-status-active', premium);
+  $('buyPremiumBtn').classList.toggle('hidden', premium);
 }
 
 function handlePaymentReturn() {
