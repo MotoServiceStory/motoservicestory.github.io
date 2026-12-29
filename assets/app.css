@@ -986,3 +986,88 @@ button.vehicle-btn .menu-arrow { color: #8fd0ff; }
 /* v13 korekta: treść kafla pojazdu nie może być ucinana przy zawijaniu nazwy/meta */
 button.vehicle-btn { height: auto; min-height: 132px; }
 button.vehicle-btn .vehicle-name { font-size: 26px; }
+
+/* ===== v14 2026-12-29: naprawa uciekania treści poza prawą krawędź =====
+   Przyczyna: aplikacja miała sztywną kolumnę body max-width:560px
+   wyśrodkowaną margin-inline:auto. Na telefonie Kuby układ zachowuje się
+   jak przy szerokim viewportcie (ok. 945 CSS px), więc treść była wąską
+   kolumną na środku, a po powiększeniu/przesunięciu widoku uciekała
+   poza prawą krawędź i zostawała sama siatka tła. Dodatkowo siatki
+   1fr bez minmax(0,1fr) i flex-itemy bez min-width:0 mogły wymuszać
+   minimalną szerokość treści większą niż ekran.
+   Naprawa: aplikacja wypełnia dostępną szerokość, wszystkie kolumny
+   i flex-itemy mogą się ściskać, a poziome przepełnienie jest odcinane. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+body.app {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+body > *, main, main > *, .card, .card > *,
+.vehicle-list, .menu-list, .install-row, .code-entry-row,
+.btn-row, .segmented, .entry, .deadline-row {
+  min-width: 0;
+  max-width: 100%;
+}
+main, .card, #loginView, #codeEntryView, #errorView,
+#screen-home, #screen-vehicleMenu, #screen-account, #screen-vehicleMore {
+  width: 100%;
+}
+.menu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#screen-vehicleMenu .menu-list,
+#vehicleView .menu-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.code-entry-row { grid-template-columns: minmax(0, 1fr) auto; }
+.deadline-row { grid-template-columns: 52px minmax(0, 1fr); }
+button, .btn, input, select, textarea, img, canvas, video {
+  min-width: 0;
+  max-width: 100%;
+}
+button .menu-label, button .menu-sub,
+button.vehicle-btn > span:first-child,
+.entry-title, .entry-meta, .entry-note,
+.vehicle-name, .vehicle-meta, .vehicle-warn,
+.footer-links, .qr-link, .message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+button.vehicle-btn > span:first-child { flex: 1 1 auto; }
+.mechanic-overlay, .scanner-overlay {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Szeroki viewport telefonu (tryb desktop / duży zoom systemowy):
+   treść ma wypełniać ekran i być czytelna, a nie wisieć jako wąska
+   kolumna 560px na środku siatki. */
+@media (min-width: 700px) {
+  body.app { padding: 28px 28px calc(28px + env(safe-area-inset-bottom)); }
+  body.app h1 { font-size: 46px; }
+  body.app .tagline { font-size: 24px; margin-bottom: 26px; }
+  body.app .card { padding: 30px; border-radius: 24px; }
+  body.app .screen-title { font-size: 36px; }
+  body.app button, body.app .btn { min-height: 88px; font-size: 24px; }
+  body.app input, body.app select, body.app textarea { min-height: 88px; font-size: 24px; }
+  body.app button.menu-btn { height: 118px; min-height: 118px; font-size: 28px; }
+  body.app #screen-home .menu-list button.menu-btn { height: 112px; min-height: 112px; }
+  body.app button.vehicle-btn { min-height: 190px; }
+  body.app button.vehicle-btn .vehicle-name { font-size: 40px; }
+  body.app button.vehicle-btn .vehicle-meta { font-size: 22px; }
+  body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+  body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+    height: 92px;
+    min-height: 92px;
+    font-size: 22px;
+  }
+  body.app .entry-title { font-size: 27px; }
+  body.app .entry-meta { font-size: 21px; }
+  body.app .footer-links { font-size: 18px; }
+}
+/* Karty logowania/kodu nie mogą kurczyć się poniżej treści
+   (komunikat błędu nachodził na kartę kodu w 390x844). */
+#loginView, #codeEntryView { flex: 0 0 auto; min-height: fit-content; }
