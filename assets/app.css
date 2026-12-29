@@ -1468,3 +1468,120 @@ button.scan-vehicle-tile::after { display: none; }
   border-radius: 8px;
   box-shadow: 0 0 18px rgba(216, 179, 106, 0.45);
 }
+
+/* ===== v21 2026-12-29: korekta wielkości po screenshocie Kuby =====
+   Kuba: „Cos sie stalo z wielkością”. Na jego telefonie ekran główny
+   był za duży: ogromne kafle, wielki tekst, a kafel Premium ucięty
+   na dole („PT/OC/AC · PDF” przecięte). Przyczyny: (1) kafle menu
+   miały stałą wysokość 80px i overflow:hidden, więc dwuwierszowy
+   podpis Premium nie mieścił się w kaflu; (2) po dodaniu kafli
+   Skanuj pojazd i Premium całość przestała mieścić się na jednym
+   ekranie; (3) reguły szerokiego viewportu z v14 (od 700px) robiły
+   typografię i kafle gigantyczne. Teraz: start zwarty, ale nadal
+   duży i czytelny, Premium rośnie do treści i nigdy nie jest ucinany,
+   szeroki widok ma normalną skalę, a niskie ekrany dostają jeszcze
+   zwartszy układ. Styl premium (czerń w połysku, brokat, złoto) bez zmian. */
+
+/* Start: jeden pojazd + Skanuj + Dodaj + Konto + Premium na dole
+   mieszczą się w całości na jednym ekranie, nic nie jest ucięte. */
+#screen-home { padding: 16px; }
+#screen-home .screen-title { font-size: 22px; margin-bottom: 10px; }
+#screen-home .vehicle-list { gap: 10px; }
+#screen-home button.vehicle-btn {
+  min-height: 104px;
+  padding: 16px 18px 16px 24px;
+}
+#screen-home button.vehicle-btn .vehicle-name { font-size: 24px; }
+#screen-home button.vehicle-btn .vehicle-meta { font-size: 14px; margin-top: 4px; }
+#screen-home button.vehicle-btn .vehicle-warn { font-size: 13px; }
+#screen-home button.vehicle-btn .menu-arrow { font-size: 30px; }
+#screen-home .menu-list { gap: 10px; margin-top: 12px; }
+#screen-home .menu-list button.menu-btn {
+  height: 68px;
+  min-height: 68px;
+  font-size: 18px;
+  padding: 12px 16px;
+}
+#screen-home .menu-list button.menu-btn .menu-sub { font-size: 13.5px; }
+#screen-home .menu-list button.menu-btn .menu-arrow { font-size: 26px; }
+#screen-home button.scan-vehicle-tile { min-height: 68px; }
+#screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 22px; }
+/* Premium: wysokość do treści — podpis może zawinąć się na dwa
+   wiersze i zawsze jest widoczny w całości, nigdy ucięty. */
+#screen-home .menu-list button.menu-btn.premium-cta {
+  height: auto;
+  min-height: 76px;
+}
+
+/* Menu pojazdu: ta sama zwarta skala co start. */
+#screen-vehicleMenu { padding: 16px; }
+#screen-vehicleMenu .screen-title { font-size: 26px; }
+#screen-vehicleMenu .menu-list { gap: 10px; margin-top: 12px; }
+#screen-vehicleMenu button.menu-btn {
+  height: 70px;
+  min-height: 70px;
+  font-size: 18px;
+  padding: 12px 16px;
+}
+#screen-vehicleMenu button.menu-btn .menu-sub { font-size: 13.5px; }
+
+/* Kod pojazdu: karta naturalnej wysokości wyśrodkowana w pionie,
+   bez pustego rozciągnięcia na cały wysoki ekran. */
+#screen-qr { flex: 0 1 auto; margin-block: auto; width: 100%; }
+
+/* Logowanie: kafel skanowania duży, ale nie gigant. */
+button.scan-vehicle-tile { min-height: 78px; padding: 14px 18px; }
+.scan-tile-title { font-size: 23px; }
+
+/* Niskie ekrany (telefon Kuby): jeszcze zwarciej, żeby start
+   z Premium na dole mieścił się bez przewijania i ucinania. */
+@media (max-height: 860px) {
+  body.app { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  body.app h1 { font-size: 25px; }
+  body.app .tagline { font-size: 14px; margin-bottom: 10px; }
+  .footer-links { font-size: 12.5px; padding-top: 6px; }
+  #screen-home button.vehicle-btn { min-height: 96px; padding: 14px 16px 14px 22px; }
+  #screen-home button.vehicle-btn .vehicle-name { font-size: 22px; }
+  #screen-home .menu-list button.menu-btn { height: 64px; min-height: 64px; }
+  #screen-home button.scan-vehicle-tile { min-height: 64px; }
+  #screen-home .menu-list button.menu-btn.premium-cta { min-height: 72px; }
+  #screen-vehicleMenu button.menu-btn { height: 66px; min-height: 66px; }
+}
+
+/* Szeroki widok (od 700px): normalna, czytelna skala zamiast
+   gigantów z v14. Treść wypełnia szerokość, ale kafle i tekst
+   mają proporcje jak na telefonie, tylko nieco większe. */
+@media (min-width: 700px) {
+  body.app { padding: 20px 24px calc(20px + env(safe-area-inset-bottom)); }
+  body.app h1 { font-size: 36px; }
+  body.app .tagline { font-size: 19px; margin-bottom: 16px; }
+  body.app .card { padding: 24px; border-radius: 20px; }
+  body.app .screen-title { font-size: 28px; }
+  body.app button, body.app .btn { min-height: 64px; font-size: 20px; padding: 12px 16px; }
+  body.app input, body.app select, body.app textarea { min-height: 64px; font-size: 20px; }
+  body.app button.menu-btn { height: 80px; min-height: 80px; font-size: 22px; }
+  body.app #screen-home { padding: 24px; }
+  body.app #screen-home .screen-title { font-size: 26px; }
+  body.app #screen-home .menu-list button.menu-btn { height: 72px; min-height: 72px; font-size: 20px; }
+  body.app #screen-home .menu-list button.menu-btn.premium-cta { height: auto; min-height: 80px; }
+  body.app #screen-home button.vehicle-btn { min-height: 124px; }
+  body.app #screen-home button.vehicle-btn .vehicle-name { font-size: 32px; }
+  body.app #screen-home button.vehicle-btn .vehicle-meta { font-size: 17px; }
+  body.app #screen-home button.scan-vehicle-tile { min-height: 72px; }
+  body.app #screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 24px; }
+  body.app #screen-vehicleMenu .screen-title { font-size: 32px; }
+  body.app #screen-vehicleMenu button.menu-btn { height: 76px; min-height: 76px; font-size: 20px; }
+  body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+  body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+    height: 76px;
+    min-height: 76px;
+    font-size: 20px;
+  }
+  body.app button.scan-vehicle-tile { min-height: 84px; }
+  body.app .scan-tile-title { font-size: 26px; }
+  body.app .scan-tile-sub { font-size: 15px; }
+  body.app #loginView button, body.app #codeEntryView button.primary { min-height: 64px; font-size: 20px; }
+  body.app .entry-title { font-size: 22px; }
+  body.app .entry-meta { font-size: 17px; }
+  body.app .footer-links { font-size: 15px; }
+}
