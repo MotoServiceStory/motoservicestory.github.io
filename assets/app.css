@@ -1684,3 +1684,337 @@ button.scan-vehicle-tile { min-height: 68px; padding: 12px 16px; }
   body.app #loginView button, body.app #codeEntryView button.primary { min-height: 56px; font-size: 18px; }
   body.app .footer-links { font-size: 13.5px; }
 }
+
+/* ===== v24 2026-12-29: wielkość ikon/kafli na wysokim telefonie =====
+   Kuba po v23: „Premium jest ale dalej jest problem z wielkością ikon”.
+   Na screenshocie karta startu zajmowała górną połowę ekranu, kafle były
+   niskie i szerokie, a dolna połowa była pustą czernią z brokatem.
+   Przyczyna: v23 zmniejszyła skalę stałymi pikselami i wyśrodkowała
+   kartę o naturalnej wysokości, więc na wysokim telefonie treść nie
+   wypełniała ekranu. Teraz: karta ekranu rośnie na całą dostępną
+   wysokość między nagłówkiem a stopką, kafle mają wysokość proporcjonalną
+   do wysokości ekranu (dvh, z rozsądnymi granicami min/max), a wolne
+   miejsce rozkłada się jako odstępy między kaflami (space-between /
+   wyśrodkowanie menu), zamiast wisieć jako pusta dolna połowa.
+   Styl premium (czerń w połysku, brokat, złoto) bez zmian. */
+
+/* Karta ekranu wypełnia wysokość między nagłówkiem a stopką. */
+body.app main { flex: 1 1 auto; min-height: 0; }
+main > .card.screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+#screen-home, #screen-vehicleMenu, #screen-account,
+#screen-vehicleMore, #screen-premium, #screen-qr {
+  margin-block: 0;
+  width: 100%;
+}
+body.app h1 { font-size: 26px; }
+body.app .tagline { font-size: 14.5px; margin-bottom: 12px; }
+button.back-btn { min-height: 52px; height: 52px; margin-bottom: 12px; font-size: 16px; }
+
+/* Kafle menu: wysokość proporcjonalna do ekranu, wygodne do dotknięcia,
+   tekst duży. Menu rośnie na wysokość karty, odstępy rozkładają treść. */
+.card.screen .menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: auto;
+  align-content: space-between;
+  gap: clamp(10px, 1.8dvh, 18px);
+  margin-top: clamp(10px, 1.8dvh, 18px);
+}
+.card.screen button.menu-btn {
+  height: clamp(70px, 12dvh, 116px);
+  min-height: 70px;
+  font-size: 19px;
+  padding: 14px 18px;
+}
+.card.screen button.menu-btn .menu-sub { font-size: 13.5px; margin-top: 3px; }
+.card.screen button.menu-btn .menu-arrow { font-size: 28px; }
+
+/* Start: pojazd wyróżniony i większy, menu pod nim rozłożone na wysokość,
+   Premium na samym dole karty, widoczne w całości. */
+#screen-home { padding: clamp(14px, 2.2dvh, 22px); }
+#screen-home .screen-title { font-size: 23px; margin-bottom: clamp(10px, 1.8dvh, 18px); }
+#screen-home .vehicle-list { flex: 0 0 auto; gap: 10px; }
+#screen-home button.vehicle-btn {
+  height: clamp(108px, 17dvh, 156px);
+  min-height: 108px;
+  padding: 18px 18px 18px 24px;
+}
+#screen-home button.vehicle-btn .vehicle-name { font-size: clamp(22px, 6.2vw, 27px); }
+#screen-home button.vehicle-btn .vehicle-meta { font-size: 14.5px; margin-top: 5px; }
+#screen-home button.vehicle-btn .vehicle-warn { font-size: 13.5px; }
+#screen-home button.vehicle-btn .menu-arrow { font-size: 32px; }
+#screen-home .menu-list button.menu-btn {
+  height: clamp(70px, 12dvh, 116px);
+  min-height: 70px;
+  font-size: 19px;
+  padding: 14px 18px;
+}
+#screen-home button.scan-vehicle-tile { min-height: 70px; }
+#screen-home button.scan-vehicle-tile .scan-tile-title { font-size: 23px; }
+#screen-home .menu-list button.menu-btn.premium-cta {
+  height: clamp(76px, 12.5dvh, 120px);
+  min-height: 76px;
+}
+
+/* Menu pojazdu / Konto / Więcej: mniej wierszy niż start, więc menu jest
+   wyśrodkowane w karcie z większymi odstępami — treść nie wisi na górze
+   i nie ma pustej dolnej połowy. */
+#screen-vehicleMenu, #screen-account, #screen-vehicleMore {
+  padding: clamp(14px, 2.2dvh, 22px);
+}
+#screen-vehicleMenu .screen-title { font-size: clamp(25px, 7vw, 32px); margin-bottom: 6px; }
+#screen-vehicleMenu #vehicleMeta,
+#screen-vehicleMenu #entryCountMenu { font-size: 15.5px; margin-bottom: 3px; }
+#screen-account .screen-title, #screen-vehicleMore .screen-title { font-size: 25px; }
+#screen-vehicleMenu .menu-list,
+#screen-account .menu-list,
+#screen-vehicleMore .menu-list {
+  align-content: center;
+  gap: clamp(12px, 2.6dvh, 26px);
+}
+#screen-vehicleMenu button.menu-btn,
+#screen-account button.menu-btn,
+#screen-vehicleMore button.menu-btn {
+  height: clamp(72px, 12dvh, 118px);
+  min-height: 72px;
+  font-size: 19px;
+}
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+#vehicleView .menu-list > button:nth-child(-n+3) {
+  height: clamp(66px, 10.5dvh, 102px);
+  min-height: 66px;
+  font-size: 16px;
+}
+#screen-account button.menu-btn.premium-cta {
+  height: clamp(76px, 12.5dvh, 120px);
+  min-height: 76px;
+}
+
+/* Premium: treść rozłożona na wysokość karty, kod specjalny przy dole,
+   zakup i kod nadal widoczne razem bez przewijania. */
+#screen-premium { padding: clamp(14px, 2.2dvh, 22px); }
+#screen-premium .screen-title { font-size: 25px; }
+#screen-premium .plan-box { padding: clamp(12px, 2dvh, 18px) 16px; margin-top: clamp(8px, 1.6dvh, 14px); }
+#screen-premium .plan-box .plan-name { font-size: 18px; }
+#screen-premium .plan-box .plan-points { font-size: 14.5px; margin-top: 4px; }
+#screen-premium > button { min-height: clamp(56px, 8dvh, 76px); font-size: 17.5px; margin-top: clamp(10px, 1.8dvh, 16px); }
+#screen-premium .back-btn { min-height: 52px; height: 52px; margin-top: 0; }
+#screen-premium .promo-box { margin-top: auto; padding: clamp(12px, 2dvh, 18px) 16px; }
+#screen-premium .promo-row input,
+#screen-premium .promo-row button { min-height: clamp(54px, 7.5dvh, 70px); }
+
+/* Kod pojazdu: karta na całą wysokość, większy QR, opcje rozłożone. */
+#screen-qr { padding: clamp(14px, 2.2dvh, 22px); }
+#screen-qr .screen-title { font-size: 25px; margin: 4px 0 6px; }
+#screen-qr > p.muted { font-size: 14.5px; }
+#screen-qr .vehicle-code {
+  font-size: clamp(30px, 9vw, 38px);
+  padding: clamp(10px, 1.8dvh, 16px) 12px;
+  margin-top: clamp(8px, 1.6dvh, 14px);
+}
+#screen-qr button { min-height: clamp(50px, 7dvh, 66px); font-size: 17px; margin-top: clamp(7px, 1.4dvh, 12px); }
+#screen-qr .back-btn { min-height: 52px; height: 52px; margin-top: 0; }
+#screen-qr .qr-options {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: space-between;
+  gap: clamp(6px, 1.2dvh, 12px);
+}
+#screen-qr .qr-box { padding: clamp(4px, 1dvh, 10px) 0 0; }
+#screen-qr .qr-box canvas {
+  width: clamp(150px, 24dvh, 216px) !important;
+  height: clamp(150px, 24dvh, 216px) !important;
+}
+#screen-qr p.muted { font-size: 13.5px; }
+
+/* Logowanie: większy kafel skanowania i przyciski proporcjonalne do
+   wysokości, obie karty razem wyśrodkowane między nagłówkiem a stopką. */
+#codeEntryView, #loginView { padding: clamp(16px, 2.4dvh, 24px); }
+button.scan-vehicle-tile {
+  min-height: clamp(80px, 12dvh, 116px);
+  padding: 16px 18px;
+  margin-bottom: clamp(10px, 1.8dvh, 16px);
+}
+.scan-tile-title { font-size: clamp(22px, 6.4vw, 27px); }
+.scan-tile-sub { font-size: 14.5px; }
+#codeEntryView input { min-height: clamp(54px, 7.5dvh, 70px); font-size: 17px; }
+#loginView input[type="email"] { min-height: clamp(54px, 7.5dvh, 70px); font-size: 17px; }
+#loginView button, #codeEntryView button.primary {
+  min-height: clamp(56px, 8dvh, 76px);
+  font-size: 17.5px;
+  margin-top: clamp(9px, 1.6dvh, 14px);
+}
+#loginView h2 { font-size: 23px; margin-bottom: 10px; }
+
+/* Bardzo wysokie telefony: kafle mogą być jeszcze większe, żeby odstępy
+   nie robiły się przesadnie duże. */
+@media (min-height: 960px) {
+  #screen-home button.vehicle-btn { height: 176px; }
+  .card.screen button.menu-btn,
+  #screen-home .menu-list button.menu-btn,
+  #screen-vehicleMenu button.menu-btn,
+  #screen-account button.menu-btn,
+  #screen-vehicleMore button.menu-btn { height: 126px; }
+  #screen-home .menu-list button.menu-btn.premium-cta,
+  #screen-account button.menu-btn.premium-cta { height: 130px; }
+  #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+  #vehicleView .menu-list > button:nth-child(-n+3) { height: 112px; }
+}
+
+/* Szeroki widok: te same proporcje dvh, bez stałych małych wysokości z v23. */
+@media (min-width: 700px) {
+  body.app h1 { font-size: 30px; }
+  body.app .card.screen button.menu-btn,
+  body.app #screen-home .menu-list button.menu-btn,
+  body.app #screen-vehicleMenu button.menu-btn,
+  body.app #screen-account button.menu-btn {
+    height: clamp(72px, 12dvh, 118px);
+    min-height: 72px;
+    font-size: 20px;
+  }
+  body.app #screen-home button.vehicle-btn {
+    height: clamp(112px, 17dvh, 160px);
+    min-height: 112px;
+  }
+  body.app #screen-home button.vehicle-btn .vehicle-name { font-size: 28px; }
+  body.app #screen-home .menu-list button.menu-btn.premium-cta,
+  body.app #screen-account button.menu-btn.premium-cta {
+    height: clamp(78px, 12.5dvh, 122px);
+    min-height: 78px;
+  }
+  body.app #screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+  body.app #vehicleView .menu-list > button:nth-child(-n+3) {
+    height: clamp(68px, 10.5dvh, 104px);
+    min-height: 68px;
+    font-size: 18px;
+  }
+  body.app button.scan-vehicle-tile { min-height: clamp(84px, 12dvh, 118px); }
+  body.app #loginView button, body.app #codeEntryView button.primary {
+    min-height: clamp(58px, 8dvh, 78px);
+    font-size: 19px;
+  }
+}
+
+/* v24 poprawka po screenshotach: ekrany menu mają rosnąć na całą wysokość
+   (reguła v11 flex:0 1 auto dla #screen-* wygrywała specyficznością),
+   zakładki pojazdu nie łamią tekstu, logowanie mieści się na 360x780. */
+#screen-home, #screen-vehicleMenu, #screen-account,
+#screen-vehicleMore, #screen-premium, #screen-qr {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+#vehicleView .menu-list > button:nth-child(-n+3) {
+  padding: 10px 4px;
+  font-size: clamp(14px, 4.1vw, 17px);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+@media (max-height: 860px) {
+  #codeEntryView, #loginView { padding: 14px 16px; }
+  button.scan-vehicle-tile { min-height: 76px; padding: 12px 16px; margin-bottom: 10px; }
+  #codeEntryView input, #loginView input[type="email"] { min-height: 52px; }
+  #loginView button, #codeEntryView button.primary { min-height: 54px; margin-top: 9px; }
+  #loginView h2 { font-size: 21px; margin-bottom: 6px; }
+  #loginView .checkbox-row { margin: 8px 0; }
+  #codeEntryView .muted { margin-top: 6px; }
+}
+
+/* v24 poprawka 2 po screenshotach: zakładki bez łamania HISTORIA,
+   Premium i kod pojazdu w całości na jednym ekranie także na 360x780
+   (decyzje v16: kod specjalny i całość opcji QR widoczne od razu). */
+#screen-vehicleMenu .menu-list > button:nth-child(-n+3),
+#vehicleView .menu-list > button:nth-child(-n+3) {
+  font-size: clamp(13px, 3.7vw, 16px);
+  letter-spacing: 0.01em;
+}
+#screen-qr .qr-box canvas {
+  width: clamp(140px, 20dvh, 196px) !important;
+  height: clamp(140px, 20dvh, 196px) !important;
+}
+#screen-qr button { min-height: clamp(48px, 6.2dvh, 60px); }
+#screen-qr .back-btn { min-height: 52px; height: 52px; }
+@media (max-height: 860px) {
+  .footer-links { font-size: 12px; padding-top: 6px; }
+  .footer-links a { padding: 4px 6px; }
+  body.app .tagline { margin-bottom: 8px; }
+  #screen-premium { padding: 14px 16px; }
+  #screen-premium .back-btn { min-height: 48px; height: 48px; margin-bottom: 8px; }
+  #screen-premium .screen-title { font-size: 23px; margin-bottom: 6px; }
+  #screen-premium .plan-box { padding: 10px 14px; margin-top: 8px; }
+  #screen-premium .plan-box .plan-name { font-size: 16.5px; }
+  #screen-premium .plan-box .plan-points { font-size: 13.5px; }
+  #screen-premium > button { min-height: 54px; font-size: 16px; margin-top: 9px; }
+  #screen-premium > p.muted { font-size: 13px; margin-top: 8px; }
+  #screen-premium .promo-box { padding: 11px 14px; }
+  #screen-premium .promo-row input,
+  #screen-premium .promo-row button { min-height: 52px; }
+  #screen-qr { padding: 14px 16px; }
+  #screen-qr .back-btn { min-height: 48px; height: 48px; margin-bottom: 8px; }
+  #screen-qr .screen-title { font-size: 22px; margin: 2px 0 4px; }
+  #screen-qr > p.muted { font-size: 13.5px; line-height: 1.35; }
+  #screen-qr .vehicle-code { font-size: 28px; padding: 8px 12px; margin-top: 8px; }
+  #screen-qr button { min-height: 46px; font-size: 15.5px; margin-top: 7px; }
+  #screen-qr .qr-box canvas { width: 118px !important; height: 118px !important; }
+  #screen-qr p.muted { font-size: 12.5px; margin-top: 4px; }
+}
+
+/* v24 poprawka 3: kod pojazdu w całości na 360x780 (mniejszy QR, link
+   schowany — jest przycisk Kopiuj link), logowanie ze stopką na 412x915. */
+button.scan-vehicle-tile { min-height: clamp(80px, 11dvh, 104px); }
+#codeEntryView input, #loginView input[type="email"] { min-height: clamp(54px, 7dvh, 64px); }
+#loginView button, #codeEntryView button.primary { min-height: clamp(56px, 7.5dvh, 70px); }
+@media (max-height: 860px) {
+  body.app h1 { font-size: 22px; }
+  body.app .tagline { font-size: 13px; margin-bottom: 6px; }
+  #screen-qr { padding: 12px 14px; }
+  #screen-qr .back-btn { min-height: 44px; height: 44px; margin-bottom: 6px; }
+  #screen-qr .screen-title { font-size: 21px; margin: 0 0 3px; }
+  #screen-qr > p.muted { font-size: 12.5px; line-height: 1.3; }
+  #screen-qr .vehicle-code { font-size: 25px; padding: 6px 10px; margin-top: 7px; }
+  #screen-qr button { min-height: 44px; font-size: 15px; margin-top: 6px; padding-top: 7px; padding-bottom: 7px; }
+  #screen-qr .qr-box { padding: 3px 0 0; }
+  #screen-qr .qr-box canvas { width: 100px !important; height: 100px !important; }
+  #screen-qr .qr-link { display: none; }
+  #screen-qr p.muted { font-size: 12px; margin-top: 3px; line-height: 1.3; }
+  #screen-qr .qr-options { gap: 4px; }
+}
+
+/* v24 poprawka 4: kod pojazdu w całości także na 412x915 i 412x1000. */
+#screen-qr { padding: clamp(14px, 2dvh, 20px); }
+#screen-qr .back-btn { min-height: 48px; height: 48px; margin-bottom: 8px; }
+#screen-qr .screen-title { font-size: 23px; margin: 2px 0 4px; }
+#screen-qr > p.muted { font-size: 13px; line-height: 1.3; }
+#screen-qr .vehicle-code {
+  font-size: clamp(27px, 7.6vw, 32px);
+  padding: clamp(8px, 1.4dvh, 12px) 12px;
+  margin-top: clamp(7px, 1.2dvh, 10px);
+}
+#screen-qr button { min-height: clamp(46px, 5dvh, 52px); font-size: 16px; margin-top: clamp(6px, 1.1dvh, 10px); }
+#screen-qr .qr-box { padding: 3px 0 0; }
+#screen-qr .qr-box canvas {
+  width: clamp(126px, 14dvh, 152px) !important;
+  height: clamp(126px, 14dvh, 152px) !important;
+}
+#screen-qr .qr-link { display: none; }
+#screen-qr p.muted { font-size: 12.5px; line-height: 1.3; margin-top: 4px; }
+#screen-qr .qr-options { gap: clamp(4px, 0.9dvh, 8px); }
+@media (max-height: 860px) {
+  #screen-qr { padding: 12px 14px; }
+  #screen-qr .back-btn { min-height: 44px; height: 44px; margin-bottom: 6px; }
+  #screen-qr .screen-title { font-size: 21px; margin: 0 0 3px; }
+  #screen-qr > p.muted { font-size: 12.5px; line-height: 1.3; }
+  #screen-qr .vehicle-code { font-size: 25px; padding: 6px 10px; margin-top: 7px; }
+  #screen-qr button { min-height: 44px; font-size: 15px; margin-top: 6px; }
+  #screen-qr .qr-box canvas { width: 100px !important; height: 100px !important; }
+  #screen-qr p.muted { font-size: 12px; margin-top: 3px; }
+}
