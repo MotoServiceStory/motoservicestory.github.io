@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=38">
+<link rel="stylesheet" href="assets/app.css?v=39">
 </head>
 <body class="app">
 
@@ -173,8 +173,8 @@
   <section id="screen-workshop" class="card screen hidden" data-screen="workshop">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Mój warsztat</h2>
-    <p class="muted" id="workshopStatus">Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN
-      po zeskanowaniu kodu pojazdu, a wpis trafi do historii od razu, z nazwą warsztatu.</p>
+    <p class="muted" id="workshopStatus">Ustaw nazwę i 6-cyfrowy PIN. PIN jest tylko
+      dla mechanika bez konta po zeskanowaniu kodu QR klienta.</p>
     <label for="workshopNameInput">Nazwa warsztatu</label>
     <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
     <p class="field-error" id="err-workshopNameInput"></p>
@@ -195,10 +195,10 @@
     <textarea id="workshopServicesInput" maxlength="1000" placeholder="np. serwis olejowy, opony, hamulce, przygotowanie do sezonu"></textarea>
     <p class="field-error" id="err-workshopServicesInput"></p>
 
-    <label for="workshopPinInput">PIN warsztatu (6 cyfr)</label>
+    <label for="workshopPinInput" id="workshopPinLabel">PIN warsztatu (6 cyfr)</label>
     <input id="workshopPinInput" type="password" inputmode="numeric" maxlength="6"
            autocomplete="off" placeholder="••••••">
-    <p class="muted" id="workshopPinHint">PIN służy do dodawania wpisów z podpisem warsztatu.</p>
+    <p class="muted" id="workshopPinHint">PIN jest tylko dla mechanika bez konta po zeskanowaniu kodu QR klienta.</p>
     <p class="field-error" id="err-workshopPinInput"></p>
 
     <button id="createWorkshopBtn" class="primary">Utwórz warsztat</button>
@@ -304,10 +304,8 @@
     <textarea id="workshopEntryNote" maxlength="1000" placeholder="Szczegóły, użyte części…"></textarea>
     <p class="field-error" id="err-workshopEntryNote"></p>
 
-    <label for="workshopEntryPinInput">PIN warsztatu (6 cyfr)</label>
-    <input id="workshopEntryPinInput" type="password" inputmode="numeric" maxlength="6"
-           autocomplete="off" placeholder="PIN warsztatu">
-    <p class="field-error" id="err-workshopEntryPinInput"></p>
+    <p class="muted">Jesteś zalogowany na konto warsztatu, więc PIN nie jest potrzebny.
+      Wpis podpisze się nazwą warsztatu.</p>
 
     <button id="workshopEntrySaveBtn" class="primary">Zapisz wpis z podpisem warsztatu</button>
     <p id="workshopEntryMessage" class="message" role="status" aria-live="polite"></p>
@@ -545,7 +543,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=38"></script>
+<script src="assets/pwa.js?v=39"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -558,9 +556,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=38"></script>
-<script src="assets/code-scanner.js?v=38"></script>
-<script src="assets/qrcode.js?v=38"></script>
+<script src="assets/logic.js?v=39"></script>
+<script src="assets/code-scanner.js?v=39"></script>
+<script src="assets/qrcode.js?v=39"></script>
 <script>
 'use strict';
 
@@ -1990,8 +1988,8 @@ async function acceptVehicle() {
    godziny/usługi aktualizujemy bezpośrednio w tabeli workshops
    (RLS: tylko własny warsztat). Klienci żyją w osobnej tabeli
    workshop_clients (RLS: tylko właściciel warsztatu). Wpis dla klienta
-   idzie istniejącą drogą add-workshop-entry (kod pojazdu + PIN),
-   więc backend wpisów i podpis warsztatu działają bez zmian. */
+   idzie drogą add-workshop-entry z sesją właściciela (bez PIN-u);
+   PIN zostaje tylko dla mechanika bez konta po zeskanowaniu QR. */
 
 async function loadWorkshop(force) {
   if (DEMO) {
@@ -2037,14 +2035,20 @@ function fillWorkshopForm() {
   $('workshopServicesInput').value = w ? (w.services || '') : '';
   $('workshopPinInput').value = '';
   $('workshopStatus').textContent = w
-    ? 'Warsztat „' + w.name + '” jest aktywny. Uzupełnij profil i bazę klientów — ' +
-      'wpis dla klienta dodasz w 30 sekund, z podpisem warsztatu.'
-    : 'Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN po zeskanowaniu kodu pojazdu, ' +
-      'a wpis trafi do historii od razu, z nazwą warsztatu.';
+    ? 'Warsztat „' + w.name + '” jest aktywny, a PIN jest ustawiony. ' +
+      'Jako zalogowany właściciel dodajesz wpisy bez PIN-u, z podpisem warsztatu.'
+    : 'Ustaw nazwę i 6-cyfrowy PIN. PIN jest tylko dla mechanika bez konta ' +
+      'po zeskanowaniu kodu QR klienta.';
+  $('workshopPinLabel').textContent = w
+    ? 'Nowy PIN warsztatu (opcjonalnie, 6 cyfr)'
+    : 'PIN warsztatu (6 cyfr)';
   $('workshopPinInput').placeholder = w ? 'Zostaw puste — PIN bez zmian' : '6 cyfr';
   $('workshopPinHint').textContent = w
-    ? 'Zostaw puste, aby zapisać profil bez zmiany PIN-u. Nowy PIN zmienia stary.'
-    : 'PIN służy do dodawania wpisów z podpisem warsztatu.';
+    ? 'PIN jest ustawiony. Nie musisz go pamiętać ani wpisywać przy wpisach. ' +
+      'Zapomniałeś PIN-u? Wpisz nowy i zapisz — starego nie musisz znać. ' +
+      'Puste pole zostawia obecny PIN bez zmian.'
+    : 'PIN jest tylko dla mechanika bez konta po zeskanowaniu kodu QR klienta. ' +
+      'Ty, zalogowany, dodasz wpisy bez PIN-u.';
   $('createWorkshopBtn').textContent = w ? 'Zapisz warsztat' : 'Utwórz warsztat';
   $('workshopClientsSub').textContent = w
     ? 'Baza klientów i ich motocykli'
@@ -2126,7 +2130,8 @@ async function saveWorkshop() {
     fillWorkshopForm();
     setMessage('workshopMessage',
       'Warsztat „' + nameCheck.value + '” zapisany.' +
-      (pin ? ' Mechanik dodaje wpisy samym PIN-em po zeskanowaniu kodu QR pojazdu.'
+      (pin ? ' Nowy PIN działa dla mechanika bez konta po zeskanowaniu kodu QR. ' +
+             'Ty dodajesz wpisy bez PIN-u.'
            : ' PIN bez zmian.'),
       'success');
   } catch (e) {
@@ -2420,13 +2425,13 @@ function prepareWorkshopEntry() {
   $('workshopEntryClient').textContent =
     'Klient: ' + client.name +
     (client.vehicle_name ? ' · ' + client.vehicle_name : '') +
-    '. Wpis trafi do historii pojazdu od razu, z nazwą warsztatu.';
+    '. Wpis trafi do historii pojazdu od razu, z nazwą warsztatu, bez PIN-u.';
   $('workshopEntryCodeInput').value = client.vehicle_code || '';
   $('workshopEntryDate').value = L.todayString();
   setMessage('workshopEntryMessage', '');
   clearFieldErrors(['workshopEntryCodeInput', 'workshopEntryType',
     'workshopEntrySubtype', 'workshopEntryTitle', 'workshopEntryMileage',
-    'workshopEntryDate', 'workshopEntryNote', 'workshopEntryPinInput']);
+    'workshopEntryDate', 'workshopEntryNote']);
 }
 
 async function saveWorkshopEntry() {
@@ -2434,7 +2439,7 @@ async function saveWorkshopEntry() {
   if (!client) return;
   clearFieldErrors(['workshopEntryCodeInput', 'workshopEntryType',
     'workshopEntrySubtype', 'workshopEntryTitle', 'workshopEntryMileage',
-    'workshopEntryDate', 'workshopEntryNote', 'workshopEntryPinInput']);
+    'workshopEntryDate', 'workshopEntryNote']);
   setMessage('workshopEntryMessage', '');
   var code = L.normalizeVehicleCode($('workshopEntryCodeInput').value);
   var check = L.validateEntry({
@@ -2446,7 +2451,6 @@ async function saveWorkshopEntry() {
     date: $('workshopEntryDate').value,
     note: $('workshopEntryNote').value
   });
-  var pinCheck = L.validatePin($('workshopEntryPinInput').value);
   var valid = true;
   if (!code) {
     setFieldError('workshopEntryCodeInput',
@@ -2462,7 +2466,6 @@ async function saveWorkshopEntry() {
     if (check.errors.note) setFieldError('workshopEntryNote', check.errors.note);
     valid = false;
   }
-  if (!pinCheck.ok) { setFieldError('workshopEntryPinInput', pinCheck.error); valid = false; }
   if (!valid) return;
 
   busy($('workshopEntrySaveBtn'), true, 'Zapisywanie…');
@@ -2479,15 +2482,15 @@ async function saveWorkshopEntry() {
       });
       client.vehicle_code = code;
     } else {
+      /* Bez PIN-u: autoryzacja sesją zalogowanego właściciela warsztatu. */
       var data = await callFunction('add-workshop-entry', {
         code: code,
-        pin: pinCheck.value,
         type: check.values.type,
         title: check.values.title,
         note: check.values.note,
         mileage: check.values.mileage,
         date: check.values.date
-      }, false);
+      }, true);
       workshopName = data.workshop_name || workshopName;
       if (client.vehicle_code !== code) {
         /* Kod wpisany przy wpisie zapisujemy klientowi na przyszłość. */
@@ -2496,7 +2499,6 @@ async function saveWorkshopEntry() {
         if (!update.error) client.vehicle_code = code;
       }
     }
-    $('workshopEntryPinInput').value = '';
     $('workshopEntryTitle').value = '';
     $('workshopEntryMileage').value = '';
     $('workshopEntryNote').value = '';

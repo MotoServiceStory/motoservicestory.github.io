@@ -19,7 +19,7 @@ PIN/kodu przez WebCrypto, klient service_role, weryfikacja JWT).
 
 | Funkcja | Wejście | Autoryzacja | Wynik |
 |---|---|---|---|
-| `add-workshop-entry` | `{token, pin, type, title, note, mileage, date}` | token QR pojazdu + PIN warsztatu | 201 `{ok, workshop_name}`; wpis `approved`/`workshop` ze snapshotem nazwy. Błędny PIN 401 generycznie; blokada po 5 błędach na 15 min + limit prób per IP/token |
+| `add-workshop-entry` | `{token|code, pin?, type, title, note, mileage, date}` | JWT właściciela warsztatu (bez PIN-u) albo token QR pojazdu + PIN mechanika bez konta | 201 `{ok, workshop_name}`; wpis `approved`/`workshop` ze snapshotem nazwy. Błędny PIN 401 generycznie; blokada po 5 błędach na 15 min + limit prób per IP/token |
 | `submit-entry` | `{token, workshop_name, type, title, note, mileage, date}` | token QR pojazdu | 201 `{ok}`; wpis `pending`/`workshop_unverified`. Maks. 10 pending na pojazd (429) |
 | `review-entry` | `{report_id, action: approve\|reject\|dispute, reason?}` | JWT właściciela pojazdu | 200 `{ok, status}`; przejścia pending→approved/rejected, approved→disputed z powodem |
 | `create-workshop` | `{name, pin}` | JWT | 201 `{ok, workshop_id}`; zakłada warsztat albo rotuje PIN istniejącego warsztatu konta. PIN zajęty 409 |

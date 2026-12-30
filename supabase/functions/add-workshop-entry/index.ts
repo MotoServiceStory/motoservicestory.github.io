@@ -1,9 +1,12 @@
-// add-workshop-entry — wpis warsztatu z kontem i PIN-em (kontrakt pkt 1).
-// POST {token|code, pin, type, title, note, mileage, date}
+// add-workshop-entry — wpis warsztatu (kontrakt pkt 1).
+// POST {token|code, pin?, type, title, note, mileage, date}
 //   -> 201 {ok:true, workshop_name}; wpis approved/workshop, snapshot nazwy.
+// Dwie drogi autoryzacji:
+//  1. zalogowany właściciel warsztatu (JWT w Authorization, bez PIN-u) —
+//     warsztat ustalany po owner_user_id z sesji, nigdy z ciała żądania;
+//  2. mechanik bez konta po zeskanowaniu QR — token/kod pojazdu + PIN.
 // Błędny PIN: 401 generyczny komunikat, bez ujawniania, czy warsztat istnieje.
-// verify_jwt=false: autoryzacją jest token QR pojazdu + PIN warsztatu,
-// weryfikowane tutaj na kliencie service_role.
+// verify_jwt=false: JWT i PIN weryfikowane tutaj na kliencie service_role.
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import {
@@ -19,6 +22,7 @@ import {
   pinHash,
   pinLookup,
   requirePost,
+  requireUser,
   timingSafeEqual,
   validateEntryFields,
 } from "../_shared/helpers.ts";
@@ -98,8 +102,10 @@ serve(async (req) => {
       return errorResponse("Nieprawidłowy PIN warsztatu.", 401);
     };
 
-    if (!isValidPin(body.pin)) return invalidPin();
-    const pin = body.pin as string;
+    const hasPin = body.pin !== undefined && body.pin !== null &&
+      body.pin !== "";
+    if (hasPin && !isValidPin(body.pin)) return invalidPin();
+    const pin = hasPin ? body.pin as string : null;
 
     const supabase = createServiceClient();
 
@@ -108,6 +114,66 @@ serve(async (req) => {
       return errorResponse(vehicleResult.error, vehicleResult.status);
     }
     const vehicle = vehicleResult.vehicle;
+
+    // Zapis wpisu wspólny dla sesji właściciela i drogi PIN.
+    // deno-lint-ignore no-explicit-any
+    const insertEntry = async (workshop: any): Promise<Response> => {
+      const { error: insertError } = await supabase
+        .from("service_reports")
+        .insert({
+          vehicle_id: vehicle.id,
+          type: entry.value.type,
+          title: entry.value.title,
+          note: entry.value.note,
+          mileage: entry.value.mileage,
+          date: entry.value.date,
+          status: "approved",
+          author_type: "workshop",
+          workshop_id: workshop.id,
+          workshop_name: workshop.name,
+          created_by: workshop.owner_user_id,
+        });
+      if (insertError) {
+        if (insertError.message?.includes("ENTRY_LIMIT")) {
+          return errorResponse(
+            "Limit planu darmowego właściciela pojazdu (10 wpisów) został wyczerpany. Wpis może dodać właściciel po włączeniu Premium.",
+            403,
+          );
+        }
+        console.error("add-workshop-entry insert error:", insertError.message);
+        return errorResponse("Nie udało się zapisać wpisu.", 500);
+      }
+      return jsonResponse({ ok: true, workshop_name: workshop.name }, 201);
+    };
+
+    if (!pin) {
+      // Zalogowany właściciel warsztatu: autoryzacja sesją, bez PIN-u.
+      // Warsztat bierzemy wyłącznie po owner_user_id z JWT — klient nie
+      // może wskazać cudzego warsztatu w ciele żądania.
+      const user = await requireUser(req, supabase);
+      if (!user) {
+        return errorResponse(
+          "Zaloguj się na konto warsztatu albo podaj PIN warsztatu.",
+          401,
+        );
+      }
+      const { data: ownWorkshop, error: ownError } = await supabase
+        .from("workshops")
+        .select("id, name, owner_user_id, is_active")
+        .eq("owner_user_id", user.id)
+        .maybeSingle();
+      if (ownError) {
+        console.error("add-workshop-entry own workshop error:", ownError.message);
+        return errorResponse("Błąd serwera. Spróbuj ponownie.", 500);
+      }
+      if (!ownWorkshop || !ownWorkshop.is_active) {
+        return errorResponse(
+          "To konto nie ma aktywnego warsztatu. Utwórz warsztat w aplikacji albo podaj PIN warsztatu.",
+          403,
+        );
+      }
+      return await insertEntry(ownWorkshop);
+    }
 
     // Warsztat po PIN-ie: pin_lookup do wyszukania, pin_hash do weryfikacji.
     const lookup = await pinLookup(pin);
@@ -171,31 +237,8 @@ serve(async (req) => {
     }
     if (!workshop || !workshop.is_active) return invalidPin();
 
-    const { error: insertError } = await supabase
-      .from("service_reports")
-      .insert({
-        vehicle_id: vehicle.id,
-        type: entry.value.type,
-        title: entry.value.title,
-        note: entry.value.note,
-        mileage: entry.value.mileage,
-        date: entry.value.date,
-        status: "approved",
-        author_type: "workshop",
-        workshop_id: workshop.id,
-        workshop_name: workshop.name,
-        created_by: workshop.owner_user_id,
-      });
-    if (insertError) {
-      if (insertError.message?.includes("ENTRY_LIMIT")) {
-        return errorResponse(
-          "Limit planu darmowego właściciela pojazdu (10 wpisów) został wyczerpany. Wpis może dodać właściciel po włączeniu Premium.",
-          403,
-        );
-      }
-      console.error("add-workshop-entry insert error:", insertError.message);
-      return errorResponse("Nie udało się zapisać wpisu.", 500);
-    }
+    const response = await insertEntry(workshop);
+    if (response.status !== 201) return response;
 
     // Udane użycie PIN-u zeruje licznik błędów i blokadę.
     if ((pinRow.failed_attempts ?? 0) > 0 || pinRow.locked_until) {
@@ -211,7 +254,7 @@ serve(async (req) => {
       }
     }
 
-    return jsonResponse({ ok: true, workshop_name: workshop.name }, 201);
+    return response;
   } catch (err) {
     console.error("add-workshop-entry error:", err);
     return errorResponse("Błąd serwera. Spróbuj ponownie.", 500);
