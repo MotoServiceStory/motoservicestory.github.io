@@ -3407,3 +3407,82 @@ body.app #screen-home .install-tile-box .install-help {
   margin-top: calc(2 * var(--u));
   font-size: calc(3 * var(--u));
 }
+
+/* ===== v38 2026-12-30: konto mechanika, etap 1 =====
+   Profil warsztatu, baza klientów, historia klienta i wpis w 30 sekund.
+   Te same wąskie wiersze i mała czytelna czcionka co reszta aplikacji;
+   czerń z brokatem, złoto tylko w akcentach. Ekrany formularzy
+   przewijają się w karcie jak pozostałe. */
+body.app #screen-workshop textarea,
+body.app #screen-workshopClientAdd textarea,
+body.app #screen-workshopEntry textarea {
+  min-height: calc(16 * var(--u));
+  resize: vertical;
+}
+body.app #screen-workshop .menu-list { margin-top: calc(3.2 * var(--u)); }
+body.app .workshop-client-list {
+  grid-auto-rows: auto;
+  align-content: start;
+}
+body.app button.workshop-client-row {
+  text-align: left;
+  justify-content: space-between;
+}
+body.app button.workshop-client-row .menu-label { min-width: 0; }
+body.app button.workshop-client-row .menu-sub {
+  overflow-wrap: anywhere;
+}
+body.app .client-meta { margin-bottom: calc(1.6 * var(--u)); }
+body.app .client-meta-line {
+  margin: calc(0.7 * var(--u)) 0;
+  font-size: calc(3.15 * var(--u));
+  color: #d9cdb2;
+  overflow-wrap: anywhere;
+}
+body.app .client-note {
+  margin: calc(1.6 * var(--u)) 0;
+  padding: calc(2 * var(--u)) calc(3 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.28);
+  border-radius: calc(2 * var(--u));
+  background: rgba(216, 179, 106, 0.05);
+  font-size: calc(3.1 * var(--u));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body.app .client-history-title {
+  margin: calc(3.4 * var(--u)) 0 calc(1.2 * var(--u));
+  font-size: calc(3.5 * var(--u));
+  font-weight: 600;
+  color: #e8d5a8;
+}
+body.app #screen-workshopClient .menu-list { margin-top: calc(2.4 * var(--u)); }
+body.app #deleteWorkshopClientBtn { margin-top: calc(3.2 * var(--u)); }
+/* v38 poprawka po screenshotach: przycisk wpisu nie nachodzi na
+   nagłówek historii, a formularze warsztatu i wpisu mieszczą przycisk
+   zapisu na ekranie telefonu (412×915) bez przewijania. */
+body.app #screen-workshopClient .menu-list,
+body.app #screen-workshop .menu-list {
+  grid-auto-rows: auto;
+  flex: 0 0 auto;
+}
+body.app #screen-workshop label,
+body.app #screen-workshopClientAdd label,
+body.app #screen-workshopEntry label {
+  margin: calc(1.9 * var(--u)) 0 calc(1 * var(--u));
+}
+body.app #screen-workshop input,
+body.app #screen-workshopClientAdd input,
+body.app #screen-workshopEntry input,
+body.app #screen-workshopEntry select {
+  min-height: calc(9.8 * var(--u));
+}
+body.app #screen-workshop textarea,
+body.app #screen-workshopClientAdd textarea,
+body.app #screen-workshopEntry textarea {
+  min-height: calc(13 * var(--u));
+}
+body.app #screen-workshop .muted,
+body.app #screen-workshopEntry .muted {
+  font-size: calc(2.95 * var(--u));
+  margin-top: calc(1.2 * var(--u));
+}

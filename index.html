@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=37">
+<link rel="stylesheet" href="assets/app.css?v=38">
 </head>
 <body class="app">
 
@@ -120,6 +120,7 @@
     <nav class="menu-list" aria-label="Opcje konta">
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label">Klienci warsztatu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" id="accountPremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="accountPremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="accountPremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
@@ -172,20 +173,144 @@
   <section id="screen-workshop" class="card screen hidden" data-screen="workshop">
     <button type="button" class="back-btn" data-back>← Wróć</button>
     <h2 class="screen-title">Mój warsztat</h2>
-<p class="muted">Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN po zeskanowaniu kodu pojazdu,
-      a wpis trafi do historii od razu, z nazwą warsztatu. Nowy PIN w formularzu zmienia stary.</p>
+    <p class="muted" id="workshopStatus">Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN
+      po zeskanowaniu kodu pojazdu, a wpis trafi do historii od razu, z nazwą warsztatu.</p>
     <label for="workshopNameInput">Nazwa warsztatu</label>
     <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
     <p class="field-error" id="err-workshopNameInput"></p>
 
+    <label for="workshopAddressInput">Adres (opcjonalnie)</label>
+    <input id="workshopAddressInput" type="text" maxlength="300" placeholder="np. ul. Warsztatowa 5, 43-430 Skoczów">
+    <p class="field-error" id="err-workshopAddressInput"></p>
+
+    <label for="workshopPhoneInput">Telefon (opcjonalnie)</label>
+    <input id="workshopPhoneInput" type="tel" maxlength="30" autocomplete="tel" placeholder="np. 600 100 200">
+    <p class="field-error" id="err-workshopPhoneInput"></p>
+
+    <label for="workshopHoursInput">Godziny otwarcia (opcjonalnie)</label>
+    <input id="workshopHoursInput" type="text" maxlength="200" placeholder="np. pn–pt 8–17, sob. 9–13">
+    <p class="field-error" id="err-workshopHoursInput"></p>
+
+    <label for="workshopServicesInput">Usługi (opcjonalnie)</label>
+    <textarea id="workshopServicesInput" maxlength="1000" placeholder="np. serwis olejowy, opony, hamulce, przygotowanie do sezonu"></textarea>
+    <p class="field-error" id="err-workshopServicesInput"></p>
+
     <label for="workshopPinInput">PIN warsztatu (6 cyfr)</label>
     <input id="workshopPinInput" type="password" inputmode="numeric" maxlength="6"
            autocomplete="off" placeholder="••••••">
+    <p class="muted" id="workshopPinHint">PIN służy do dodawania wpisów z podpisem warsztatu.</p>
     <p class="field-error" id="err-workshopPinInput"></p>
 
-    <button id="createWorkshopBtn">Utwórz warsztat / zmień PIN</button>
+    <button id="createWorkshopBtn" class="primary">Utwórz warsztat</button>
     <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
-  
+
+    <nav class="menu-list" aria-label="Klienci warsztatu">
+      <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci warsztatu</span><span class="menu-sub" id="workshopClientsSub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
+
+  <section id="screen-workshopClients" class="card screen hidden" data-screen="workshopClients">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Klienci warsztatu</h2>
+    <p class="muted" id="workshopClientsCount"></p>
+    <label for="workshopClientSearch">Szukaj klienta</label>
+    <input id="workshopClientSearch" type="search" autocomplete="off"
+      placeholder="Nazwisko, telefon albo kod MSS-XXXXX">
+    <div id="workshopClientList" class="menu-list workshop-client-list"></div>
+    <p id="workshopClientsMessage" class="message" role="status" aria-live="polite"></p>
+    <button type="button" class="primary" data-go="workshopClientAdd">Dodaj klienta</button>
+  </section>
+
+  <section id="screen-workshopClientAdd" class="card screen hidden" data-screen="workshopClientAdd">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Dodaj klienta</h2>
+    <p class="muted">Klienta widzisz tylko Ty. Kod pojazdu wpisz, jeśli klient ma
+      motocykl w Moto Service Story — zobaczysz wtedy jego historię.</p>
+    <label for="clientNameInput">Imię i nazwisko</label>
+    <input id="clientNameInput" type="text" maxlength="120" placeholder="np. Jan Kowalski">
+    <p class="field-error" id="err-clientNameInput"></p>
+
+    <label for="clientPhoneInput">Telefon (opcjonalnie)</label>
+    <input id="clientPhoneInput" type="tel" maxlength="30" autocomplete="tel" placeholder="np. 600 100 200">
+    <p class="field-error" id="err-clientPhoneInput"></p>
+
+    <label for="clientVehicleInput">Motocykl / pojazd (opcjonalnie)</label>
+    <input id="clientVehicleInput" type="text" maxlength="120" placeholder="np. Yamaha MT-07">
+    <p class="field-error" id="err-clientVehicleInput"></p>
+
+    <label for="clientCodeInput">Kod pojazdu MSS-XXXXX (opcjonalnie)</label>
+    <input id="clientCodeInput" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
+    <p class="field-error" id="err-clientCodeInput"></p>
+
+    <label for="clientNotesInput">Notatka (opcjonalnie)</label>
+    <textarea id="clientNotesInput" maxlength="1000" placeholder="np. stały klient, opony do wymiany na wiosnę"></textarea>
+    <p class="field-error" id="err-clientNotesInput"></p>
+
+    <button id="addWorkshopClientSaveBtn" class="primary">Zapisz klienta</button>
+    <p id="addWorkshopClientMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-workshopClient" class="card screen hidden" data-screen="workshopClient">
+    <button type="button" class="back-btn" data-back>← Wróć do klientów</button>
+    <h2 class="screen-title" id="workshopClientTitle">Klient</h2>
+    <div id="workshopClientMeta" class="client-meta"></div>
+    <p id="workshopClientNotes" class="client-note hidden"></p>
+    <nav class="menu-list" aria-label="Wpis dla klienta">
+      <button type="button" class="menu-btn menu-wide" data-go="workshopEntry"><span class="menu-label menu-label-stack"><span>Dodaj wpis serwisowy</span><span class="menu-sub">Wpis w 30 sekund, z podpisem warsztatu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+    <h3 class="client-history-title">Historia pojazdu</h3>
+    <div id="workshopClientHistory"></div>
+    <p id="workshopClientMessage" class="message" role="status" aria-live="polite"></p>
+    <button type="button" id="deleteWorkshopClientBtn" class="small ghost danger">Usuń klienta z bazy</button>
+  </section>
+
+  <section id="screen-workshopEntry" class="card screen hidden" data-screen="workshopEntry">
+    <button type="button" class="back-btn" data-back>← Wróć do klienta</button>
+    <h2 class="screen-title">Wpis dla klienta</h2>
+    <p class="muted" id="workshopEntryClient"></p>
+    <label for="workshopEntryCodeInput">Kod pojazdu klienta</label>
+    <input id="workshopEntryCodeInput" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
+    <p class="field-error" id="err-workshopEntryCodeInput"></p>
+
+    <label for="workshopEntryType">Rodzaj usługi</label>
+    <select id="workshopEntryType"></select>
+    <p class="field-error" id="err-workshopEntryType"></p>
+
+    <div id="workshopEntrySubtypeFields" class="hidden">
+      <label for="workshopEntrySubtype" id="workshopEntrySubtypeLabel">Dodatkowa opcja</label>
+      <select id="workshopEntrySubtype"></select>
+      <p class="field-error" id="err-workshopEntrySubtype"></p>
+      <div id="workshopEntrySubtype2Fields" class="hidden">
+        <label for="workshopEntrySubtype2" id="workshopEntrySubtype2Label">Dodatkowa opcja</label>
+        <select id="workshopEntrySubtype2"></select>
+      </div>
+    </div>
+
+    <label for="workshopEntryTitle">Tytuł</label>
+    <input id="workshopEntryTitle" type="text" maxlength="120" placeholder="np. Wymiana oleju i filtra">
+    <p class="field-error" id="err-workshopEntryTitle"></p>
+
+    <label for="workshopEntryMileage">Przebieg (km)</label>
+    <input id="workshopEntryMileage" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+    <p class="field-error" id="err-workshopEntryMileage"></p>
+
+    <label for="workshopEntryDate">Data usługi</label>
+    <input id="workshopEntryDate" type="date">
+    <p class="field-error" id="err-workshopEntryDate"></p>
+
+    <label for="workshopEntryNote">Notatka</label>
+    <textarea id="workshopEntryNote" maxlength="1000" placeholder="Szczegóły, użyte części…"></textarea>
+    <p class="field-error" id="err-workshopEntryNote"></p>
+
+    <label for="workshopEntryPinInput">PIN warsztatu (6 cyfr)</label>
+    <input id="workshopEntryPinInput" type="password" inputmode="numeric" maxlength="6"
+           autocomplete="off" placeholder="PIN warsztatu">
+    <p class="field-error" id="err-workshopEntryPinInput"></p>
+
+    <button id="workshopEntrySaveBtn" class="primary">Zapisz wpis z podpisem warsztatu</button>
+    <p id="workshopEntryMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-premium" class="card screen hidden" data-screen="premium">
@@ -420,7 +545,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=37"></script>
+<script src="assets/pwa.js?v=38"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -433,9 +558,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=37"></script>
-<script src="assets/code-scanner.js?v=37"></script>
-<script src="assets/qrcode.js?v=37"></script>
+<script src="assets/logic.js?v=38"></script>
+<script src="assets/code-scanner.js?v=38"></script>
+<script src="assets/qrcode.js?v=38"></script>
 <script>
 'use strict';
 
@@ -454,11 +579,17 @@ var vehicles = [];
 var currentVehicle = null;
 var reports = [];
 var profile = null;
+var myWorkshop = null;
+var workshopLoaded = false;
+var workshopFormFilled = false;
+var workshopClients = [];
+var currentWorkshopClient = null;
 
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
-  ['home', 'account', 'addVehicle', 'accept', 'workshop', 'premium', 'vehicleMenu',
+  ['home', 'account', 'addVehicle', 'accept', 'workshop', 'workshopClients',
+   'workshopClientAdd', 'workshopClient', 'workshopEntry', 'premium', 'vehicleMenu',
    'vehicleMore', 'editVehicle', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
 
@@ -625,6 +756,34 @@ function demoData() {
       mileage: 22800, date: daysFromNow(-120), created_at: new Date().toISOString(),
       status: 'disputed', author_type: 'workshop',
       workshop_name: 'Szybki Serwis', disputed_reason: 'Klocki nie były wymieniane podczas tej wizyty.'
+    }
+  ];
+  myWorkshop = {
+    id: 'demo-workshop', name: 'Moto Serwis Kowalski',
+    address: 'ul. Warsztatowa 5, 43-430 Skoczów', phone: '600 100 200',
+    hours: 'pn–pt 8–17, sob. 9–13',
+    services: 'Serwis olejowy, opony, hamulce, przygotowanie do sezonu',
+    is_active: true
+  };
+  workshopLoaded = true;
+  workshopClients = [
+    {
+      id: 'demo-client-1', workshop_id: 'demo-workshop', name: 'Jan Kowalski',
+      phone: '601 202 303', vehicle_name: 'Yamaha MT-07',
+      vehicle_code: 'MSS-7K2P9', vehicle_id: 'demo-1',
+      notes: 'Stały klient. Opony do wymiany na wiosnę.', demoHistory: []
+    },
+    {
+      id: 'demo-client-2', workshop_id: 'demo-workshop', name: 'Anna Nowak',
+      phone: '602 303 404', vehicle_name: 'Honda CB500F',
+      vehicle_code: null, vehicle_id: null,
+      notes: null, demoHistory: []
+    },
+    {
+      id: 'demo-client-3', workshop_id: 'demo-workshop', name: 'Piotr Zieliński',
+      phone: '603 404 505', vehicle_name: 'Kawasaki Z650',
+      vehicle_code: 'MSS-3M8XD', vehicle_id: 'demo-2',
+      notes: 'Przegląd przed sezonem umówiony telefonicznie.', demoHistory: []
     }
   ];
 }
@@ -1825,47 +1984,583 @@ async function acceptVehicle() {
   }
 }
 
-/* ---------------- warsztat ---------------- */
-async function createWorkshop() {
-  clearFieldErrors(['workshopNameInput', 'workshopPinInput']);
-  setMessage('workshopMessage', '');
-  var check = L.validateWorkshop({
-    name: $('workshopNameInput').value,
-    pin: $('workshopPinInput').value
-  });
-  if (!check.ok) {
-    if (check.errors.name) setFieldError('workshopNameInput', check.errors.name);
-    if (check.errors.pin) setFieldError('workshopPinInput', check.errors.pin);
-    return;
+/* ---------------- warsztat i klienci (konto mechanika, etap 1) ----------------
+   Osobne ekrany obok obecnej aplikacji. Profil warsztatu zapisujemy
+   przez create-workshop (nazwa + PIN, jak dotychczas), a adres/telefon/
+   godziny/usługi aktualizujemy bezpośrednio w tabeli workshops
+   (RLS: tylko własny warsztat). Klienci żyją w osobnej tabeli
+   workshop_clients (RLS: tylko właściciel warsztatu). Wpis dla klienta
+   idzie istniejącą drogą add-workshop-entry (kod pojazdu + PIN),
+   więc backend wpisów i podpis warsztatu działają bez zmian. */
+
+async function loadWorkshop(force) {
+  if (DEMO) {
+    fillWorkshopForm();
+    return myWorkshop;
   }
+  if (workshopLoaded && !force) {
+    fillWorkshopForm();
+    return myWorkshop;
+  }
+  var result = await db.from('workshops')
+    .select('id, name, address, phone, hours, services, is_active')
+    .eq('owner_user_id', currentUser.id)
+    .maybeSingle();
+  if (result.error) {
+    /* Awaryjnie bez kolumn profilu, gdyby migracja jeszcze nie weszła. */
+    result = await db.from('workshops')
+      .select('id, name, is_active')
+      .eq('owner_user_id', currentUser.id)
+      .maybeSingle();
+  }
+  if (result.error) {
+    console.error(result.error);
+    setMessage('workshopMessage',
+      'Nie udało się pobrać warsztatu. Odśwież stronę i spróbuj ponownie.', 'error');
+    return null;
+  }
+  myWorkshop = result.data || null;
+  workshopLoaded = true;
+  workshopFormFilled = false;
+  fillWorkshopForm();
+  return myWorkshop;
+}
+
+function fillWorkshopForm() {
+  if (workshopFormFilled) return;
+  workshopFormFilled = true;
+  var w = myWorkshop;
+  $('workshopNameInput').value = w ? (w.name || '') : '';
+  $('workshopAddressInput').value = w ? (w.address || '') : '';
+  $('workshopPhoneInput').value = w ? (w.phone || '') : '';
+  $('workshopHoursInput').value = w ? (w.hours || '') : '';
+  $('workshopServicesInput').value = w ? (w.services || '') : '';
+  $('workshopPinInput').value = '';
+  $('workshopStatus').textContent = w
+    ? 'Warsztat „' + w.name + '” jest aktywny. Uzupełnij profil i bazę klientów — ' +
+      'wpis dla klienta dodasz w 30 sekund, z podpisem warsztatu.'
+    : 'Ustaw nazwę i 6-cyfrowy PIN. Mechanik wpisze PIN po zeskanowaniu kodu pojazdu, ' +
+      'a wpis trafi do historii od razu, z nazwą warsztatu.';
+  $('workshopPinInput').placeholder = w ? 'Zostaw puste — PIN bez zmian' : '6 cyfr';
+  $('workshopPinHint').textContent = w
+    ? 'Zostaw puste, aby zapisać profil bez zmiany PIN-u. Nowy PIN zmienia stary.'
+    : 'PIN służy do dodawania wpisów z podpisem warsztatu.';
+  $('createWorkshopBtn').textContent = w ? 'Zapisz warsztat' : 'Utwórz warsztat';
+  $('workshopClientsSub').textContent = w
+    ? 'Baza klientów i ich motocykli'
+    : 'Najpierw utwórz warsztat powyżej';
+}
+
+function workshopProfileValues() {
+  function clean(id) {
+    var value = $(id).value.trim();
+    return value ? value : null;
+  }
+  return {
+    address: clean('workshopAddressInput'),
+    phone: clean('workshopPhoneInput'),
+    hours: clean('workshopHoursInput'),
+    services: clean('workshopServicesInput')
+  };
+}
+
+async function saveWorkshop() {
+  var ids = ['workshopNameInput', 'workshopAddressInput', 'workshopPhoneInput',
+    'workshopHoursInput', 'workshopServicesInput', 'workshopPinInput'];
+  clearFieldErrors(ids);
+  setMessage('workshopMessage', '');
+  if (!DEMO && !workshopLoaded) await loadWorkshop();
+  var nameCheck = L.validateWorkshopName($('workshopNameInput').value);
+  var profileValues = workshopProfileValues();
+  var limits = { address: 300, phone: 30, hours: 200, services: 1000 };
+  var fieldIds = { address: 'workshopAddressInput', phone: 'workshopPhoneInput',
+    hours: 'workshopHoursInput', services: 'workshopServicesInput' };
+  var valid = true;
+  if (!nameCheck.ok) { setFieldError('workshopNameInput', nameCheck.error); valid = false; }
+  Object.keys(limits).forEach(function (key) {
+    if (profileValues[key] && profileValues[key].length > limits[key]) {
+      setFieldError(fieldIds[key], 'Za długi tekst (maks. ' + limits[key] + ' znaków).');
+      valid = false;
+    }
+  });
+  var pin = $('workshopPinInput').value.trim();
+  if (pin) {
+    var pinCheck = L.validatePin(pin);
+    if (!pinCheck.ok) { setFieldError('workshopPinInput', pinCheck.error); valid = false; }
+  } else if (!myWorkshop) {
+    setFieldError('workshopPinInput', 'Podaj PIN warsztatu (6 cyfr).');
+    valid = false;
+  }
+  if (!valid) return;
+
   busy($('createWorkshopBtn'), true, 'Zapisywanie…');
   try {
-    if (!DEMO) {
-      await callFunction('create-workshop',
-        { name: check.values.name, pin: check.values.pin }, true);
+    if (DEMO) {
+      myWorkshop = Object.assign({}, myWorkshop || { id: 'demo-workshop', is_active: true },
+        { name: nameCheck.value }, profileValues);
+      workshopLoaded = true;
+    } else if (pin) {
+      /* Nazwa + PIN jak dotychczas (tworzenie albo rotacja),
+         potem profil w tabeli workshops. */
+      var created = await callFunction('create-workshop',
+        { name: nameCheck.value, pin: pin }, true);
+      var update = await db.from('workshops')
+        .update(Object.assign({ name: nameCheck.value }, profileValues,
+          { updated_at: new Date().toISOString() }))
+        .eq('id', created.workshop_id)
+        .eq('owner_user_id', currentUser.id);
+      if (update.error) throw update.error;
+      await loadWorkshop(true);
+    } else {
+      /* PIN pusty i warsztat istnieje: zapisujemy tylko profil,
+         PIN zostaje bez zmian. */
+      var profileUpdate = await db.from('workshops')
+        .update(Object.assign({ name: nameCheck.value }, profileValues,
+          { updated_at: new Date().toISOString() }))
+        .eq('id', myWorkshop.id)
+        .eq('owner_user_id', currentUser.id);
+      if (profileUpdate.error) throw profileUpdate.error;
+      await loadWorkshop(true);
     }
-    $('workshopPinInput').value = '';
+    workshopFormFilled = false;
+    fillWorkshopForm();
     setMessage('workshopMessage',
-      'Warsztat „' + check.values.name + '” zapisany. Mechanik dodaje wpisy samym PIN-em po zeskanowaniu kodu QR pojazdu.',
+      'Warsztat „' + nameCheck.value + '” zapisany.' +
+      (pin ? ' Mechanik dodaje wpisy samym PIN-em po zeskanowaniu kodu QR pojazdu.'
+           : ' PIN bez zmian.'),
       'success');
   } catch (e) {
-    setMessage('workshopMessage', e.message, 'error');
+    console.error(e);
+    setMessage('workshopMessage', e.message || 'Nie udało się zapisać warsztatu.', 'error');
   } finally {
     busy($('createWorkshopBtn'), false);
   }
 }
 
+function normalizeSearchText(value) {
+  return String(value || '').toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+async function openWorkshopClients() {
+  setMessage('workshopClientsMessage', '');
+  if (!DEMO) {
+    $('workshopClientList').replaceChildren(el('p', 'muted', 'Ładowanie klientów…'));
+    await loadWorkshop();
+    if (myWorkshop) {
+      var result = await db.from('workshop_clients')
+        .select('id, workshop_id, name, phone, vehicle_name, vehicle_code, vehicle_id, notes, created_at')
+        .eq('workshop_id', myWorkshop.id)
+        .order('created_at', { ascending: false });
+      if (result.error) {
+        console.error(result.error);
+        workshopClients = [];
+        setMessage('workshopClientsMessage',
+          'Nie udało się pobrać klientów. Odśwież stronę i spróbuj ponownie.', 'error');
+      } else {
+        workshopClients = result.data || [];
+      }
+    } else {
+      workshopClients = [];
+    }
+  }
+  renderWorkshopClients();
+}
+
+function renderWorkshopClients() {
+  var list = $('workshopClientList');
+  list.replaceChildren();
+  $('workshopClientsCount').textContent = myWorkshop
+    ? 'Warsztat „' + myWorkshop.name + '” · klientów: ' + workshopClients.length +
+      '. Tylko Ty widzisz tę bazę.'
+    : 'Najpierw utwórz warsztat w ekranie „Mój warsztat”, potem dodasz klientów.';
+  if (!myWorkshop) {
+    list.appendChild(el('p', 'muted',
+      'Brak warsztatu. Wróć do „Mój warsztat”, ustaw nazwę i PIN, a baza klientów się otworzy.'));
+    return;
+  }
+  var query = normalizeSearchText($('workshopClientSearch').value).trim();
+  var queryDigits = query.replace(/\D/g, '');
+  var visible = workshopClients.filter(function (client) {
+    if (!query) return true;
+    var haystack = normalizeSearchText(
+      [client.name, client.phone, client.vehicle_name, client.vehicle_code]
+        .filter(Boolean).join(' '));
+    if (haystack.indexOf(query) !== -1) return true;
+    return queryDigits.length >= 3 &&
+      String(client.phone || '').replace(/\D/g, '').indexOf(queryDigits) !== -1;
+  });
+  if (!workshopClients.length) {
+    list.appendChild(el('p', 'muted',
+      'Brak klientów. Dodaj pierwszego przyciskiem poniżej — wystarczy imię i nazwisko.'));
+    return;
+  }
+  if (!visible.length) {
+    list.appendChild(el('p', 'muted', 'Nikt nie pasuje do wyszukiwania.'));
+    return;
+  }
+  visible.forEach(function (client) {
+    var item = el('button', 'menu-btn menu-wide workshop-client-row');
+    item.type = 'button';
+    var label = el('span', 'menu-label menu-label-stack');
+    label.appendChild(el('span', null, client.name));
+    var sub = [client.vehicle_name, client.phone, client.vehicle_code]
+      .filter(Boolean).join(' · ');
+    label.appendChild(el('span', 'menu-sub', sub || 'Bez telefonu i kodu pojazdu'));
+    item.appendChild(label);
+    item.appendChild(el('span', 'menu-arrow', '›'));
+    item.addEventListener('click', function () { openWorkshopClient(client); });
+    list.appendChild(item);
+  });
+}
+
+async function addWorkshopClient() {
+  var ids = ['clientNameInput', 'clientPhoneInput', 'clientVehicleInput',
+    'clientCodeInput', 'clientNotesInput'];
+  clearFieldErrors(ids);
+  setMessage('addWorkshopClientMessage', '');
+  if (!DEMO && !workshopLoaded) await loadWorkshop();
+  if (!myWorkshop) {
+    setMessage('addWorkshopClientMessage',
+      'Najpierw utwórz warsztat w ekranie „Mój warsztat”.', 'error');
+    return;
+  }
+  var name = $('clientNameInput').value.trim();
+  var phone = $('clientPhoneInput').value.trim();
+  var vehicleName = $('clientVehicleInput').value.trim();
+  var codeRaw = $('clientCodeInput').value.trim();
+  var notes = $('clientNotesInput').value.trim();
+  var valid = true;
+  if (!name) { setFieldError('clientNameInput', 'Podaj imię i nazwisko klienta.'); valid = false; }
+  if (phone.length > 30) { setFieldError('clientPhoneInput', 'Telefon może mieć najwyżej 30 znaków.'); valid = false; }
+  var code = null;
+  if (codeRaw) {
+    code = L.normalizeVehicleCode(codeRaw);
+    if (!code) {
+      setFieldError('clientCodeInput', 'Kod pojazdu ma format MSS-XXXXX. Sprawdź kod albo zostaw puste.');
+      valid = false;
+    }
+  }
+  if (!valid) return;
+
+  busy($('addWorkshopClientSaveBtn'), true, 'Zapisywanie…');
+  try {
+    if (DEMO) {
+      workshopClients.unshift({
+        id: 'demo-client-' + Date.now(), workshop_id: myWorkshop.id,
+        name: name, phone: phone || null, vehicle_name: vehicleName || null,
+        vehicle_code: code, vehicle_id: null, notes: notes || null,
+        demoHistory: []
+      });
+    } else {
+      /* Powiązanie z pojazdem, jeśli da się je ustalić. RLS pojazdów
+         zwykle nie pokaże cudzego pojazdu — wtedy zapisujemy sam kod,
+         bez błędu; historia i wpis działają po kodzie. */
+      var vehicleId = null;
+      if (code) {
+        try {
+          var lookup = await db.from('vehicles')
+            .select('id').eq('short_code', code).maybeSingle();
+          if (!lookup.error && lookup.data) vehicleId = lookup.data.id;
+        } catch (e) { vehicleId = null; }
+      }
+      var result = await db.from('workshop_clients').insert({
+        workshop_id: myWorkshop.id,
+        name: name,
+        phone: phone || null,
+        vehicle_name: vehicleName || null,
+        vehicle_code: code,
+        vehicle_id: vehicleId,
+        notes: notes || null
+      });
+      if (result.error) throw result.error;
+    }
+    ids.forEach(function (id) { $(id).value = ''; });
+    goBack();
+    await openWorkshopClients();
+    setMessage('workshopClientsMessage',
+      'Klient „' + name + '” dodany do bazy warsztatu.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('addWorkshopClientMessage',
+      'Nie udało się zapisać klienta. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('addWorkshopClientSaveBtn'), false);
+  }
+}
+
+function openWorkshopClient(client, skipHistory) {
+  currentWorkshopClient = client;
+  $('workshopClientTitle').textContent = client.name;
+  var meta = $('workshopClientMeta');
+  meta.replaceChildren();
+  [
+    client.vehicle_name ? 'Pojazd: ' + client.vehicle_name : null,
+    client.phone ? 'Telefon: ' + client.phone : null,
+    client.vehicle_code ? 'Kod pojazdu: ' + client.vehicle_code : 'Kod pojazdu: nie podano'
+  ].filter(Boolean).forEach(function (line) {
+    meta.appendChild(el('p', 'client-meta-line', line));
+  });
+  var notesNode = $('workshopClientNotes');
+  notesNode.textContent = client.notes || '';
+  notesNode.classList.toggle('hidden', !client.notes);
+  setMessage('workshopClientMessage', '');
+  showScreen('workshopClient');
+  if (!skipHistory) loadWorkshopClientHistory();
+}
+
+function workshopHistoryCard(report) {
+  var card = el('article', 'entry');
+  var head = el('div', 'entry-head');
+  head.appendChild(el('span', 'entry-title', report.title || L.typeLabel(report.type)));
+  head.appendChild(el('span',
+    'badge badge-author' + (report.author_type === 'workshop_unverified' ? ' badge-author-unverified' : ''),
+    L.authorLabel(report.author_type, report.workshop_name)));
+  if (report.status === 'disputed') {
+    head.appendChild(el('span', 'badge badge-disputed', L.statusLabel('disputed')));
+  }
+  card.appendChild(head);
+  var meta = [
+    L.typeLabel(report.type),
+    (report.service_date || report.date)
+      ? 'data usługi: ' + L.formatDate(report.service_date || report.date) : null,
+    report.mileage !== null && report.mileage !== undefined
+      ? 'przebieg: ' + L.formatMileage(report.mileage) : null,
+    report.created_at ? 'dodano: ' + L.formatDateTime(report.created_at) : null
+  ].filter(Boolean).join(' · ');
+  card.appendChild(el('div', 'entry-meta', meta));
+  if (report.note) card.appendChild(el('p', 'entry-note', report.note));
+  return card;
+}
+
+async function loadWorkshopClientHistory() {
+  var client = currentWorkshopClient;
+  var list = $('workshopClientHistory');
+  if (!client) return;
+  if (!client.vehicle_code) {
+    list.replaceChildren(el('p', 'muted',
+      'Brak kodu pojazdu — historii nie pokażemy. Gdy klient poda kod MSS-XXXXX ' +
+      'ze swojego motocykla, wpiszesz go przy dodawaniu wpisu i historia się połączy.'));
+    return;
+  }
+  if (DEMO) {
+    var demoVehicle = vehicles.filter(function (v) {
+      return v.short_code === client.vehicle_code;
+    })[0];
+    var demoReports = (client.demoHistory || []).concat(
+      demoVehicle
+        ? reports.filter(function (r) {
+            return r.vehicle_id === demoVehicle.id && r.status !== 'pending';
+          })
+        : []);
+    list.replaceChildren();
+    if (!demoReports.length) {
+      list.appendChild(el('p', 'muted', 'Brak wpisów w historii tego pojazdu (demo).'));
+    } else {
+      demoReports.forEach(function (r) { list.appendChild(workshopHistoryCard(r)); });
+    }
+    return;
+  }
+  list.replaceChildren(el('p', 'muted', 'Ładowanie historii…'));
+  try {
+    var data = await callFunction('public-history-by-code',
+      { code: client.vehicle_code }, false);
+    var history = (data && data.reports) || [];
+    list.replaceChildren();
+    if (data && data.vehicle) {
+      var vehicleLine = [data.vehicle.name, data.vehicle.model,
+        data.vehicle.current_mileage !== null && data.vehicle.current_mileage !== undefined
+          ? L.formatMileage(data.vehicle.current_mileage) : null]
+        .filter(Boolean).join(' · ');
+      if (vehicleLine) list.appendChild(el('p', 'muted', vehicleLine));
+    }
+    if (!history.length) {
+      list.appendChild(el('p', 'muted',
+        'Brak wpisów w historii tego pojazdu. Dodaj pierwszy wpis przyciskiem powyżej.'));
+    } else {
+      history.forEach(function (r) { list.appendChild(workshopHistoryCard(r)); });
+    }
+  } catch (e) {
+    list.replaceChildren(el('p', 'muted',
+      'Nie znaleziono pojazdu o kodzie ' + client.vehicle_code +
+      '. Sprawdź kod u klienta — poprawisz go przy dodawaniu wpisu.'));
+  }
+}
+
+async function deleteWorkshopClient() {
+  var client = currentWorkshopClient;
+  if (!client) return;
+  if (!window.confirm('Usunąć klienta „' + client.name + '” z bazy warsztatu? ' +
+      'Historia pojazdu klienta zostaje bez zmian.')) return;
+  busy($('deleteWorkshopClientBtn'), true, 'Usuwanie…');
+  try {
+    if (DEMO) {
+      workshopClients = workshopClients.filter(function (c) { return c.id !== client.id; });
+    } else {
+      var result = await db.from('workshop_clients').delete().eq('id', client.id);
+      if (result.error) throw result.error;
+    }
+    currentWorkshopClient = null;
+    goBack();
+    await openWorkshopClients();
+    setMessage('workshopClientsMessage', 'Klient usunięty z bazy warsztatu.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('workshopClientMessage',
+      'Nie udało się usunąć klienta. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('deleteWorkshopClientBtn'), false);
+  }
+}
+
+function prepareWorkshopEntry() {
+  var client = currentWorkshopClient;
+  if (!client) return;
+  $('workshopEntryClient').textContent =
+    'Klient: ' + client.name +
+    (client.vehicle_name ? ' · ' + client.vehicle_name : '') +
+    '. Wpis trafi do historii pojazdu od razu, z nazwą warsztatu.';
+  $('workshopEntryCodeInput').value = client.vehicle_code || '';
+  $('workshopEntryDate').value = L.todayString();
+  setMessage('workshopEntryMessage', '');
+  clearFieldErrors(['workshopEntryCodeInput', 'workshopEntryType',
+    'workshopEntrySubtype', 'workshopEntryTitle', 'workshopEntryMileage',
+    'workshopEntryDate', 'workshopEntryNote', 'workshopEntryPinInput']);
+}
+
+async function saveWorkshopEntry() {
+  var client = currentWorkshopClient;
+  if (!client) return;
+  clearFieldErrors(['workshopEntryCodeInput', 'workshopEntryType',
+    'workshopEntrySubtype', 'workshopEntryTitle', 'workshopEntryMileage',
+    'workshopEntryDate', 'workshopEntryNote', 'workshopEntryPinInput']);
+  setMessage('workshopEntryMessage', '');
+  var code = L.normalizeVehicleCode($('workshopEntryCodeInput').value);
+  var check = L.validateEntry({
+    type: $('workshopEntryType').value,
+    subtype: $('workshopEntrySubtype').value,
+    subtype2: $('workshopEntrySubtype2').value,
+    title: $('workshopEntryTitle').value,
+    mileage: $('workshopEntryMileage').value,
+    date: $('workshopEntryDate').value,
+    note: $('workshopEntryNote').value
+  });
+  var pinCheck = L.validatePin($('workshopEntryPinInput').value);
+  var valid = true;
+  if (!code) {
+    setFieldError('workshopEntryCodeInput',
+      'Wpisz kod pojazdu klienta, np. MSS-7K2P9. Bez kodu wpis nie ma dokąd trafić.');
+    valid = false;
+  }
+  if (!check.ok) {
+    if (check.errors.type) setFieldError('workshopEntryType', check.errors.type);
+    if (check.errors.subtype) setFieldError('workshopEntrySubtype', check.errors.subtype);
+    if (check.errors.title) setFieldError('workshopEntryTitle', check.errors.title);
+    if (check.errors.mileage) setFieldError('workshopEntryMileage', check.errors.mileage);
+    if (check.errors.date) setFieldError('workshopEntryDate', check.errors.date);
+    if (check.errors.note) setFieldError('workshopEntryNote', check.errors.note);
+    valid = false;
+  }
+  if (!pinCheck.ok) { setFieldError('workshopEntryPinInput', pinCheck.error); valid = false; }
+  if (!valid) return;
+
+  busy($('workshopEntrySaveBtn'), true, 'Zapisywanie…');
+  try {
+    var workshopName = myWorkshop ? myWorkshop.name : null;
+    if (DEMO) {
+      client.demoHistory = client.demoHistory || [];
+      client.demoHistory.unshift({
+        type: check.values.type, title: check.values.title,
+        note: check.values.note, mileage: check.values.mileage,
+        service_date: check.values.date, created_at: new Date().toISOString(),
+        status: 'approved', author_type: 'workshop',
+        workshop_name: workshopName || 'Warsztat demo'
+      });
+      client.vehicle_code = code;
+    } else {
+      var data = await callFunction('add-workshop-entry', {
+        code: code,
+        pin: pinCheck.value,
+        type: check.values.type,
+        title: check.values.title,
+        note: check.values.note,
+        mileage: check.values.mileage,
+        date: check.values.date
+      }, false);
+      workshopName = data.workshop_name || workshopName;
+      if (client.vehicle_code !== code) {
+        /* Kod wpisany przy wpisie zapisujemy klientowi na przyszłość. */
+        var update = await db.from('workshop_clients')
+          .update({ vehicle_code: code }).eq('id', client.id);
+        if (!update.error) client.vehicle_code = code;
+      }
+    }
+    $('workshopEntryPinInput').value = '';
+    $('workshopEntryTitle').value = '';
+    $('workshopEntryMileage').value = '';
+    $('workshopEntryNote').value = '';
+    openWorkshopClient(client, true);
+    /* openWorkshopClient dokłada ekran klienta na stos; zdejmujemy
+       zdublowane wejście, żeby „Wróć” prowadziło do listy klientów. */
+    nav.back(); nav.back();
+    showScreen('workshopClient');
+    loadWorkshopClientHistory();
+    setMessage('workshopClientMessage',
+      'Wpis dodany' + (workshopName ? ' jako ' + workshopName : '') +
+      '. Klient widzi go już w historii swojego pojazdu.', 'success');
+  } catch (e) {
+    setMessage('workshopEntryMessage', e.message, 'error');
+  } finally {
+    busy($('workshopEntrySaveBtn'), false);
+  }
+}
+
 /* ---------------- start ---------------- */
 function fillEntryTypes() {
-  var select = $('entryType');
-  L.SERVICE_TYPES.forEach(function (t) {
-    var option = document.createElement('option');
-    option.value = t.value;
-    option.textContent = t.label;
-    select.appendChild(option);
+  ['entryType', 'workshopEntryType'].forEach(function (id) {
+    var select = $(id);
+    L.SERVICE_TYPES.forEach(function (t) {
+      var option = document.createElement('option');
+      option.value = t.value;
+      option.textContent = t.label;
+      select.appendChild(option);
+    });
   });
-  select.addEventListener('change', updateEntrySubtype);
+  $('entryType').addEventListener('change', updateEntrySubtype);
+  $('workshopEntryType').addEventListener('change', updateWorkshopEntrySubtype);
   updateEntrySubtype();
+  updateWorkshopEntrySubtype();
+}
+
+function updateWorkshopEntrySubtype() {
+  var category = $('workshopEntryType').value;
+  var groups = L.serviceTypeOptionGroups(category);
+  $('workshopEntrySubtypeFields').classList.toggle('hidden', !groups.length);
+  function fill(select, group) {
+    select.replaceChildren();
+    if (!group) return;
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Wybierz…';
+    select.appendChild(placeholder);
+    group.options.forEach(function (o) {
+      var option = document.createElement('option');
+      option.value = o.value;
+      option.textContent = o.label;
+      select.appendChild(option);
+    });
+  }
+  if (!groups.length) {
+    fill($('workshopEntrySubtype'), null);
+    fill($('workshopEntrySubtype2'), null);
+    return;
+  }
+  $('workshopEntrySubtypeLabel').textContent = groups[0].label;
+  fill($('workshopEntrySubtype'), groups[0]);
+  $('workshopEntrySubtype2Fields').classList.toggle('hidden', groups.length < 2);
+  if (groups.length > 1) $('workshopEntrySubtype2Label').textContent = groups[1].label;
+  fill($('workshopEntrySubtype2'), groups[1] || null);
 }
 
 function updateEntrySubtype() {
@@ -1912,7 +2607,11 @@ function bindEvents() {
   initVehicleTypeChoices();
   $('addVehicleBtn').addEventListener('click', addVehicle);
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
-  $('createWorkshopBtn').addEventListener('click', createWorkshop);
+  $('createWorkshopBtn').addEventListener('click', saveWorkshop);
+  $('addWorkshopClientSaveBtn').addEventListener('click', addWorkshopClient);
+  $('deleteWorkshopClientBtn').addEventListener('click', deleteWorkshopClient);
+  $('workshopEntrySaveBtn').addEventListener('click', saveWorkshopEntry);
+  $('workshopClientSearch').addEventListener('input', renderWorkshopClients);
   document.querySelectorAll('[data-go]').forEach(function (button) {
     button.addEventListener('click', function () {
       if (button.dataset.go === 'deadlines' && !DEMO &&
@@ -1923,6 +2622,9 @@ function bindEvents() {
         return;
       }
       if (button.dataset.replace) nav.back();
+      if (button.dataset.go === 'workshop') loadWorkshop();
+      if (button.dataset.go === 'workshopClients') openWorkshopClients();
+      if (button.dataset.go === 'workshopEntry') prepareWorkshopEntry();
       showScreen(button.dataset.go);
     });
   });
