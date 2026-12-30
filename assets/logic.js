@@ -36,18 +36,56 @@
     deadlineSoonDays: 30
   };
 
-  /* Typy usług — ta sama lista co w dotychczasowym formularzu + „inne”. */
+  /* Kategorie usług do wyboru w formularzu. Hamulce i zawieszenie mają
+     dodatkową opcję; zapisujemy ją w istniejącym polu type jako wartość
+     złożoną (np. hamulce-klocki), bez migracji bazy. Stare wartości
+     tarcze/klocki/plyn/lagi nadal mają etykiety poniżej. */
   var SERVICE_TYPES = [
-    { value: 'olej', label: 'Olej' },
+    { value: 'olej', label: 'Olej i filtry' },
     { value: 'naped', label: 'Napęd' },
     { value: 'opony', label: 'Opony' },
-    { value: 'tarcze', label: 'Tarcze hamulcowe' },
-    { value: 'klocki', label: 'Klocki hamulcowe' },
-    { value: 'plyn', label: 'Płyn hamulcowy' },
-    { value: 'lagi', label: 'Olej w lagach' },
+    { value: 'hamulce', label: 'Hamulce', options: [
+      { value: 'klocki', label: 'Klocki' },
+      { value: 'tarcze', label: 'Tarcze' },
+      { value: 'plyn', label: 'Płyn hamulcowy' },
+      { value: 'przewody', label: 'Przewody' },
+      { value: 'zaciski', label: 'Zaciski' },
+      { value: 'inne', label: 'Inne' }
+    ] },
+    { value: 'zawieszenie', label: 'Serwis zawieszenia', options: [
+      { value: 'przod', label: 'Przód' },
+      { value: 'tyl', label: 'Tył' },
+      { value: 'przod-tyl', label: 'Przód i tył' }
+    ] },
+    { value: 'silnik', label: 'Silnik' },
+    { value: 'sprzeglo-skrzynia', label: 'Sprzęgło i skrzynia' },
+    { value: 'elektryka', label: 'Elektryka i akumulator' },
+    { value: 'chlodzenie', label: 'Układ chłodzenia' },
+    { value: 'wydech', label: 'Układ wydechowy' },
+    { value: 'rozrzad', label: 'Rozrząd' },
+    { value: 'klimatyzacja', label: 'Klimatyzacja' },
+    { value: 'diagnostyka', label: 'Diagnostyka' },
+    { value: 'przeglad', label: 'Przegląd techniczny' },
+    { value: 'nadwozie', label: 'Nadwozie i lakier' },
     { value: 'mechaniczne', label: 'Naprawy mechaniczne' },
     { value: 'inne', label: 'Inne' }
   ];
+
+  var LEGACY_TYPE_LABELS = {
+    tarcze: 'Hamulce — tarcze',
+    klocki: 'Hamulce — klocki',
+    plyn: 'Hamulce — płyn hamulcowy',
+    lagi: 'Serwis zawieszenia — olej w lagach'
+  };
+
+  function serviceTypeOptions(category) {
+    for (var i = 0; i < SERVICE_TYPES.length; i++) {
+      if (SERVICE_TYPES[i].value === category) {
+        return SERVICE_TYPES[i].options || [];
+      }
+    }
+    return [];
+  }
 
   /* Typ pojazdu — ikona przy pojeździe (Kuba 2026-12-29, jak na
      reklamie: motocykl albo samochód). Domyślnie motocykl, także
@@ -253,14 +291,28 @@
   }
 
   function typeLabel(type) {
+    if (LEGACY_TYPE_LABELS[type]) return LEGACY_TYPE_LABELS[type];
     for (var i = 0; i < SERVICE_TYPES.length; i++) {
-      if (SERVICE_TYPES[i].value === type) return SERVICE_TYPES[i].label;
+      var category = SERVICE_TYPES[i];
+      if (category.value === type) return category.label;
+      var options = category.options || [];
+      for (var j = 0; j < options.length; j++) {
+        if (category.value + '-' + options[j].value === type) {
+          return category.label + ' — ' + options[j].label.toLowerCase();
+        }
+      }
     }
     return type ? String(type) : 'Wpis serwisowy';
   }
 
   function isKnownType(type) {
-    return SERVICE_TYPES.some(function (t) { return t.value === type; });
+    if (LEGACY_TYPE_LABELS[type]) return true;
+    return SERVICE_TYPES.some(function (category) {
+      if (category.value === type) return true;
+      return (category.options || []).some(function (option) {
+        return category.value + '-' + option.value === type;
+      });
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -274,15 +326,28 @@
     var opts = options || {};
     var errors = {};
 
-    var type = typeof data.type === 'string' ? data.type.trim() : '';
-    if (!type) {
+    var category = typeof data.type === 'string' ? data.type.trim() : '';
+    var subtype = typeof data.subtype === 'string' ? data.subtype.trim() : '';
+    var options = serviceTypeOptions(category);
+    var type = category;
+    if (!category) {
       errors.type = 'Wybierz rodzaj usługi.';
-    } else if (!isKnownType(type)) {
+    } else if (!SERVICE_TYPES.some(function (t) { return t.value === category; })) {
       errors.type = 'Wybierz rodzaj usługi z listy.';
+    } else if (options.length) {
+      if (!subtype) {
+        errors.subtype = category === 'hamulce'
+          ? 'Wybierz, czego dotyczą hamulce.'
+          : 'Wybierz przód, tył albo przód i tył.';
+      } else if (!options.some(function (o) { return o.value === subtype; })) {
+        errors.subtype = 'Wybierz dodatkową opcję z listy.';
+      } else {
+        type = category + '-' + subtype;
+      }
     }
 
     var title = typeof data.title === 'string' ? data.title.trim() : '';
-    if ((type === 'mechaniczne' || type === 'inne') && !title) {
+    if ((category === 'mechaniczne' || category === 'inne') && !title) {
       errors.title = 'Podaj tytuł wpisu.';
     } else if (title.length > LIMITS.titleMax) {
       errors.title = 'Tytuł może mieć najwyżej ' + LIMITS.titleMax + ' znaków.';
@@ -323,6 +388,8 @@
       errors: errors,
       values: {
         type: type,
+        category: category,
+        subtype: subtype || null,
         title: title || null,
         note: note || null,
         mileage: mileage,
@@ -618,6 +685,7 @@
     statusLabel: statusLabel,
     authorLabel: authorLabel,
     typeLabel: typeLabel,
+    serviceTypeOptions: serviceTypeOptions,
     isKnownType: isKnownType,
     validateEntry: validateEntry,
     validateEntryForm: validateEntry,

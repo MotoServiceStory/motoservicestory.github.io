@@ -144,6 +144,8 @@ test('validateEntry: poprawny wpis przechodzi i normalizuje wartości', () => {
   assert.deepEqual(r.errors, {});
   assert.deepEqual(r.values, {
     type: 'olej',
+    category: 'olej',
+    subtype: null,
     title: 'Wymiana oleju',
     note: 'Motul',
     mileage: 24500,
@@ -179,6 +181,44 @@ test('validateEntry: tytuł wymagany dla mechaniczne i inne', () => {
 
 test('validateEntry: tytuł niewymagany dla typów z listy (np. olej)', () => {
   assert.equal(L.validateEntry({ type: 'olej', title: '' }, { now: NOW }).ok, true);
+});
+
+test('validateEntry: hamulce i zawieszenie wymagają dodatkowej opcji', () => {
+  assert.match(
+    L.validateEntry({ type: 'hamulce' }, { now: NOW }).errors.subtype,
+    /hamulce/);
+  assert.match(
+    L.validateEntry({ type: 'zawieszenie' }, { now: NOW }).errors.subtype,
+    /przód/);
+  const brakes = L.validateEntry(
+    { type: 'hamulce', subtype: 'przewody' }, { now: NOW });
+  assert.equal(brakes.ok, true);
+  assert.equal(brakes.values.type, 'hamulce-przewody');
+  const suspension = L.validateEntry(
+    { type: 'zawieszenie', subtype: 'przod-tyl' }, { now: NOW });
+  assert.equal(suspension.ok, true);
+  assert.equal(suspension.values.type, 'zawieszenie-przod-tyl');
+  assert.equal(
+    L.validateEntry({ type: 'hamulce', subtype: 'przod' }, { now: NOW }).ok,
+    false);
+});
+
+test('typy usług: nowe kategorie i zgodność ze starymi wpisami', () => {
+  for (const type of ['silnik', 'elektryka', 'diagnostyka', 'przeglad',
+    'hamulce-klocki', 'zawieszenie-tyl']) {
+    assert.equal(L.isKnownType(type), true, type);
+    assert.equal(L.validateEntry(
+      type.startsWith('hamulce-')
+        ? { type: 'hamulce', subtype: 'klocki' }
+        : type.startsWith('zawieszenie-')
+          ? { type: 'zawieszenie', subtype: 'tyl' }
+          : { type }, { now: NOW }).ok, true, type);
+  }
+  assert.equal(L.typeLabel('hamulce-plyn'), 'Hamulce — płyn hamulcowy');
+  assert.equal(L.typeLabel('zawieszenie-przod'), 'Serwis zawieszenia — przód');
+  assert.equal(L.typeLabel('klocki'), 'Hamulce — klocki');
+  assert.equal(L.typeLabel('lagi'), 'Serwis zawieszenia — olej w lagach');
+  assert.equal(L.isKnownType('lagi'), true);
 });
 
 test('validateEntry: tytuł na granicy limitu 120 ok, 121 odrzucany', () => {
@@ -284,7 +324,7 @@ test('authorLabel: nieznany autor z nazwą i bez', () => {
 });
 
 test('typeLabel i isKnownType: lista typów usług', () => {
-  assert.equal(L.typeLabel('olej'), 'Olej');
+  assert.equal(L.typeLabel('olej'), 'Olej i filtry');
   assert.equal(L.typeLabel('naped'), 'Napęd');
   assert.equal(L.typeLabel('mechaniczne'), 'Naprawy mechaniczne');
   assert.equal(L.typeLabel('inne'), 'Inne');

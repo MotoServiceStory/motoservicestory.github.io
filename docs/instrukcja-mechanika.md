@@ -15,9 +15,11 @@ od razu. Bez instalowania aplikacji, wystarczy telefon z aparatem.
 3. **Wpisz PIN warsztatu** (6 cyfr). PIN zna tylko warsztat — patrz
    zasady na dole.
 4. Wypełnij wpis:
-   - **Rodzaj usługi** — wybierz z listy (olej, napęd, opony, tarcze
-     i klocki hamulcowe, płyn hamulcowy, olej w lagach, naprawy
-     mechaniczne, inne).
+   - **Rodzaj usługi** — wybierz z listy (m.in. olej i filtry, napęd,
+     opony, hamulce, serwis zawieszenia, silnik, elektryka, diagnostyka,
+     naprawy mechaniczne, inne). Dla hamulców wybierz dodatkowo klocki,
+     tarcze, płyn, przewody, zaciski albo inne; dla zawieszenia przód,
+     tył albo przód i tył.
    - **Tytuł** — krótko, co zostało zrobione, np. „Wymiana oleju
      i filtra”. Dla „napraw mechanicznych” i „innych” tytuł jest
      wymagany; przy pozostałych rodzajach też warto go wpisać.

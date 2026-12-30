@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moto Service Story — historia pojazdu</title>
-<link rel="stylesheet" href="assets/app.css?v=35">
+<link rel="stylesheet" href="assets/app.css?v=36">
 </head>
 <body class="app">
 
@@ -90,6 +90,12 @@
     <select id="entryType"></select>
     <p class="field-error" id="err-entryType"></p>
 
+    <div id="entrySubtypeFields" class="hidden">
+      <label for="entrySubtype" id="entrySubtypeLabel">Dodatkowa opcja</label>
+      <select id="entrySubtype"></select>
+      <p class="field-error" id="err-entrySubtype"></p>
+    </div>
+
     <label for="entryTitle">Tytuł</label>
     <input id="entryTitle" type="text" maxlength="120" placeholder="np. Wymiana oleju i filtra">
     <p class="field-error" id="err-entryTitle"></p>
@@ -117,8 +123,8 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/logic.js?v=35"></script>
-<script src="assets/code-scanner.js?v=35"></script>
+<script src="assets/logic.js?v=36"></script>
+<script src="assets/code-scanner.js?v=36"></script>
 <script>
 'use strict';
 
@@ -327,13 +333,14 @@ function openEntryForm(nextMode) {
 }
 
 async function submitEntry() {
-  var ids = ['pinInput', 'workshopNameInput', 'entryType', 'entryTitle',
+  var ids = ['pinInput', 'workshopNameInput', 'entryType', 'entrySubtype', 'entryTitle',
     'entryMileage', 'entryDate', 'entryNote'];
   ids.forEach(function (id) { setFieldError(id, ''); });
   setMessage('entryMessage', '');
 
   var check = L.validateEntry({
     type: $('entryType').value,
+    subtype: $('entrySubtype').value,
     title: $('entryTitle').value,
     mileage: $('entryMileage').value,
     date: $('entryDate').value,
@@ -341,6 +348,7 @@ async function submitEntry() {
   });
   var valid = check.ok;
   if (check.errors.type) setFieldError('entryType', check.errors.type);
+  if (check.errors.subtype) setFieldError('entrySubtype', check.errors.subtype);
   if (check.errors.title) setFieldError('entryTitle', check.errors.title);
   if (check.errors.mileage) setFieldError('entryMileage', check.errors.mileage);
   if (check.errors.date) setFieldError('entryDate', check.errors.date);
@@ -379,7 +387,7 @@ async function submitEntry() {
         });
         renderHistory(demoReports);
         showScreen('history');
-        setMessage('historyMessage', 'Wpis zapisany w historii pojazdu (demo).', 'success');
+        setMessage('historyMessage', 'Wpis dodany. Jest już widoczny w historii poniżej i pod kodem QR pojazdu (demo).', 'success');
       } else {
         showScreen('history');
         setMessage('historyMessage',
@@ -394,8 +402,9 @@ async function submitEntry() {
       if (refreshed) renderVehicle(refreshed.vehicle, refreshed.reports);
       showScreen('history');
       setMessage('historyMessage',
-        'Wpis zapisany w historii pojazdu' +
-        (data.workshop_name ? ' jako ' + data.workshop_name : '') + '.',
+        'Wpis dodany' +
+        (data.workshop_name ? ' jako ' + data.workshop_name : '') +
+        '. Jest już widoczny w historii poniżej i pod kodem QR pojazdu.',
         'success');
     } else {
       payload.workshop_name = nameCheck.value;
@@ -518,6 +527,28 @@ function openVehicleByCode() {
   window.location.href = url.toString();
 }
 
+function updateEntrySubtype() {
+  var category = $('entryType').value;
+  var options = L.serviceTypeOptions(category);
+  var wrap = $('entrySubtypeFields');
+  var subtypeSelect = $('entrySubtype');
+  wrap.classList.toggle('hidden', !options.length);
+  subtypeSelect.replaceChildren();
+  if (!options.length) return;
+  $('entrySubtypeLabel').textContent = category === 'hamulce'
+    ? 'Hamulce — wybierz opcję' : 'Zawieszenie — wybierz opcję';
+  var placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Wybierz…';
+  subtypeSelect.appendChild(placeholder);
+  options.forEach(function (o) {
+    var option = document.createElement('option');
+    option.value = o.value;
+    option.textContent = o.label;
+    subtypeSelect.appendChild(option);
+  });
+}
+
 async function init() {
   var select = $('entryType');
   L.SERVICE_TYPES.forEach(function (t) {
@@ -526,6 +557,8 @@ async function init() {
     option.textContent = t.label;
     select.appendChild(option);
   });
+  select.addEventListener('change', updateEntrySubtype);
+  updateEntrySubtype();
   $('entryDate').value = L.todayString();
   $('menuHistoryBtn').addEventListener('click', function () { showScreen('history'); });
   $('menuPinBtn').addEventListener('click', function () { openEntryForm('pin'); });

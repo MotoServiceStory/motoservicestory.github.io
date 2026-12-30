@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=35">
+<link rel="stylesheet" href="assets/app.css?v=36">
 </head>
 <body class="app">
 
@@ -301,6 +301,12 @@
     <select id="entryType"></select>
     <p class="field-error" id="err-entryType"></p>
 
+    <div id="entrySubtypeFields" class="hidden">
+      <label for="entrySubtype" id="entrySubtypeLabel">Dodatkowa opcja</label>
+      <select id="entrySubtype"></select>
+      <p class="field-error" id="err-entrySubtype"></p>
+    </div>
+
     <label for="entryTitle">Tytuł</label>
     <input id="entryTitle" type="text" maxlength="120" placeholder="np. Wymiana oleju i filtra">
     <p class="field-error" id="err-entryTitle"></p>
@@ -410,7 +416,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=35"></script>
+<script src="assets/pwa.js?v=36"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -423,9 +429,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=35"></script>
-<script src="assets/code-scanner.js?v=35"></script>
-<script src="assets/qrcode.js?v=35"></script>
+<script src="assets/logic.js?v=36"></script>
+<script src="assets/code-scanner.js?v=36"></script>
+<script src="assets/qrcode.js?v=36"></script>
 <script>
 'use strict';
 
@@ -1593,11 +1599,12 @@ async function reviewEntry(report, action, reason, button) {
 
 async function addOwnerEntry() {
   if (!currentVehicle) return;
-  var ids = ['entryType', 'entryTitle', 'entryMileage', 'entryDate', 'entryNote'];
+  var ids = ['entryType', 'entrySubtype', 'entryTitle', 'entryMileage', 'entryDate', 'entryNote'];
   clearFieldErrors(ids);
   setMessage('entryMessage', '');
   var check = L.validateEntry({
     type: $('entryType').value,
+    subtype: $('entrySubtype').value,
     title: $('entryTitle').value,
     mileage: $('entryMileage').value,
     date: $('entryDate').value,
@@ -1605,6 +1612,7 @@ async function addOwnerEntry() {
   });
   if (!check.ok) {
     if (check.errors.type) setFieldError('entryType', check.errors.type);
+    if (check.errors.subtype) setFieldError('entrySubtype', check.errors.subtype);
     if (check.errors.title) setFieldError('entryTitle', check.errors.title);
     if (check.errors.mileage) setFieldError('entryMileage', check.errors.mileage);
     if (check.errors.date) setFieldError('entryDate', check.errors.date);
@@ -1660,7 +1668,11 @@ async function addOwnerEntry() {
     $('entryMileage').value = '';
     $('entryNote').value = '';
     $('entryDate').value = L.todayString();
-    setMessage('entryMessage', 'Wpis zapisany.', 'success');
+    setMessage('entryMessage', '', '');
+    showScreen('history');
+    setMessage('historyMessage',
+      'Wpis dodany. Jest już widoczny w historii poniżej i pod kodem QR pojazdu.',
+      'success');
   } catch (e) {
     console.error(e);
     setMessage('entryMessage',
@@ -1845,6 +1857,30 @@ function fillEntryTypes() {
     var option = document.createElement('option');
     option.value = t.value;
     option.textContent = t.label;
+    select.appendChild(option);
+  });
+  select.addEventListener('change', updateEntrySubtype);
+  updateEntrySubtype();
+}
+
+function updateEntrySubtype() {
+  var category = $('entryType').value;
+  var options = L.serviceTypeOptions(category);
+  var wrap = $('entrySubtypeFields');
+  var select = $('entrySubtype');
+  wrap.classList.toggle('hidden', !options.length);
+  select.replaceChildren();
+  if (!options.length) return;
+  $('entrySubtypeLabel').textContent = category === 'hamulce'
+    ? 'Hamulce — wybierz opcję' : 'Zawieszenie — wybierz opcję';
+  var placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Wybierz…';
+  select.appendChild(placeholder);
+  options.forEach(function (o) {
+    var option = document.createElement('option');
+    option.value = o.value;
+    option.textContent = o.label;
     select.appendChild(option);
   });
 }
