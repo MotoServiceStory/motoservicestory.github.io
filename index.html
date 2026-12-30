@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=36">
+<link rel="stylesheet" href="assets/app.css?v=37">
 </head>
 <body class="app">
 
@@ -305,6 +305,10 @@
       <label for="entrySubtype" id="entrySubtypeLabel">Dodatkowa opcja</label>
       <select id="entrySubtype"></select>
       <p class="field-error" id="err-entrySubtype"></p>
+      <div id="entrySubtype2Fields" class="hidden">
+        <label for="entrySubtype2" id="entrySubtype2Label">Dodatkowa opcja</label>
+        <select id="entrySubtype2"></select>
+      </div>
     </div>
 
     <label for="entryTitle">Tytuł</label>
@@ -416,7 +420,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=36"></script>
+<script src="assets/pwa.js?v=37"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -429,9 +433,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=36"></script>
-<script src="assets/code-scanner.js?v=36"></script>
-<script src="assets/qrcode.js?v=36"></script>
+<script src="assets/logic.js?v=37"></script>
+<script src="assets/code-scanner.js?v=37"></script>
+<script src="assets/qrcode.js?v=37"></script>
 <script>
 'use strict';
 
@@ -1605,6 +1609,7 @@ async function addOwnerEntry() {
   var check = L.validateEntry({
     type: $('entryType').value,
     subtype: $('entrySubtype').value,
+    subtype2: $('entrySubtype2').value,
     title: $('entryTitle').value,
     mileage: $('entryMileage').value,
     date: $('entryDate').value,
@@ -1865,24 +1870,29 @@ function fillEntryTypes() {
 
 function updateEntrySubtype() {
   var category = $('entryType').value;
-  var options = L.serviceTypeOptions(category);
+  var groups = L.serviceTypeOptionGroups(category);
   var wrap = $('entrySubtypeFields');
-  var select = $('entrySubtype');
-  wrap.classList.toggle('hidden', !options.length);
-  select.replaceChildren();
-  if (!options.length) return;
-  $('entrySubtypeLabel').textContent = category === 'hamulce'
-    ? 'Hamulce — wybierz opcję' : 'Zawieszenie — wybierz opcję';
-  var placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = 'Wybierz…';
-  select.appendChild(placeholder);
-  options.forEach(function (o) {
-    var option = document.createElement('option');
-    option.value = o.value;
-    option.textContent = o.label;
-    select.appendChild(option);
-  });
+  wrap.classList.toggle('hidden', !groups.length);
+  function fill(select, group) {
+    select.replaceChildren();
+    if (!group) return;
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Wybierz…';
+    select.appendChild(placeholder);
+    group.options.forEach(function (o) {
+      var option = document.createElement('option');
+      option.value = o.value;
+      option.textContent = o.label;
+      select.appendChild(option);
+    });
+  }
+  if (!groups.length) { fill($('entrySubtype'), null); fill($('entrySubtype2'), null); return; }
+  $('entrySubtypeLabel').textContent = groups[0].label;
+  fill($('entrySubtype'), groups[0]);
+  $('entrySubtype2Fields').classList.toggle('hidden', groups.length < 2);
+  if (groups.length > 1) $('entrySubtype2Label').textContent = groups[1].label;
+  fill($('entrySubtype2'), groups[1] || null);
 }
 
 function bindEvents() {

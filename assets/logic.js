@@ -36,21 +36,40 @@
     deadlineSoonDays: 30
   };
 
-  /* Kategorie usług do wyboru w formularzu. Hamulce i zawieszenie mają
-     dodatkową opcję; zapisujemy ją w istniejącym polu type jako wartość
-     złożoną (np. hamulce-klocki), bez migracji bazy. Stare wartości
-     tarcze/klocki/plyn/lagi nadal mają etykiety poniżej. */
+  /* Kategorie usług do wyboru w formularzu. Podopcje zapisujemy
+     w istniejącym polu type jako wartość złożoną (np.
+     hamulce-przod-klocki), bez migracji bazy. Stare wartości
+     z v36 i wcześniejsze nadal mają etykiety poniżej. */
   var SERVICE_TYPES = [
     { value: 'olej', label: 'Olej i filtry' },
-    { value: 'naped', label: 'Napęd' },
-    { value: 'opony', label: 'Opony' },
-    { value: 'hamulce', label: 'Hamulce', options: [
-      { value: 'klocki', label: 'Klocki' },
-      { value: 'tarcze', label: 'Tarcze' },
-      { value: 'plyn', label: 'Płyn hamulcowy' },
-      { value: 'przewody', label: 'Przewody' },
-      { value: 'zaciski', label: 'Zaciski' },
-      { value: 'inne', label: 'Inne' }
+    { value: 'przygotowanie-sezonu', label: 'Przygotowanie do sezonu' },
+    { value: 'naped', label: 'Napęd', options: [
+      { value: 'lancuch', label: 'Łańcuch' },
+      { value: 'zebatki', label: 'Zębatki' },
+      { value: 'komplet', label: 'Komplet' }
+    ] },
+    { value: 'opony', label: 'Opony', options: [
+      { value: 'przod', label: 'Przód' },
+      { value: 'tyl', label: 'Tył' },
+      { value: 'komplet', label: 'Komplet' }
+    ] },
+    { value: 'hamulce', label: 'Hamulce', optionGroups: [
+      { label: 'Hamulce — przód / tył', options: [
+        { value: 'przod', label: 'Przód' },
+        { value: 'tyl', label: 'Tył' }
+      ] },
+      { label: 'Hamulce — zakres', options: [
+        { value: 'klocki', label: 'Klocki' },
+        { value: 'tarcze', label: 'Tarcze' },
+        { value: 'klocki-tarcze', label: 'Klocki i tarcze' }
+      ] }
+    ], options: [
+      { value: 'przod-klocki', label: 'Przód — klocki' },
+      { value: 'przod-tarcze', label: 'Przód — tarcze' },
+      { value: 'przod-klocki-tarcze', label: 'Przód — klocki i tarcze' },
+      { value: 'tyl-klocki', label: 'Tył — klocki' },
+      { value: 'tyl-tarcze', label: 'Tył — tarcze' },
+      { value: 'tyl-klocki-tarcze', label: 'Tył — klocki i tarcze' }
     ] },
     { value: 'zawieszenie', label: 'Serwis zawieszenia', options: [
       { value: 'przod', label: 'Przód' },
@@ -58,15 +77,19 @@
       { value: 'przod-tyl', label: 'Przód i tył' }
     ] },
     { value: 'silnik', label: 'Silnik' },
+    { value: 'zawory', label: 'Zawory' },
+    { value: 'synchro-gaznikow', label: 'Synchro gaźników' },
     { value: 'sprzeglo-skrzynia', label: 'Sprzęgło i skrzynia' },
     { value: 'elektryka', label: 'Elektryka i akumulator' },
     { value: 'chlodzenie', label: 'Układ chłodzenia' },
     { value: 'wydech', label: 'Układ wydechowy' },
     { value: 'rozrzad', label: 'Rozrząd' },
+    { value: 'lozyska', label: 'Łożyska' },
+    { value: 'uklad-kierowniczy', label: 'Układ kierowniczy' },
     { value: 'klimatyzacja', label: 'Klimatyzacja' },
     { value: 'diagnostyka', label: 'Diagnostyka' },
     { value: 'przeglad', label: 'Przegląd techniczny' },
-    { value: 'nadwozie', label: 'Nadwozie i lakier' },
+    { value: 'owiewki', label: 'Owiewki' },
     { value: 'mechaniczne', label: 'Naprawy mechaniczne' },
     { value: 'inne', label: 'Inne' }
   ];
@@ -75,13 +98,34 @@
     tarcze: 'Hamulce — tarcze',
     klocki: 'Hamulce — klocki',
     plyn: 'Hamulce — płyn hamulcowy',
-    lagi: 'Serwis zawieszenia — olej w lagach'
+    lagi: 'Serwis zawieszenia — olej w lagach',
+    'hamulce-klocki': 'Hamulce — klocki',
+    'hamulce-tarcze': 'Hamulce — tarcze',
+    'hamulce-plyn': 'Hamulce — płyn hamulcowy',
+    'hamulce-przewody': 'Hamulce — przewody',
+    'hamulce-zaciski': 'Hamulce — zaciski',
+    'hamulce-inne': 'Hamulce — inne',
+    nadwozie: 'Nadwozie i lakier'
   };
 
   function serviceTypeOptions(category) {
     for (var i = 0; i < SERVICE_TYPES.length; i++) {
       if (SERVICE_TYPES[i].value === category) {
         return SERVICE_TYPES[i].options || [];
+      }
+    }
+    return [];
+  }
+
+  function serviceTypeOptionGroups(category) {
+    for (var i = 0; i < SERVICE_TYPES.length; i++) {
+      if (SERVICE_TYPES[i].value === category) {
+        if (SERVICE_TYPES[i].optionGroups) return SERVICE_TYPES[i].optionGroups;
+        if (SERVICE_TYPES[i].options) {
+          return [{ label: SERVICE_TYPES[i].label + ' — wybierz opcję',
+            options: SERVICE_TYPES[i].options }];
+        }
+        return [];
       }
     }
     return [];
@@ -328,6 +372,8 @@
 
     var category = typeof data.type === 'string' ? data.type.trim() : '';
     var subtype = typeof data.subtype === 'string' ? data.subtype.trim() : '';
+    var subtype2 = typeof data.subtype2 === 'string' ? data.subtype2.trim() : '';
+    if (subtype && subtype2) subtype = subtype + '-' + subtype2;
     var options = serviceTypeOptions(category);
     var type = category;
     if (!category) {
@@ -337,8 +383,12 @@
     } else if (options.length) {
       if (!subtype) {
         errors.subtype = category === 'hamulce'
-          ? 'Wybierz, czego dotyczą hamulce.'
-          : 'Wybierz przód, tył albo przód i tył.';
+          ? 'Wybierz przód albo tył oraz klocki, tarcze albo klocki i tarcze.'
+          : category === 'naped'
+            ? 'Wybierz łańcuch, zębatki albo komplet.'
+            : category === 'opony'
+              ? 'Wybierz przód, tył albo komplet.'
+              : 'Wybierz przód, tył albo przód i tył.';
       } else if (!options.some(function (o) { return o.value === subtype; })) {
         errors.subtype = 'Wybierz dodatkową opcję z listy.';
       } else {
@@ -686,6 +736,7 @@
     authorLabel: authorLabel,
     typeLabel: typeLabel,
     serviceTypeOptions: serviceTypeOptions,
+    serviceTypeOptionGroups: serviceTypeOptionGroups,
     isKnownType: isKnownType,
     validateEntry: validateEntry,
     validateEntryForm: validateEntry,

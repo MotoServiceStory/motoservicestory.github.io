@@ -16,10 +16,12 @@ od razu. Bez instalowania aplikacji, wystarczy telefon z aparatem.
    zasady na dole.
 4. Wypełnij wpis:
    - **Rodzaj usługi** — wybierz z listy (m.in. olej i filtry, napęd,
-     opony, hamulce, serwis zawieszenia, silnik, elektryka, diagnostyka,
-     naprawy mechaniczne, inne). Dla hamulców wybierz dodatkowo klocki,
-     tarcze, płyn, przewody, zaciski albo inne; dla zawieszenia przód,
-     tył albo przód i tył.
+     opony, hamulce, serwis zawieszenia, silnik, zawory, synchro
+     gaźników, łożyska, układ kierowniczy, owiewki, elektryka,
+     diagnostyka, naprawy mechaniczne, inne). Dla napędu wybierz
+     łańcuch, zębatki albo komplet; dla opon przód, tył albo komplet;
+     dla hamulców przód albo tył oraz klocki, tarcze albo klocki
+     i tarcze; dla zawieszenia przód, tył albo przód i tył.
    - **Tytuł** — krótko, co zostało zrobione, np. „Wymiana oleju
      i filtra”. Dla „napraw mechanicznych” i „innych” tytuł jest
      wymagany; przy pozostałych rodzajach też warto go wpisać.

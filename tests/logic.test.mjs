@@ -154,7 +154,7 @@ test('validateEntry: poprawny wpis przechodzi i normalizuje wartości', () => {
 });
 
 test('validateEntry: pola opcjonalne puste dają null', () => {
-  const r = L.validateEntry({ type: 'opony', title: '', note: '', mileage: '', date: '' }, { now: NOW });
+  const r = L.validateEntry({ type: 'opony', subtype: 'komplet', title: '', note: '', mileage: '', date: '' }, { now: NOW });
   assert.equal(r.ok, true);
   assert.equal(r.values.title, null);
   assert.equal(r.values.note, null);
@@ -183,42 +183,55 @@ test('validateEntry: tytuł niewymagany dla typów z listy (np. olej)', () => {
   assert.equal(L.validateEntry({ type: 'olej', title: '' }, { now: NOW }).ok, true);
 });
 
-test('validateEntry: hamulce i zawieszenie wymagają dodatkowej opcji', () => {
-  assert.match(
-    L.validateEntry({ type: 'hamulce' }, { now: NOW }).errors.subtype,
-    /hamulce/);
-  assert.match(
-    L.validateEntry({ type: 'zawieszenie' }, { now: NOW }).errors.subtype,
-    /przód/);
+test('validateEntry: kategorie z podopcjami wymagają wyboru', () => {
+  assert.match(L.validateEntry({ type: 'hamulce' }, { now: NOW }).errors.subtype, /klocki/);
+  assert.match(L.validateEntry({ type: 'zawieszenie' }, { now: NOW }).errors.subtype, /przód/);
+  assert.match(L.validateEntry({ type: 'opony' }, { now: NOW }).errors.subtype, /komplet/);
+  assert.match(L.validateEntry({ type: 'naped' }, { now: NOW }).errors.subtype, /łańcuch/);
   const brakes = L.validateEntry(
-    { type: 'hamulce', subtype: 'przewody' }, { now: NOW });
+    { type: 'hamulce', subtype: 'przod', subtype2: 'klocki-tarcze' }, { now: NOW });
   assert.equal(brakes.ok, true);
-  assert.equal(brakes.values.type, 'hamulce-przewody');
-  const suspension = L.validateEntry(
-    { type: 'zawieszenie', subtype: 'przod-tyl' }, { now: NOW });
-  assert.equal(suspension.ok, true);
-  assert.equal(suspension.values.type, 'zawieszenie-przod-tyl');
-  assert.equal(
-    L.validateEntry({ type: 'hamulce', subtype: 'przod' }, { now: NOW }).ok,
-    false);
+  assert.equal(brakes.values.type, 'hamulce-przod-klocki-tarcze');
+  assert.equal(L.validateEntry(
+    { type: 'hamulce', subtype: 'tyl-tarcze' }, { now: NOW }).values.type,
+    'hamulce-tyl-tarcze');
+  assert.equal(L.validateEntry({ type: 'hamulce', subtype: 'przod' }, { now: NOW }).ok, false);
+  assert.equal(L.validateEntry({ type: 'hamulce', subtype: 'klocki' }, { now: NOW }).ok, false);
+  assert.equal(L.validateEntry(
+    { type: 'opony', subtype: 'przod' }, { now: NOW }).values.type, 'opony-przod');
+  assert.equal(L.validateEntry(
+    { type: 'naped', subtype: 'komplet' }, { now: NOW }).values.type, 'naped-komplet');
+  assert.equal(L.validateEntry(
+    { type: 'zawieszenie', subtype: 'przod-tyl' }, { now: NOW }).values.type,
+    'zawieszenie-przod-tyl');
 });
 
 test('typy usług: nowe kategorie i zgodność ze starymi wpisami', () => {
   for (const type of ['silnik', 'elektryka', 'diagnostyka', 'przeglad',
-    'hamulce-klocki', 'zawieszenie-tyl']) {
+    'zawory', 'przygotowanie-sezonu', 'synchro-gaznikow', 'lozyska',
+    'uklad-kierowniczy', 'owiewki', 'naped-lancuch', 'opony-komplet',
+    'hamulce-przod-klocki', 'zawieszenie-tyl']) {
     assert.equal(L.isKnownType(type), true, type);
-    assert.equal(L.validateEntry(
-      type.startsWith('hamulce-')
-        ? { type: 'hamulce', subtype: 'klocki' }
-        : type.startsWith('zawieszenie-')
-          ? { type: 'zawieszenie', subtype: 'tyl' }
-          : { type }, { now: NOW }).ok, true, type);
   }
+  for (const type of ['zawory', 'przygotowanie-sezonu', 'synchro-gaznikow',
+    'lozyska', 'uklad-kierowniczy', 'owiewki']) {
+    assert.equal(L.validateEntry({ type }, { now: NOW }).ok, true, type);
+  }
+  assert.equal(L.typeLabel('hamulce-przod-klocki-tarcze'),
+    'Hamulce — przód — klocki i tarcze');
+  assert.equal(L.typeLabel('opony-tyl'), 'Opony — tył');
+  assert.equal(L.typeLabel('naped-zebatki'), 'Napęd — zębatki');
+  assert.equal(L.typeLabel('owiewki'), 'Owiewki');
+  // Stare wpisy v36 i wcześniejsze nadal czytelne.
   assert.equal(L.typeLabel('hamulce-plyn'), 'Hamulce — płyn hamulcowy');
+  assert.equal(L.typeLabel('hamulce-klocki'), 'Hamulce — klocki');
+  assert.equal(L.typeLabel('nadwozie'), 'Nadwozie i lakier');
   assert.equal(L.typeLabel('zawieszenie-przod'), 'Serwis zawieszenia — przód');
   assert.equal(L.typeLabel('klocki'), 'Hamulce — klocki');
   assert.equal(L.typeLabel('lagi'), 'Serwis zawieszenia — olej w lagach');
   assert.equal(L.isKnownType('lagi'), true);
+  assert.equal(L.isKnownType('nadwozie'), true);
+  assert.equal(L.SERVICE_TYPES.some((t) => t.value === 'nadwozie'), false);
 });
 
 test('validateEntry: tytuł na granicy limitu 120 ok, 121 odrzucany', () => {

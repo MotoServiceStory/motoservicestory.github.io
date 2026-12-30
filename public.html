@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moto Service Story — historia pojazdu</title>
-<link rel="stylesheet" href="assets/app.css?v=36">
+<link rel="stylesheet" href="assets/app.css?v=37">
 </head>
 <body class="app">
 
@@ -94,6 +94,10 @@
       <label for="entrySubtype" id="entrySubtypeLabel">Dodatkowa opcja</label>
       <select id="entrySubtype"></select>
       <p class="field-error" id="err-entrySubtype"></p>
+      <div id="entrySubtype2Fields" class="hidden">
+        <label for="entrySubtype2" id="entrySubtype2Label">Dodatkowa opcja</label>
+        <select id="entrySubtype2"></select>
+      </div>
     </div>
 
     <label for="entryTitle">Tytuł</label>
@@ -123,8 +127,8 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/logic.js?v=36"></script>
-<script src="assets/code-scanner.js?v=36"></script>
+<script src="assets/logic.js?v=37"></script>
+<script src="assets/code-scanner.js?v=37"></script>
 <script>
 'use strict';
 
@@ -341,6 +345,7 @@ async function submitEntry() {
   var check = L.validateEntry({
     type: $('entryType').value,
     subtype: $('entrySubtype').value,
+    subtype2: $('entrySubtype2').value,
     title: $('entryTitle').value,
     mileage: $('entryMileage').value,
     date: $('entryDate').value,
@@ -529,24 +534,29 @@ function openVehicleByCode() {
 
 function updateEntrySubtype() {
   var category = $('entryType').value;
-  var options = L.serviceTypeOptions(category);
+  var groups = L.serviceTypeOptionGroups(category);
   var wrap = $('entrySubtypeFields');
-  var subtypeSelect = $('entrySubtype');
-  wrap.classList.toggle('hidden', !options.length);
-  subtypeSelect.replaceChildren();
-  if (!options.length) return;
-  $('entrySubtypeLabel').textContent = category === 'hamulce'
-    ? 'Hamulce — wybierz opcję' : 'Zawieszenie — wybierz opcję';
-  var placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = 'Wybierz…';
-  subtypeSelect.appendChild(placeholder);
-  options.forEach(function (o) {
-    var option = document.createElement('option');
-    option.value = o.value;
-    option.textContent = o.label;
-    subtypeSelect.appendChild(option);
-  });
+  wrap.classList.toggle('hidden', !groups.length);
+  function fill(select, group) {
+    select.replaceChildren();
+    if (!group) return;
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Wybierz…';
+    select.appendChild(placeholder);
+    group.options.forEach(function (o) {
+      var option = document.createElement('option');
+      option.value = o.value;
+      option.textContent = o.label;
+      select.appendChild(option);
+    });
+  }
+  if (!groups.length) { fill($('entrySubtype'), null); fill($('entrySubtype2'), null); return; }
+  $('entrySubtypeLabel').textContent = groups[0].label;
+  fill($('entrySubtype'), groups[0]);
+  $('entrySubtype2Fields').classList.toggle('hidden', groups.length < 2);
+  if (groups.length > 1) $('entrySubtype2Label').textContent = groups[1].label;
+  fill($('entrySubtype2'), groups[1] || null);
 }
 
 async function init() {
