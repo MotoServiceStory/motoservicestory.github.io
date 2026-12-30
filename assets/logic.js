@@ -505,6 +505,138 @@
     };
   }
 
+  /* Godziny otwarcia warsztatu wybierane z listy co 30 minut.
+     Zapisujemy je nadal jako czytelny tekst w istniejącym polu hours,
+     np. „pon-pt 9:00-17:00, sob 9:00-13:00, niedz zamknięte”,
+     więc nie potrzeba migracji bazy. Parser rozpoznaje też dawny
+     ręczny zapis w rodzaju „pn–pt 8–17, sob. 9–13”. Tekst, którego
+     nie da się jednoznacznie przenieść na listy (np. „po umówieniu”
+     albo minuty inne niż :00/:30), zwraca null — formularz pokazuje
+     go wtedy bez zmian i nie nadpisuje przy zapisie innego pola. */
+  var WORKSHOP_HOUR_GROUPS = [
+    { key: 'weekdays', label: 'pon-pt' },
+    { key: 'saturday', label: 'sob' },
+    { key: 'sunday', label: 'niedz' }
+  ];
+
+  function workshopHourOptions() {
+    var options = [];
+    for (var minutes = 0; minutes <= 24 * 60; minutes += 30) {
+      var hour = Math.floor(minutes / 60);
+      var minute = minutes % 60;
+      options.push(hour + ':' + (minute ? '30' : '00'));
+    }
+    return options;
+  }
+
+  function workshopTimeToMinutes(value) {
+    var m = /^(\d{1,2}):(00|30)$/.exec(typeof value === 'string' ? value.trim() : '');
+    if (!m) return null;
+    var hour = Number(m[1]);
+    var minute = Number(m[2]);
+    if (hour > 24 || (hour === 24 && minute !== 0)) return null;
+    return hour * 60 + minute;
+  }
+
+  function normalizeWorkshopTime(value) {
+    var minutes = workshopTimeToMinutes(value);
+    if (minutes === null) return null;
+    return Math.floor(minutes / 60) + ':' + (minutes % 60 ? '30' : '00');
+  }
+
+  function parseWorkshopHours(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    var normalized = value.toLowerCase()
+      .replace(/[–—]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var segments = normalized.split(/\s*[,;]\s*/).filter(Boolean);
+    if (!segments.length || segments.length > WORKSHOP_HOUR_GROUPS.length) return null;
+
+    var result = { weekdays: null, saturday: null, sunday: null };
+    var labelPatterns = [
+      { key: 'weekdays', re: /^(?:pon|pn|poniedzia(?:ł|l)ek)\s*-\s*(?:pt|pi(?:ą|a)tek)\b\.?\s*/ },
+      { key: 'saturday', re: /^(?:sob|sobota)\b\.?\s*/ },
+      { key: 'sunday', re: /^(?:niedz|niedziela|nd)\b\.?\s*/ }
+    ];
+
+    for (var i = 0; i < segments.length; i++) {
+      var segment = segments[i].trim();
+      var matched = null;
+      for (var j = 0; j < labelPatterns.length; j++) {
+        var labelMatch = labelPatterns[j].re.exec(segment);
+        if (labelMatch) {
+          matched = { key: labelPatterns[j].key, rest: segment.slice(labelMatch[0].length).trim() };
+          break;
+        }
+      }
+      if (!matched || result[matched.key]) return null;
+
+      if (/^(?:zamkni(?:ę|e)te|nieczynne)$/.test(matched.rest)) {
+        result[matched.key] = { closed: true, from: 'closed', to: 'closed' };
+        continue;
+      }
+
+      var range = /^(\d{1,2})(?:[:.](\d{2}))?\s*-\s*(\d{1,2})(?:[:.](\d{2}))?$/.exec(matched.rest);
+      if (!range) return null;
+      var from = normalizeWorkshopTime(range[1] + ':' + (range[2] || '00'));
+      var to = normalizeWorkshopTime(range[3] + ':' + (range[4] || '00'));
+      if (!from || !to || workshopTimeToMinutes(from) >= workshopTimeToMinutes(to)) return null;
+      result[matched.key] = { closed: false, from: from, to: to };
+    }
+    return result;
+  }
+
+  function validateWorkshopHoursSelection(selection) {
+    var data = selection || {};
+    var parts = [];
+    var anyChosen = false;
+
+    for (var i = 0; i < WORKSHOP_HOUR_GROUPS.length; i++) {
+      var group = WORKSHOP_HOUR_GROUPS[i];
+      var item = data[group.key] || {};
+      var from = typeof item.from === 'string' ? item.from.trim() : '';
+      var to = typeof item.to === 'string' ? item.to.trim() : '';
+
+      if (!from && !to) continue;
+      anyChosen = true;
+      if (from === 'closed' && to === 'closed') {
+        parts.push(group.label + ' zamknięte');
+        continue;
+      }
+      if (!from || !to || from === 'closed' || to === 'closed') {
+        return {
+          ok: false,
+          error: 'Dla „' + group.label + '” wybierz godzinę otwarcia i zamknięcia albo „Zamknięte”.',
+          value: null
+        };
+      }
+      var normalizedFrom = normalizeWorkshopTime(from);
+      var normalizedTo = normalizeWorkshopTime(to);
+      if (!normalizedFrom || !normalizedTo) {
+        return { ok: false, error: 'Wybierz godziny z listy co 30 minut.', value: null };
+      }
+      if (workshopTimeToMinutes(normalizedFrom) >= workshopTimeToMinutes(normalizedTo)) {
+        return {
+          ok: false,
+          error: 'Dla „' + group.label + '” godzina zamknięcia musi być późniejsza niż otwarcia.',
+          value: null
+        };
+      }
+      parts.push(group.label + ' ' + normalizedFrom + '-' + normalizedTo);
+    }
+
+    if (!anyChosen) return { ok: true, error: null, value: null };
+    if (parts.length !== WORKSHOP_HOUR_GROUPS.length) {
+      return {
+        ok: false,
+        error: 'Wybierz godziny dla pon-pt, soboty i niedzieli albo zaznacz „Zamknięte”.',
+        value: null
+      };
+    }
+    return { ok: true, error: null, value: parts.join(', ') };
+  }
+
   /* Walidacja utworzenia warsztatu (nazwa + PIN). */
   function validateWorkshop(input) {
     var data = input || {};
@@ -743,6 +875,10 @@
     validateVehicle: validateVehicle,
     validateWorkshop: validateWorkshop,
     validateWorkshopName: validateWorkshopName,
+    WORKSHOP_HOUR_GROUPS: WORKSHOP_HOUR_GROUPS,
+    workshopHourOptions: workshopHourOptions,
+    parseWorkshopHours: parseWorkshopHours,
+    validateWorkshopHoursSelection: validateWorkshopHoursSelection,
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,
     createNavigator: createNavigator

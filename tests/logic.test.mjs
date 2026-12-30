@@ -490,6 +490,46 @@ test('validateWorkshopName: zgłoszenie bez konta', () => {
   assert.equal(L.validateWorkshopName('x'.repeat(121)).ok, false);
 });
 
+test('godziny warsztatu: lista co 30 minut i zapis jako czytelny tekst', () => {
+  assert.deepEqual(L.WORKSHOP_HOUR_GROUPS.map((g) => g.label), ['pon-pt', 'sob', 'niedz']);
+  assert.equal(L.workshopHourOptions()[0], '0:00');
+  assert.equal(L.workshopHourOptions().includes('9:30'), true);
+  assert.equal(L.workshopHourOptions().at(-1), '24:00');
+  const result = L.validateWorkshopHoursSelection({
+    weekdays: { from: '9:00', to: '17:00' },
+    saturday: { from: '9:00', to: '13:00' },
+    sunday: { from: 'closed', to: 'closed' }
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.value, 'pon-pt 9:00-17:00, sob 9:00-13:00, niedz zamknięte');
+  assert.deepEqual(L.parseWorkshopHours(result.value), {
+    weekdays: { closed: false, from: '9:00', to: '17:00' },
+    saturday: { closed: false, from: '9:00', to: '13:00' },
+    sunday: { closed: true, from: 'closed', to: 'closed' }
+  });
+});
+
+test('godziny warsztatu: dawny ręczny zapis i walidacja zakresu', () => {
+  assert.deepEqual(L.parseWorkshopHours('pn–pt 8–17, sob. 9–13'), {
+    weekdays: { closed: false, from: '8:00', to: '17:00' },
+    saturday: { closed: false, from: '9:00', to: '13:00' },
+    sunday: null
+  });
+  assert.equal(L.parseWorkshopHours('po umówieniu telefonicznym'), null);
+  assert.equal(L.parseWorkshopHours('pon-pt 8:15-17:00'), null);
+  assert.equal(L.validateWorkshopHoursSelection({
+    weekdays: { from: '17:00', to: '9:00' },
+    saturday: { from: 'closed', to: 'closed' },
+    sunday: { from: 'closed', to: 'closed' }
+  }).ok, false);
+  assert.equal(L.validateWorkshopHoursSelection({
+    weekdays: { from: '9:00', to: '17:00' },
+    saturday: { from: '', to: '' },
+    sunday: { from: 'closed', to: 'closed' }
+  }).ok, false);
+  assert.deepEqual(L.validateWorkshopHoursSelection({}), { ok: true, error: null, value: null });
+});
+
 test('validateDisputeReason: powód wymagany, limit 500', () => {
   assert.equal(L.validateDisputeReason('Klocki nie były wymieniane.').ok, true);
   assert.equal(L.validateDisputeReason('   ').ok, false);

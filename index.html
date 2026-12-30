@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=39">
+<link rel="stylesheet" href="assets/app.css?v=40">
 </head>
 <body class="app">
 
@@ -187,9 +187,29 @@
     <input id="workshopPhoneInput" type="tel" maxlength="30" autocomplete="tel" placeholder="np. 600 100 200">
     <p class="field-error" id="err-workshopPhoneInput"></p>
 
-    <label for="workshopHoursInput">Godziny otwarcia (opcjonalnie)</label>
-    <input id="workshopHoursInput" type="text" maxlength="200" placeholder="np. pn–pt 8–17, sob. 9–13">
-    <p class="field-error" id="err-workshopHoursInput"></p>
+    <span class="field-label" id="workshopHoursLabel">Godziny otwarcia (opcjonalnie)</span>
+    <div class="workshop-hours" role="group" aria-labelledby="workshopHoursLabel">
+      <div class="workshop-hours-row">
+        <span class="workshop-hours-day">pon–pt</span>
+        <select id="workshopHoursWeekdaysFrom" aria-label="Poniedziałek–piątek, otwarcie"></select>
+        <span class="workshop-hours-separator" aria-hidden="true">–</span>
+        <select id="workshopHoursWeekdaysTo" aria-label="Poniedziałek–piątek, zamknięcie"></select>
+      </div>
+      <div class="workshop-hours-row">
+        <span class="workshop-hours-day">sobota</span>
+        <select id="workshopHoursSaturdayFrom" aria-label="Sobota, otwarcie"></select>
+        <span class="workshop-hours-separator" aria-hidden="true">–</span>
+        <select id="workshopHoursSaturdayTo" aria-label="Sobota, zamknięcie"></select>
+      </div>
+      <div class="workshop-hours-row">
+        <span class="workshop-hours-day">niedziela</span>
+        <select id="workshopHoursSundayFrom" aria-label="Niedziela, otwarcie"></select>
+        <span class="workshop-hours-separator" aria-hidden="true">–</span>
+        <select id="workshopHoursSundayTo" aria-label="Niedziela, zamknięcie"></select>
+      </div>
+    </div>
+    <p class="muted workshop-hours-legacy hidden" id="workshopHoursLegacy"></p>
+    <p class="field-error" id="err-workshopHours"></p>
 
     <label for="workshopServicesInput">Usługi (opcjonalnie)</label>
     <textarea id="workshopServicesInput" maxlength="1000" placeholder="np. serwis olejowy, opony, hamulce, przygotowanie do sezonu"></textarea>
@@ -543,7 +563,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=39"></script>
+<script src="assets/pwa.js?v=40"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -556,9 +576,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=39"></script>
-<script src="assets/code-scanner.js?v=39"></script>
-<script src="assets/qrcode.js?v=39"></script>
+<script src="assets/logic.js?v=40"></script>
+<script src="assets/code-scanner.js?v=40"></script>
+<script src="assets/qrcode.js?v=40"></script>
 <script>
 'use strict';
 
@@ -580,6 +600,8 @@ var profile = null;
 var myWorkshop = null;
 var workshopLoaded = false;
 var workshopFormFilled = false;
+var workshopHoursOriginal = null;
+var workshopHoursDirty = false;
 var workshopClients = [];
 var currentWorkshopClient = null;
 
@@ -759,7 +781,7 @@ function demoData() {
   myWorkshop = {
     id: 'demo-workshop', name: 'Moto Serwis Kowalski',
     address: 'ul. Warsztatowa 5, 43-430 Skoczów', phone: '600 100 200',
-    hours: 'pn–pt 8–17, sob. 9–13',
+    hours: 'pon-pt 8:00-17:00, sob 9:00-13:00, niedz zamknięte',
     services: 'Serwis olejowy, opony, hamulce, przygotowanie do sezonu',
     is_active: true
   };
@@ -2024,6 +2046,82 @@ async function loadWorkshop(force) {
   return myWorkshop;
 }
 
+var WORKSHOP_HOUR_SELECT_IDS = {
+  weekdays: ['workshopHoursWeekdaysFrom', 'workshopHoursWeekdaysTo'],
+  saturday: ['workshopHoursSaturdayFrom', 'workshopHoursSaturdayTo'],
+  sunday: ['workshopHoursSundayFrom', 'workshopHoursSundayTo']
+};
+
+function fillWorkshopHourOptions() {
+  var times = L.workshopHourOptions();
+  Object.keys(WORKSHOP_HOUR_SELECT_IDS).forEach(function (key) {
+    WORKSHOP_HOUR_SELECT_IDS[key].forEach(function (id, index) {
+      var select = $(id);
+      if (!select || select.options.length) return;
+      var placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Wybierz';
+      select.appendChild(placeholder);
+      var closed = document.createElement('option');
+      closed.value = 'closed';
+      closed.textContent = 'Zamknięte';
+      select.appendChild(closed);
+      times.forEach(function (time) {
+        if ((index === 0 && time === '24:00') || (index === 1 && time === '0:00')) return;
+        var option = document.createElement('option');
+        option.value = time;
+        option.textContent = time;
+        select.appendChild(option);
+      });
+      select.addEventListener('change', function () {
+        workshopHoursDirty = true;
+        var pair = WORKSHOP_HOUR_SELECT_IDS[key].map(function (pairId) { return $(pairId); });
+        var other = pair[index === 0 ? 1 : 0];
+        if (select.value === 'closed') other.value = 'closed';
+        else if (other.value === 'closed') other.value = '';
+        setFieldError('workshopHours', '');
+      });
+    });
+  });
+}
+
+function setWorkshopHoursSelection(selection) {
+  fillWorkshopHourOptions();
+  Object.keys(WORKSHOP_HOUR_SELECT_IDS).forEach(function (key) {
+    var item = selection && selection[key] ? selection[key] : { from: '', to: '' };
+    $(WORKSHOP_HOUR_SELECT_IDS[key][0]).value = item.from || '';
+    $(WORKSHOP_HOUR_SELECT_IDS[key][1]).value = item.to || '';
+  });
+}
+
+function workshopHoursSelection() {
+  var selection = {};
+  Object.keys(WORKSHOP_HOUR_SELECT_IDS).forEach(function (key) {
+    selection[key] = {
+      from: $(WORKSHOP_HOUR_SELECT_IDS[key][0]).value,
+      to: $(WORKSHOP_HOUR_SELECT_IDS[key][1]).value
+    };
+  });
+  return selection;
+}
+
+function fillWorkshopHours(value) {
+  workshopHoursOriginal = value || null;
+  workshopHoursDirty = false;
+  var parsed = L.parseWorkshopHours(workshopHoursOriginal);
+  setWorkshopHoursSelection(parsed);
+  var check = parsed ? L.validateWorkshopHoursSelection(parsed) : null;
+  var legacy = $('workshopHoursLegacy');
+  if (workshopHoursOriginal && (!check || !check.ok || check.value !== workshopHoursOriginal)) {
+    legacy.textContent = 'Obecnie: ' + workshopHoursOriginal +
+      '. Zostanie bez zmian, dopóki nie wybierzesz godzin z listy.';
+    legacy.classList.remove('hidden');
+  } else {
+    legacy.textContent = '';
+    legacy.classList.add('hidden');
+  }
+}
+
 function fillWorkshopForm() {
   if (workshopFormFilled) return;
   workshopFormFilled = true;
@@ -2031,7 +2129,7 @@ function fillWorkshopForm() {
   $('workshopNameInput').value = w ? (w.name || '') : '';
   $('workshopAddressInput').value = w ? (w.address || '') : '';
   $('workshopPhoneInput').value = w ? (w.phone || '') : '';
-  $('workshopHoursInput').value = w ? (w.hours || '') : '';
+  fillWorkshopHours(w ? (w.hours || null) : null);
   $('workshopServicesInput').value = w ? (w.services || '') : '';
   $('workshopPinInput').value = '';
   $('workshopStatus').textContent = w
@@ -2063,14 +2161,14 @@ function workshopProfileValues() {
   return {
     address: clean('workshopAddressInput'),
     phone: clean('workshopPhoneInput'),
-    hours: clean('workshopHoursInput'),
+    hours: workshopHoursOriginal,
     services: clean('workshopServicesInput')
   };
 }
 
 async function saveWorkshop() {
   var ids = ['workshopNameInput', 'workshopAddressInput', 'workshopPhoneInput',
-    'workshopHoursInput', 'workshopServicesInput', 'workshopPinInput'];
+    'workshopHours', 'workshopServicesInput', 'workshopPinInput'];
   clearFieldErrors(ids);
   setMessage('workshopMessage', '');
   if (!DEMO && !workshopLoaded) await loadWorkshop();
@@ -2078,9 +2176,18 @@ async function saveWorkshop() {
   var profileValues = workshopProfileValues();
   var limits = { address: 300, phone: 30, hours: 200, services: 1000 };
   var fieldIds = { address: 'workshopAddressInput', phone: 'workshopPhoneInput',
-    hours: 'workshopHoursInput', services: 'workshopServicesInput' };
+    hours: 'workshopHours', services: 'workshopServicesInput' };
   var valid = true;
   if (!nameCheck.ok) { setFieldError('workshopNameInput', nameCheck.error); valid = false; }
+  if (workshopHoursDirty) {
+    var hoursCheck = L.validateWorkshopHoursSelection(workshopHoursSelection());
+    if (!hoursCheck.ok) {
+      setFieldError('workshopHours', hoursCheck.error);
+      valid = false;
+    } else {
+      profileValues.hours = hoursCheck.value;
+    }
+  }
   Object.keys(limits).forEach(function (key) {
     if (profileValues[key] && profileValues[key].length > limits[key]) {
       setFieldError(fieldIds[key], 'Za długi tekst (maks. ' + limits[key] + ' znaków).');
@@ -2682,6 +2789,7 @@ function loadSupabaseSdk() {
 
 async function init() {
   fillEntryTypes();
+  fillWorkshopHourOptions();
   bindEvents();
   updateLoginButtons();
 

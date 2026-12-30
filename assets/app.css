@@ -3486,3 +3486,40 @@ body.app #screen-workshopEntry .muted {
   font-size: calc(2.95 * var(--u));
   margin-top: calc(1.2 * var(--u));
 }
+
+/* ===== v40 2026-12-30: godziny warsztatu z listy =====
+   Trzy wąskie wiersze pon-pt / sobota / niedziela, godziny od-do
+   co 30 minut i opcja „Zamknięte”, bez ręcznego wpisywania. */
+body.app #screen-workshop #workshopHoursLabel {
+  margin: calc(1.9 * var(--u)) 0 calc(1 * var(--u));
+}
+body.app .workshop-hours {
+  display: grid;
+  gap: calc(1.2 * var(--u));
+}
+body.app .workshop-hours-row {
+  display: grid;
+  grid-template-columns: calc(20 * var(--u)) minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(1.6 * var(--u));
+}
+body.app .workshop-hours-day {
+  font-size: calc(3 * var(--u));
+  font-weight: 600;
+  color: #d9cdb2;
+  white-space: nowrap;
+}
+body.app .workshop-hours-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(9.2 * var(--u));
+  padding: calc(1.6 * var(--u)) calc(2.2 * var(--u));
+  font-size: calc(3.15 * var(--u));
+}
+body.app .workshop-hours-separator {
+  color: #a99a7d;
+  font-size: calc(3.2 * var(--u));
+}
+body.app .workshop-hours-legacy {
+  overflow-wrap: anywhere;
+}
