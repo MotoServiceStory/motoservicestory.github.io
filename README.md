@@ -118,3 +118,4 @@ w pilocie wyłączone; stara funkcja `add-public-entry` jest do wyłączenia
 przy wdrożeniu (zastępują ją `add-workshop-entry` i `submit-entry`).
 PDF historii transliteruje polskie znaki do ASCII (standardowy font PDF
 ich nie ma) — docelowo font z polskimi znakami.
+
