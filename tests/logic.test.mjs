@@ -724,3 +724,51 @@ test('extractVehicleCodeFromText: kod z tekstu OCR', () => {
   assert.equal(L.extractVehicleCodeFromText(''), null);
   assert.equal(L.extractVehicleCodeFromText(null), null);
 });
+
+/* ------------------------------------------------------------------ */
+/* Kalendarz warsztatu (etap 2)                                        */
+/* ------------------------------------------------------------------ */
+
+test('appointmentStatusLabel: cztery statusy wizyty', () => {
+  assert.equal(L.appointmentStatusLabel('scheduled'), 'Umówiona');
+  assert.equal(L.appointmentStatusLabel('confirmed'), 'Potwierdzona');
+  assert.equal(L.appointmentStatusLabel('done'), 'Wykonana');
+  assert.equal(L.appointmentStatusLabel('cancelled'), 'Odwołana');
+  assert.equal(L.appointmentStatusLabel('nieznany'), 'Umówiona');
+  assert.equal(L.isAppointmentStatus('done'), true);
+  assert.equal(L.isAppointmentStatus('nieznany'), false);
+});
+
+test('appointmentTimeOptions: godziny z listy co 30 minut', () => {
+  const options = L.appointmentTimeOptions();
+  assert.equal(options[0], '6:00');
+  assert.equal(options[1], '6:30');
+  assert.equal(options[options.length - 1], '20:00');
+  assert.equal(L.normalizeAppointmentTime('9:30'), '9:30');
+  assert.equal(L.normalizeAppointmentTime('09:30:00'), '9:30');
+  assert.equal(L.normalizeAppointmentTime('9:15'), null);
+  assert.equal(L.normalizeAppointmentTime(''), null);
+});
+
+test('validateAppointment: poprawna wizyta w 30 sekund', () => {
+  const check = L.validateAppointment({
+    clientName: ' Jan Kowalski ', clientEmail: 'jan@example.pl',
+    date: '2026-12-31', time: '9:30', serviceType: 'olej', note: 'Filtr HF204'
+  });
+  assert.equal(check.ok, true);
+  assert.equal(check.values.clientName, 'Jan Kowalski');
+  assert.equal(check.values.time, '9:30');
+});
+
+test('validateAppointment: braki i błędy pól', () => {
+  const check = L.validateAppointment({
+    clientName: '', clientEmail: 'nie-email',
+    date: '2026-02-31', time: '9:15', serviceType: 'nieznana'
+  });
+  assert.equal(check.ok, false);
+  assert.ok(check.errors.clientName);
+  assert.ok(check.errors.clientEmail);
+  assert.ok(check.errors.date);
+  assert.ok(check.errors.time);
+  assert.ok(check.errors.serviceType);
+});

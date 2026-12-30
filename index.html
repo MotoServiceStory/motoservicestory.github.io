@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=40">
+<link rel="stylesheet" href="assets/app.css?v=41">
 </head>
 <body class="app">
 
@@ -121,6 +121,7 @@
       <button type="button" class="menu-btn" data-go="accept"><span class="menu-label">Przyjmij pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn" data-go="workshop"><span class="menu-label">Mój warsztat</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label">Klienci warsztatu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label">Kalendarz warsztatu</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" id="accountPremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="accountPremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="accountPremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
@@ -224,8 +225,9 @@
     <button id="createWorkshopBtn" class="primary">Utwórz warsztat</button>
     <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
 
-    <nav class="menu-list" aria-label="Klienci warsztatu">
+    <nav class="menu-list" aria-label="Klienci i kalendarz warsztatu">
       <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci warsztatu</span><span class="menu-sub" id="workshopClientsSub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz warsztatu</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
@@ -329,6 +331,56 @@
 
     <button id="workshopEntrySaveBtn" class="primary">Zapisz wpis z podpisem warsztatu</button>
     <p id="workshopEntryMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-workshopCalendar" class="card screen hidden" data-screen="workshopCalendar">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Kalendarz warsztatu</h2>
+    <p class="muted" id="workshopCalendarCount"></p>
+    <div id="workshopCalendarList" class="calendar-list"></div>
+    <p id="workshopCalendarMessage" class="message" role="status" aria-live="polite"></p>
+    <button type="button" class="primary" data-go="workshopAppointmentAdd">Dodaj wizytę</button>
+  </section>
+
+  <section id="screen-workshopAppointmentAdd" class="card screen hidden" data-screen="workshopAppointmentAdd">
+    <button type="button" class="back-btn" data-back>← Wróć do kalendarza</button>
+    <h2 class="screen-title">Dodaj wizytę</h2>
+    <p class="muted">Wizyta w 30 sekund. Wybierz klienta z bazy albo wpisz samo imię.</p>
+    <label for="appointmentClientSelect">Klient z bazy (opcjonalnie)</label>
+    <select id="appointmentClientSelect"></select>
+    <p class="field-error" id="err-appointmentClientSelect"></p>
+
+    <label for="appointmentClientName">Imię i nazwisko klienta</label>
+    <input id="appointmentClientName" type="text" maxlength="120" placeholder="np. Jan Kowalski">
+    <p class="field-error" id="err-appointmentClientName"></p>
+
+    <label for="appointmentClientEmail">E-mail klienta (opcjonalnie, do przypomnienia)</label>
+    <input id="appointmentClientEmail" type="email" maxlength="200" autocomplete="email" placeholder="np. jan@example.pl">
+    <p class="field-error" id="err-appointmentClientEmail"></p>
+
+    <div class="appointment-when">
+      <div>
+        <label for="appointmentDate">Data</label>
+        <input id="appointmentDate" type="date">
+        <p class="field-error" id="err-appointmentDate"></p>
+      </div>
+      <div>
+        <label for="appointmentTime">Godzina</label>
+        <select id="appointmentTime"></select>
+        <p class="field-error" id="err-appointmentTime"></p>
+      </div>
+    </div>
+
+    <label for="appointmentServiceType">Usługa</label>
+    <select id="appointmentServiceType"></select>
+    <p class="field-error" id="err-appointmentServiceType"></p>
+
+    <label for="appointmentNote">Notatka (opcjonalnie)</label>
+    <textarea id="appointmentNote" maxlength="1000" placeholder="np. klient przywiezie własne opony"></textarea>
+    <p class="field-error" id="err-appointmentNote"></p>
+
+    <button id="addAppointmentSaveBtn" class="primary">Zapisz wizytę</button>
+    <p id="addAppointmentMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-premium" class="card screen hidden" data-screen="premium">
@@ -563,7 +615,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=40"></script>
+<script src="assets/pwa.js?v=41"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -576,9 +628,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=40"></script>
-<script src="assets/code-scanner.js?v=40"></script>
-<script src="assets/qrcode.js?v=40"></script>
+<script src="assets/logic.js?v=41"></script>
+<script src="assets/code-scanner.js?v=41"></script>
+<script src="assets/qrcode.js?v=41"></script>
 <script>
 'use strict';
 
@@ -604,12 +656,14 @@ var workshopHoursOriginal = null;
 var workshopHoursDirty = false;
 var workshopClients = [];
 var currentWorkshopClient = null;
+var workshopAppointments = [];
 
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
   ['home', 'account', 'addVehicle', 'accept', 'workshop', 'workshopClients',
-   'workshopClientAdd', 'workshopClient', 'workshopEntry', 'premium', 'vehicleMenu',
+   'workshopClientAdd', 'workshopClient', 'workshopEntry', 'workshopCalendar',
+   'workshopAppointmentAdd', 'premium', 'vehicleMenu',
    'vehicleMore', 'editVehicle', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
 
@@ -804,6 +858,36 @@ function demoData() {
       phone: '603 404 505', vehicle_name: 'Kawasaki Z650',
       vehicle_code: 'MSS-3M8XD', vehicle_id: 'demo-2',
       notes: 'Przegląd przed sezonem umówiony telefonicznie.', demoHistory: []
+    }
+  ];
+  workshopAppointments = [
+    {
+      id: 'demo-appt-1', workshop_id: 'demo-workshop', client_id: 'demo-client-1',
+      client_name: 'Jan Kowalski', client_email: 'jan@example.pl',
+      appointment_date: daysFromNow(0), start_time: '9:00',
+      service_type: 'olej', note: 'Filtr HF204 na miejscu.', status: 'confirmed',
+      reminder_sent_at: null
+    },
+    {
+      id: 'demo-appt-2', workshop_id: 'demo-workshop', client_id: 'demo-client-2',
+      client_name: 'Anna Nowak', client_email: null,
+      appointment_date: daysFromNow(0), start_time: '11:30',
+      service_type: 'opony', note: null, status: 'scheduled',
+      reminder_sent_at: null
+    },
+    {
+      id: 'demo-appt-3', workshop_id: 'demo-workshop', client_id: 'demo-client-3',
+      client_name: 'Piotr Zieliński', client_email: null,
+      appointment_date: daysFromNow(2), start_time: '10:00',
+      service_type: 'przygotowanie-sezonu', note: 'Przegląd przed sezonem.',
+      status: 'scheduled', reminder_sent_at: null
+    },
+    {
+      id: 'demo-appt-4', workshop_id: 'demo-workshop', client_id: null,
+      client_name: 'Marek Wójcik', client_email: null,
+      appointment_date: daysFromNow(5), start_time: '13:00',
+      service_type: 'hamulce', note: null, status: 'scheduled',
+      reminder_sent_at: null
     }
   ];
 }
@@ -2625,9 +2709,311 @@ async function saveWorkshopEntry() {
   }
 }
 
+
+/* ---------------- kalendarz warsztatu (etap 2) ----------------
+   Osobny ekran i osobna tabela workshop_appointments, obok obecnej
+   aplikacji. Widok: dziś i najbliższe 7 dni, dzień po dniu.
+   Status zmienia się jednym tapnięciem. Przypomnienie e-mailem
+   wysyła mechanik sam, po kliknięciu przycisku przy wizycie
+   (mailto z gotową treścią) — nic nie wysyła się automatycznie. */
+
+function addDaysString(dateString, days) {
+  var parts = dateString.split('-');
+  var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + days);
+  return L.todayString(dt);
+}
+
+async function openWorkshopCalendar() {
+  setMessage('workshopCalendarMessage', '');
+  if (!DEMO) {
+    $('workshopCalendarList').replaceChildren(el('p', 'muted', 'Ładowanie kalendarza…'));
+    await loadWorkshop();
+    if (myWorkshop) {
+      var today = L.todayString();
+      var result = await db.from('workshop_appointments')
+        .select('id, workshop_id, client_id, client_name, client_email, appointment_date, start_time, service_type, note, status, reminder_sent_at')
+        .eq('workshop_id', myWorkshop.id)
+        .gte('appointment_date', today)
+        .lte('appointment_date', addDaysString(today, 7))
+        .order('appointment_date', { ascending: true })
+        .order('start_time', { ascending: true });
+      if (result.error) {
+        console.error(result.error);
+        workshopAppointments = [];
+        setMessage('workshopCalendarMessage',
+          'Nie udało się pobrać kalendarza. Odśwież stronę i spróbuj ponownie.', 'error');
+      } else {
+        workshopAppointments = result.data || [];
+      }
+      /* Klienci do listy wyboru przy dodawaniu wizyty. */
+      var clientsResult = await db.from('workshop_clients')
+        .select('id, workshop_id, name, phone, vehicle_name, vehicle_code, vehicle_id, notes, created_at')
+        .eq('workshop_id', myWorkshop.id)
+        .order('created_at', { ascending: false });
+      if (!clientsResult.error) workshopClients = clientsResult.data || [];
+    } else {
+      workshopAppointments = [];
+    }
+  }
+  renderWorkshopCalendar();
+}
+
+function appointmentDayLabel(dateString) {
+  var today = L.todayString();
+  var weekday = new Date(dateString + 'T12:00:00')
+    .toLocaleDateString('pl-PL', { weekday: 'long' });
+  weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  if (dateString === today) return 'Dziś · ' + weekday + ' ' + L.formatDate(dateString);
+  if (dateString === addDaysString(today, 1)) {
+    return 'Jutro · ' + weekday + ' ' + L.formatDate(dateString);
+  }
+  return weekday + ' ' + L.formatDate(dateString);
+}
+
+function renderWorkshopCalendar() {
+  var list = $('workshopCalendarList');
+  list.replaceChildren();
+  $('workshopCalendarCount').textContent = myWorkshop
+    ? 'Warsztat „' + myWorkshop.name + '” · dziś i najbliższe 7 dni. ' +
+      'Status wizyty zmieniasz jednym tapnięciem.'
+    : 'Najpierw utwórz warsztat w ekranie „Mój warsztat”, potem dodasz wizyty.';
+  if (!myWorkshop) {
+    list.appendChild(el('p', 'muted',
+      'Brak warsztatu. Wróć do „Mój warsztat”, ustaw nazwę i PIN, a kalendarz się otworzy.'));
+    return;
+  }
+  var today = L.todayString();
+  var visible = workshopAppointments.filter(function (appt) {
+    return appt.appointment_date >= today &&
+      appt.appointment_date <= addDaysString(today, 7);
+  }).sort(function (a, b) {
+    if (a.appointment_date !== b.appointment_date) {
+      return a.appointment_date < b.appointment_date ? -1 : 1;
+    }
+    function minutes(appt) {
+      var t = L.normalizeAppointmentTime(appt.start_time) || '0:00';
+      var parts = t.split(':');
+      return Number(parts[0]) * 60 + Number(parts[1]);
+    }
+    return minutes(a) - minutes(b);
+  });
+  if (!visible.length) {
+    list.appendChild(el('p', 'muted',
+      'Brak wizyt na dziś i najbliższe 7 dni. Dodaj pierwszą przyciskiem poniżej.'));
+    return;
+  }
+  var currentDay = null;
+  visible.forEach(function (appt) {
+    if (appt.appointment_date !== currentDay) {
+      currentDay = appt.appointment_date;
+      list.appendChild(el('h3', 'calendar-day', appointmentDayLabel(currentDay)));
+    }
+    list.appendChild(appointmentRow(appt));
+  });
+}
+
+function appointmentRow(appt) {
+  var row = el('article', 'appointment-row status-' + appt.status);
+  var head = el('div', 'appointment-head');
+  head.appendChild(el('span', 'appointment-time',
+    L.normalizeAppointmentTime(appt.start_time) || appt.start_time));
+  var main = el('span', 'appointment-main');
+  main.appendChild(el('span', 'appointment-client', appt.client_name));
+  main.appendChild(el('span', 'appointment-service', L.typeLabel(appt.service_type)));
+  head.appendChild(main);
+  head.appendChild(el('span', 'badge appointment-badge badge-' + appt.status,
+    L.appointmentStatusLabel(appt.status)));
+  row.appendChild(head);
+  if (appt.note) row.appendChild(el('p', 'appointment-note', appt.note));
+
+  var actions = el('div', 'appointment-actions');
+  L.APPOINTMENT_STATUSES.forEach(function (status) {
+    var btn = el('button', 'appointment-status-btn' +
+      (appt.status === status.value ? ' is-active' : ''), status.label);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', appt.status === status.value ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      setAppointmentStatus(appt, status.value, btn);
+    });
+    actions.appendChild(btn);
+  });
+  row.appendChild(actions);
+
+  if (appt.client_email &&
+      (appt.status === 'scheduled' || appt.status === 'confirmed')) {
+    var reminderBtn = el('button', 'small ghost appointment-reminder-btn',
+      appt.reminder_sent_at
+        ? 'Wyślij przypomnienie jeszcze raz (' + appt.client_email + ')'
+        : 'Wyślij przypomnienie e-mailem (' + appt.client_email + ')');
+    reminderBtn.type = 'button';
+    reminderBtn.addEventListener('click', function () {
+      sendAppointmentReminder(appt);
+    });
+    row.appendChild(reminderBtn);
+  }
+  return row;
+}
+
+async function setAppointmentStatus(appt, status, button) {
+  if (appt.status === status) return;
+  busy(button, true, '…');
+  try {
+    if (!DEMO) {
+      var result = await db.from('workshop_appointments')
+        .update({ status: status }).eq('id', appt.id);
+      if (result.error) throw result.error;
+    }
+    appt.status = status;
+    renderWorkshopCalendar();
+    setMessage('workshopCalendarMessage',
+      'Wizyta: ' + appt.client_name + ' — ' +
+      L.appointmentStatusLabel(status).toLowerCase() + '.', 'success');
+  } catch (e) {
+    console.error(e);
+    busy(button, false);
+    setMessage('workshopCalendarMessage',
+      'Nie udało się zmienić statusu. Spróbuj ponownie.', 'error');
+  }
+}
+
+/* Przypomnienie tylko po kliknięciu mechanika: otwiera jego pocztę
+   z gotową treścią (mailto). Nic nie wysyła się samo, zero kosztów. */
+async function sendAppointmentReminder(appt) {
+  var workshopName = myWorkshop ? myWorkshop.name : 'Warsztat';
+  var subject = 'Przypomnienie o wizycie — ' + workshopName;
+  var body = 'Dzień dobry ' + appt.client_name + ',\n\n' +
+    'przypominamy o wizycie w warsztacie ' + workshopName + ':\n' +
+    L.formatDate(appt.appointment_date) + ' o ' +
+    (L.normalizeAppointmentTime(appt.start_time) || appt.start_time) +
+    ' — ' + L.typeLabel(appt.service_type) + '.\n\n' +
+    'Do zobaczenia!\n' + workshopName;
+  window.location.href = 'mailto:' + encodeURIComponent(appt.client_email) +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+  appt.reminder_sent_at = new Date().toISOString();
+  if (!DEMO) {
+    try {
+      await db.from('workshop_appointments')
+        .update({ reminder_sent_at: appt.reminder_sent_at }).eq('id', appt.id);
+    } catch (e) { /* znacznik jest tylko pomocniczy */ }
+  }
+  renderWorkshopCalendar();
+  setMessage('workshopCalendarMessage',
+    'Otworzyłem wiadomość do ' + appt.client_email +
+    ' — wyślij ją ze swojej poczty.', 'success');
+}
+
+function prepareAppointmentAdd() {
+  var clientSelect = $('appointmentClientSelect');
+  clientSelect.replaceChildren();
+  var manual = document.createElement('option');
+  manual.value = '';
+  manual.textContent = '— wpisz imię ręcznie —';
+  clientSelect.appendChild(manual);
+  workshopClients.forEach(function (client) {
+    var option = document.createElement('option');
+    option.value = client.id;
+    option.textContent = client.name +
+      (client.vehicle_name ? ' · ' + client.vehicle_name : '');
+    clientSelect.appendChild(option);
+  });
+  var timeSelect = $('appointmentTime');
+  if (!timeSelect.options.length) {
+    L.appointmentTimeOptions().forEach(function (time) {
+      var option = document.createElement('option');
+      option.value = time;
+      option.textContent = time;
+      timeSelect.appendChild(option);
+    });
+  }
+  $('appointmentClientName').value = '';
+  $('appointmentClientEmail').value = '';
+  $('appointmentDate').value = L.todayString();
+  $('appointmentTime').value = '9:00';
+  $('appointmentNote').value = '';
+  clearFieldErrors(['appointmentClientSelect', 'appointmentClientName',
+    'appointmentClientEmail', 'appointmentDate', 'appointmentTime',
+    'appointmentServiceType', 'appointmentNote']);
+  setMessage('addAppointmentMessage', '');
+}
+
+async function addAppointment() {
+  clearFieldErrors(['appointmentClientSelect', 'appointmentClientName',
+    'appointmentClientEmail', 'appointmentDate', 'appointmentTime',
+    'appointmentServiceType', 'appointmentNote']);
+  setMessage('addAppointmentMessage', '');
+  if (!DEMO && !workshopLoaded) await loadWorkshop();
+  if (!myWorkshop) {
+    setMessage('addAppointmentMessage',
+      'Najpierw utwórz warsztat w ekranie „Mój warsztat”.', 'error');
+    return;
+  }
+  var check = L.validateAppointment({
+    clientName: $('appointmentClientName').value,
+    clientEmail: $('appointmentClientEmail').value,
+    date: $('appointmentDate').value,
+    time: $('appointmentTime').value,
+    serviceType: $('appointmentServiceType').value,
+    note: $('appointmentNote').value
+  });
+  if (!check.ok) {
+    if (check.errors.clientName) {
+      setFieldError('appointmentClientName', check.errors.clientName);
+    }
+    if (check.errors.clientEmail) {
+      setFieldError('appointmentClientEmail', check.errors.clientEmail);
+    }
+    if (check.errors.date) setFieldError('appointmentDate', check.errors.date);
+    if (check.errors.time) setFieldError('appointmentTime', check.errors.time);
+    if (check.errors.serviceType) {
+      setFieldError('appointmentServiceType', check.errors.serviceType);
+    }
+    if (check.errors.note) setFieldError('appointmentNote', check.errors.note);
+    return;
+  }
+  var clientId = $('appointmentClientSelect').value || null;
+  busy($('addAppointmentSaveBtn'), true, 'Zapisywanie…');
+  try {
+    var saved = {
+      workshop_id: myWorkshop.id,
+      client_id: clientId,
+      client_name: check.values.clientName,
+      client_email: check.values.clientEmail,
+      appointment_date: check.values.date,
+      start_time: check.values.time,
+      service_type: check.values.serviceType,
+      note: check.values.note,
+      status: 'scheduled',
+      reminder_sent_at: null
+    };
+    if (DEMO) {
+      saved.id = 'demo-appt-' + Date.now();
+      workshopAppointments.push(saved);
+    } else {
+      var result = await db.from('workshop_appointments')
+        .insert(saved).select('id').single();
+      if (result.error) throw result.error;
+      saved.id = result.data.id;
+      workshopAppointments.push(saved);
+    }
+    goBack();
+    renderWorkshopCalendar();
+    setMessage('workshopCalendarMessage',
+      'Wizyta zapisana: ' + saved.client_name + ', ' +
+      L.formatDate(saved.appointment_date) + ' o ' + saved.start_time +
+      ' — ' + L.typeLabel(saved.service_type) + '.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('addAppointmentMessage',
+      'Nie udało się zapisać wizyty. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('addAppointmentSaveBtn'), false);
+  }
+}
+
 /* ---------------- start ---------------- */
 function fillEntryTypes() {
-  ['entryType', 'workshopEntryType'].forEach(function (id) {
+  ['entryType', 'workshopEntryType', 'appointmentServiceType'].forEach(function (id) {
     var select = $(id);
     L.SERVICE_TYPES.forEach(function (t) {
       var option = document.createElement('option');
@@ -2721,6 +3107,13 @@ function bindEvents() {
   $('deleteWorkshopClientBtn').addEventListener('click', deleteWorkshopClient);
   $('workshopEntrySaveBtn').addEventListener('click', saveWorkshopEntry);
   $('workshopClientSearch').addEventListener('input', renderWorkshopClients);
+  $('addAppointmentSaveBtn').addEventListener('click', addAppointment);
+  $('appointmentClientSelect').addEventListener('change', function () {
+    var client = workshopClients.filter(function (c) {
+      return c.id === $('appointmentClientSelect').value;
+    })[0];
+    if (client) $('appointmentClientName').value = client.name;
+  });
   document.querySelectorAll('[data-go]').forEach(function (button) {
     button.addEventListener('click', function () {
       if (button.dataset.go === 'deadlines' && !DEMO &&
@@ -2734,6 +3127,8 @@ function bindEvents() {
       if (button.dataset.go === 'workshop') loadWorkshop();
       if (button.dataset.go === 'workshopClients') openWorkshopClients();
       if (button.dataset.go === 'workshopEntry') prepareWorkshopEntry();
+      if (button.dataset.go === 'workshopCalendar') openWorkshopCalendar();
+      if (button.dataset.go === 'workshopAppointmentAdd') prepareAppointmentAdd();
       showScreen(button.dataset.go);
     });
   });

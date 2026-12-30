@@ -672,6 +672,91 @@
     return { ok: true, error: null, value: value };
   }
 
+  /* Kalendarz warsztatu (etap 2 konta mechanika). Wizyta ma być
+     zajebiście prosta: klient z bazy albo samo imię, data, godzina
+     z listy co 30 minut, usługa z kategorii, notatka i status
+     zmieniany jednym tapnięciem. Osobna tabela workshop_appointments,
+     obecna aplikacja bez zmian. */
+  var APPOINTMENT_STATUSES = [
+    { value: 'scheduled', label: 'Umówiona' },
+    { value: 'confirmed', label: 'Potwierdzona' },
+    { value: 'done', label: 'Wykonana' },
+    { value: 'cancelled', label: 'Odwołana' }
+  ];
+
+  function appointmentStatusLabel(status) {
+    for (var i = 0; i < APPOINTMENT_STATUSES.length; i++) {
+      if (APPOINTMENT_STATUSES[i].value === status) return APPOINTMENT_STATUSES[i].label;
+    }
+    return 'Umówiona';
+  }
+
+  function isAppointmentStatus(status) {
+    return APPOINTMENT_STATUSES.some(function (s) { return s.value === status; });
+  }
+
+  /* Godziny wizyt z listy co 30 minut, 6:00-20:00 — warsztatowy dzień,
+     bez ręcznego wpisywania. */
+  function appointmentTimeOptions() {
+    var options = [];
+    for (var minutes = 6 * 60; minutes <= 20 * 60; minutes += 30) {
+      var hour = Math.floor(minutes / 60);
+      options.push(hour + ':' + (minutes % 60 ? '30' : '00'));
+    }
+    return options;
+  }
+
+  function normalizeAppointmentTime(value) {
+    var m = /^(\d{1,2}):(00|30)(?::00)?$/.exec(
+      typeof value === 'string' ? value.trim() : '');
+    if (!m) return null;
+    var hour = Number(m[1]);
+    if (hour < 0 || hour > 23) return null;
+    return hour + ':' + m[2];
+  }
+
+  function validateAppointment(input) {
+    var data = input || {};
+    var errors = {};
+    var clientName = typeof data.clientName === 'string' ? data.clientName.trim() : '';
+    var clientEmail = typeof data.clientEmail === 'string' ? data.clientEmail.trim() : '';
+    var date = typeof data.date === 'string' ? data.date.trim() : '';
+    var time = normalizeAppointmentTime(data.time);
+    var serviceType = typeof data.serviceType === 'string' ? data.serviceType.trim() : '';
+    var note = typeof data.note === 'string' ? data.note.trim() : '';
+
+    if (!clientName) errors.clientName = 'Podaj imię klienta albo wybierz go z bazy.';
+    else if (clientName.length > 120) {
+      errors.clientName = 'Imię klienta może mieć najwyżej 120 znaków.';
+    }
+    if (clientEmail && !isValidEmail(clientEmail)) {
+      errors.clientEmail = 'Sprawdź adres e-mail albo zostaw puste.';
+    } else if (clientEmail.length > 200) {
+      errors.clientEmail = 'E-mail może mieć najwyżej 200 znaków.';
+    }
+    if (!isValidDateString(date)) errors.date = 'Wybierz datę wizyty.';
+    if (!time) errors.time = 'Wybierz godzinę z listy.';
+    if (!serviceType) errors.serviceType = 'Wybierz usługę z listy.';
+    else if (!SERVICE_TYPES.some(function (t) { return t.value === serviceType; })) {
+      errors.serviceType = 'Wybierz usługę z listy.';
+    }
+    if (note.length > LIMITS.noteMax) {
+      errors.note = 'Notatka może mieć najwyżej ' + LIMITS.noteMax + ' znaków.';
+    }
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: {
+        clientName: clientName,
+        clientEmail: clientEmail || null,
+        date: date,
+        time: time,
+        serviceType: serviceType,
+        note: note || null
+      }
+    };
+  }
+
   function validateDisputeReason(reason) {
     var value = typeof reason === 'string' ? reason.trim() : '';
     if (!value) return { ok: false, error: 'Podaj powód oznaczenia wpisu jako sporny.', value: value };
@@ -879,6 +964,12 @@
     workshopHourOptions: workshopHourOptions,
     parseWorkshopHours: parseWorkshopHours,
     validateWorkshopHoursSelection: validateWorkshopHoursSelection,
+    APPOINTMENT_STATUSES: APPOINTMENT_STATUSES,
+    appointmentStatusLabel: appointmentStatusLabel,
+    isAppointmentStatus: isAppointmentStatus,
+    appointmentTimeOptions: appointmentTimeOptions,
+    normalizeAppointmentTime: normalizeAppointmentTime,
+    validateAppointment: validateAppointment,
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,
     createNavigator: createNavigator

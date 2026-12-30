@@ -3523,3 +3523,129 @@ body.app .workshop-hours-separator {
 body.app .workshop-hours-legacy {
   overflow-wrap: anywhere;
 }
+
+/* ===== v41 2026-12-30: kalendarz warsztatu, etap 2 =====
+   Zajebiście prosty: dzień po dniu, wąskie wiersze wizyt, status
+   jednym tapnięciem. Czerń z brokatem, złoto tylko w akcentach,
+   mała czytelna czcionka jak reszta aplikacji. */
+body.app .calendar-list {
+  display: grid;
+  gap: calc(1.6 * var(--u));
+  align-content: start;
+}
+body.app .calendar-day {
+  margin: calc(2.6 * var(--u)) 0 calc(0.4 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  font-weight: 650;
+  color: #e8d5a8;
+}
+body.app .calendar-day:first-child { margin-top: calc(1 * var(--u)); }
+body.app .appointment-row {
+  padding: calc(2.2 * var(--u)) calc(3 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.28);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(216, 179, 106, 0.04);
+}
+body.app .appointment-row.status-done { opacity: 0.72; }
+body.app .appointment-row.status-cancelled { opacity: 0.55; }
+body.app .appointment-row.status-cancelled .appointment-client {
+  text-decoration: line-through;
+}
+body.app .appointment-head {
+  display: flex;
+  align-items: center;
+  gap: calc(2.4 * var(--u));
+}
+body.app .appointment-time {
+  flex: 0 0 auto;
+  font-size: calc(3.8 * var(--u));
+  font-weight: 700;
+  color: #d8b36a;
+  font-variant-numeric: tabular-nums;
+}
+body.app .appointment-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+body.app .appointment-client {
+  font-size: calc(3.4 * var(--u));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+body.app .appointment-service {
+  font-size: calc(3 * var(--u));
+  color: #b9ab8d;
+}
+body.app .appointment-badge { flex: 0 0 auto; }
+body.app .appointment-badge.badge-scheduled {
+  border-color: rgba(216, 179, 106, 0.55);
+  color: #ecd9ac;
+}
+body.app .appointment-badge.badge-confirmed {
+  border-color: rgba(62, 207, 122, 0.6);
+  color: #9be8bb;
+}
+body.app .appointment-badge.badge-done {
+  border-color: rgba(143, 180, 204, 0.55);
+  color: #c4dcee;
+}
+body.app .appointment-badge.badge-cancelled {
+  border-color: rgba(255, 107, 107, 0.65);
+  color: #ffb3b3;
+}
+body.app .appointment-note {
+  margin: calc(1.2 * var(--u)) 0 0;
+  font-size: calc(3 * var(--u));
+  color: #d9cdb2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body.app .appointment-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(1.2 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+body.app button.appointment-status-btn {
+  min-height: calc(8 * var(--u));
+  padding: calc(1.2 * var(--u)) calc(0.6 * var(--u));
+  font-size: calc(2.65 * var(--u));
+  font-weight: 550;
+  color: #cbbd9c;
+  border: 1px solid rgba(216, 179, 106, 0.30);
+  border-radius: calc(1.8 * var(--u));
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: none;
+}
+body.app button.appointment-status-btn.is-active {
+  color: #171204;
+  border-color: rgba(216, 179, 106, 0.9);
+  background: linear-gradient(180deg, #e8c87e, #c9a24f);
+  font-weight: 700;
+}
+body.app button.appointment-reminder-btn {
+  margin-top: calc(1.8 * var(--u));
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+body.app #screen-workshopCalendar .primary { margin-top: calc(3 * var(--u)); }
+body.app #screen-workshopAppointmentAdd label {
+  margin: calc(1.9 * var(--u)) 0 calc(1 * var(--u));
+}
+body.app #screen-workshopAppointmentAdd input,
+body.app #screen-workshopAppointmentAdd select {
+  min-height: calc(9.8 * var(--u));
+}
+body.app #screen-workshopAppointmentAdd textarea {
+  min-height: calc(13 * var(--u));
+  resize: vertical;
+}
+body.app .appointment-when {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: calc(2.4 * var(--u));
+}
+body.app .appointment-when input,
+body.app .appointment-when select { width: 100%; min-width: 0; }
