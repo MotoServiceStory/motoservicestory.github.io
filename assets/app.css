@@ -3740,3 +3740,70 @@ body.app .service-task-row input[type="checkbox"] {
   flex: 0 0 auto; margin: 0; accent-color: #d8b36a;
 }
 body.app .service-task-row .small { flex: 0 0 auto; width: auto; }
+
+/* Start usługi z Zakładki dla Warsztatów (v48): duży przycisk na górze
+   wnętrza, wybór stary klient po kodzie MSS/QR albo nowy klient. */
+body.app #screen-workshopTab .menu-list button.menu-btn.service-start-cta {
+  height: auto;
+  min-height: calc(17 * var(--u));
+  color: #171204;
+  border-color: rgba(232, 200, 126, 0.95);
+  background: linear-gradient(180deg, #f0d79a 0%, #d8b36a 55%, #b98f3e 100%);
+  box-shadow: 0 calc(1.2 * var(--u)) calc(4 * var(--u)) rgba(216, 179, 106, 0.22);
+}
+body.app #screen-workshopTab .menu-list button.menu-btn.service-start-cta .menu-label > span:first-child {
+  font-size: calc(4.6 * var(--u));
+  font-weight: 750;
+}
+body.app #screen-workshopTab .menu-list button.menu-btn.service-start-cta .menu-sub {
+  color: rgba(23, 18, 4, 0.78);
+  font-weight: 600;
+}
+body.app #screen-workshopTab .menu-list button.menu-btn.service-start-cta .menu-arrow {
+  color: #171204;
+}
+body.app .service-start-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(2.4 * var(--u));
+  margin: calc(3.2 * var(--u)) 0 calc(1.6 * var(--u));
+}
+body.app .service-start-choice button {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: calc(14 * var(--u));
+  padding: calc(2.4 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.32);
+  background: rgba(216, 179, 106, 0.04);
+  color: #e9e2d0;
+  font-size: calc(3.5 * var(--u));
+  font-weight: 700;
+  text-align: left;
+}
+body.app .service-start-choice button span {
+  display: block;
+  margin-top: calc(0.8 * var(--u));
+  font-size: calc(2.9 * var(--u));
+  font-weight: 500;
+  color: #a79e8c;
+}
+body.app .service-start-choice button[aria-pressed="true"] {
+  color: #171204;
+  border-color: rgba(232, 200, 126, 0.95);
+  background: linear-gradient(180deg, #e8c87e, #c9a24f);
+}
+body.app .service-start-choice button[aria-pressed="true"] span {
+  color: rgba(23, 18, 4, 0.76);
+}
+body.app #screen-workshopServiceStart .primary { margin-top: calc(3 * var(--u)); }
+body.app #screen-workshopServiceStart .small.ghost { margin-top: calc(2 * var(--u)); }
+body.app #startServiceFound { min-height: calc(4.4 * var(--u)); }
+body.app #screen-workshopTab .menu-list {
+  flex: 0 0 auto;
+  grid-auto-rows: auto;
+}
+body.app #screen-workshopTab .menu-list button.menu-btn {
+  align-self: start;
+}

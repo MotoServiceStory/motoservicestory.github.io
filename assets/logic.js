@@ -936,6 +936,45 @@
     };
   }
 
+  /* Start usługi od razu z Zakładki dla Warsztatów: stary klient po
+     kodzie MSS/QR albo nowy klient i usługa w jednym flow. */
+  function findWorkshopClientsByCode(clients, vehicleCode) {
+    var code = normalizeVehicleCode(vehicleCode || '');
+    if (!code) return { code: null, matches: [] };
+    return {
+      code: code,
+      matches: (clients || []).filter(function (client) {
+        return client && normalizeVehicleCode(client.vehicle_code || '') === code;
+      })
+    };
+  }
+
+  function validateNewClientService(input) {
+    var data = input || {};
+    var errors = {};
+    var name = typeof data.name === 'string' ? data.name.trim() : '';
+    var phone = typeof data.phone === 'string' ? data.phone.trim() : '';
+    var vehicleName = typeof data.vehicleName === 'string' ? data.vehicleName.trim() : '';
+    if (!name) errors.name = 'Podaj imię i nazwisko klienta.';
+    else if (name.length > 120) errors.name = 'Imię i nazwisko może mieć najwyżej 120 znaków.';
+    if (phone.length > 30) errors.phone = 'Telefon może mieć najwyżej 30 znaków.';
+    if (vehicleName.length > 120) errors.vehicleName = 'Motocykl / pojazd może mieć najwyżej 120 znaków.';
+    var service = validateWorkshopService(data);
+    Object.keys(service.errors).forEach(function (key) { errors[key] = service.errors[key]; });
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: {
+        name: name,
+        phone: phone || null,
+        vehicleName: vehicleName || null,
+        vehicleCode: service.values.vehicleCode,
+        receivedDate: service.values.receivedDate,
+        mileage: service.values.mileage
+      }
+    };
+  }
+
   function validateDisputeReason(reason) {
     var value = typeof reason === 'string' ? reason.trim() : '';
     if (!value) return { ok: false, error: 'Podaj powód oznaczenia wpisu jako sporny.', value: value };
@@ -1211,6 +1250,8 @@
     buildServiceCloseNote: buildServiceCloseNote,
     validateServiceFile: validateServiceFile,
     stickerPrintData: stickerPrintData,
+    findWorkshopClientsByCode: findWorkshopClientsByCode,
+    validateNewClientService: validateNewClientService,
     SERVICE_FILE_MAX_BYTES: SERVICE_FILE_MAX_BYTES,
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,

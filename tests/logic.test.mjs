@@ -884,3 +884,34 @@ test('stickerPrintData: naklejka mechanika po kodzie pojazdu', () => {
   assert.equal(L.stickerPrintData('Yamaha', '').ok, false);
   assert.equal(L.stickerPrintData('', 'MSS-7K2P9').name, 'Pojazd');
 });
+
+test('findWorkshopClientsByCode: stary klient po kodzie MSS/QR', () => {
+  const clients = [
+    { id: '1', name: 'Jan Kowalski', vehicle_code: 'MSS-7K2P9' },
+    { id: '2', name: 'Anna Nowak', vehicle_code: null }
+  ];
+  const found = L.findWorkshopClientsByCode(clients, 'mss7k2p9');
+  assert.equal(found.code, 'MSS-7K2P9');
+  assert.equal(found.matches.length, 1);
+  assert.equal(found.matches[0].name, 'Jan Kowalski');
+  assert.equal(L.findWorkshopClientsByCode(clients, 'MSS-3M8XD').matches.length, 0);
+  assert.equal(L.findWorkshopClientsByCode(clients, 'zly').code, null);
+});
+test('validateNewClientService: nowy klient i usługa w jednym flow', () => {
+  const ok = L.validateNewClientService({
+    name: ' Jan Kowalski ', phone: '600 100 200', vehicleName: 'Yamaha MT-07',
+    vehicleCode: 'mss7k2p9', receivedDate: '2026-12-31', mileage: '24500'
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.values.name, 'Jan Kowalski');
+  assert.equal(ok.values.vehicleCode, 'MSS-7K2P9');
+  assert.equal(ok.values.mileage, 24500);
+  const noCode = L.validateNewClientService({ name: 'Anna Nowak', receivedDate: '2026-12-31' });
+  assert.equal(noCode.ok, true);
+  assert.equal(noCode.values.vehicleCode, null);
+  const bad = L.validateNewClientService({ name: '', vehicleCode: 'zly', receivedDate: '31.12.2026' });
+  assert.equal(bad.ok, false);
+  assert.ok(bad.errors.name);
+  assert.ok(bad.errors.vehicleCode);
+  assert.ok(bad.errors.receivedDate);
+});
