@@ -779,6 +779,42 @@
      Pilnuje, że aktywny jest dokładnie jeden ekran z dozwolonej listy,
      i pamięta stos powrotów (przycisk „Wróć”). Czysta logika, bez DOM —
      strony tylko pokazują/ukrywają sekcje według current(). */
+  /* NIP firmy warsztatu: 10 cyfr, suma kontrolna (wagi 6,5,7,2,3,4,5,6,7,
+     reszta z dzielenia przez 11 równa ostatniej cyfrze; reszta 10 = NIP
+     nieprawidłowy). Bez płatnych baz — sam format i suma kontrolna.
+     NIP jest niepubliczny: w historii widać tylko nazwę warsztatu. */
+  function validateTaxId(value) {
+    var digits = String(value == null ? '' : value).replace(/[\s-]/g, '');
+    if (!digits) return { ok: false, error: 'Podaj NIP firmy (10 cyfr).' };
+    if (!/^\d{10}$/.test(digits)) {
+      return { ok: false, error: 'NIP musi mieć 10 cyfr.' };
+    }
+    var weights = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+    var sum = 0;
+    for (var i = 0; i < 9; i++) sum += weights[i] * Number(digits[i]);
+    var check = sum % 11;
+    if (check === 10 || check !== Number(digits[9])) {
+      return { ok: false, error: 'Ten NIP ma błędną sumę kontrolną. Sprawdź cyfry.' };
+    }
+    return { ok: true, value: digits };
+  }
+
+  function formatTaxId(value) {
+    var digits = String(value == null ? '' : value).replace(/\D/g, '');
+    if (digits.length !== 10) return digits;
+    return digits.slice(0, 3) + '-' + digits.slice(3, 6) + '-' +
+      digits.slice(6, 8) + '-' + digits.slice(8);
+  }
+
+  /* Zakładka dla Warsztatów: wnętrze (kalendarz, klienci, profil)
+     otwiera się tylko właścicielowi warsztatu. Bez warsztatu ekran
+     jest zablokowany i pokazuje tylko opis oraz założenie warsztatu.
+     Danych i tak broni RLS w bazie — to jest tylko stan ekranu. */
+  function workshopTabState(workshop, loaded) {
+    if (!loaded) return 'loading';
+    return workshop ? 'inside' : 'locked';
+  }
+
   function createNavigator(screens, initial) {
     var valid = {};
     (screens || []).forEach(function (name) { valid[name] = true; });
@@ -972,6 +1008,9 @@
     validateAppointment: validateAppointment,
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,
+    validateTaxId: validateTaxId,
+    formatTaxId: formatTaxId,
+    workshopTabState: workshopTabState,
     createNavigator: createNavigator
   };
 });

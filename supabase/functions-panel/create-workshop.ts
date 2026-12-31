@@ -330,6 +330,32 @@ function validateWorkshopName(
   return { ok: true, value: name };
 }
 
+/**
+ * NIP firmy warsztatu: 10 cyfr i suma kontrolna (wagi 6,5,7,2,3,4,5,6,7,
+ * reszta z dzielenia przez 11 równa ostatniej cyfrze; reszta 10 = błąd).
+ * Bez płatnych baz. NIP jest niepubliczny — widzi go tylko właściciel.
+ */
+function validateTaxId(value: unknown): ValidationResult<string> {
+  if (typeof value !== "string" || !value.trim()) {
+    return { ok: false, error: "Podaj NIP firmy (10 cyfr)." };
+  }
+  const digits = value.replace(/[\s-]/g, "");
+  if (!/^\d{10}$/.test(digits)) {
+    return { ok: false, error: "NIP musi mieć 10 cyfr." };
+  }
+  const weights = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += weights[i] * Number(digits[i]);
+  const check = sum % 11;
+  if (check === 10 || check !== Number(digits[9])) {
+    return {
+      ok: false,
+      error: "Ten NIP ma błędną sumę kontrolną. Sprawdź cyfry.",
+    };
+  }
+  return { ok: true, value: digits };
+}
+
 /** Dzisiejsza data w strefie Europe/Warsaw jako YYYY-MM-DD. */
 function todayWarsaw(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -600,7 +626,12 @@ const PREMIUM_REQUIRED_MESSAGE =
 
 // ---- create-workshop/index.ts ----
 // create-workshop — założenie warsztatu i rotacja PIN-u (kontrakt pkt 4).
-// POST (JWT) {name, pin} -> 201 {ok:true, workshop_id}.
+// POST (JWT) {name, pin, tax_id} -> 201 {ok:true, workshop_id}.
+// NIP firmy (tax_id) wymagany przy zakładaniu warsztatu: format i suma
+// kontrolna, bez płatnych baz. NIP jest niepubliczny (RLS: tylko
+// właściciel; w historii pojazdu widać tylko nazwę warsztatu).
+// Przy rotacji PIN-u istniejącego warsztatu NIP opcjonalny — pozwala
+// uzupełnić go warsztatom założonym przed wymogiem.
 // Konto ma jeden warsztat: kolejne wywołanie aktualizuje nazwę i PIN
 // istniejącego warsztatu konta (rotacja; stary PIN przestaje działać).
 // PIN zajęty przez inny warsztat: 409. PIN 6 cyfr, trywialne odrzucane.
@@ -621,6 +652,14 @@ serve(async (req) => {
 
     const name = validateWorkshopName(body.name);
     if (!name.ok) return errorResponse(name.error, 400);
+
+    // NIP: jeśli podany, musi być poprawny; obowiązek przy zakładaniu
+    // sprawdzamy niżej, gdy wiemy, czy warsztat już istnieje.
+    const taxId = body.tax_id === undefined || body.tax_id === null ||
+        body.tax_id === ""
+      ? null
+      : validateTaxId(body.tax_id);
+    if (taxId && !taxId.ok) return errorResponse(taxId.error, 400);
 
     if (!isValidPin(body.pin)) {
       return errorResponse("PIN warsztatu musi składać się z 6 cyfr.", 400);
@@ -683,9 +722,15 @@ serve(async (req) => {
 
     if (existing) {
       // Rotacja: nazwa + nowy PIN, warsztat aktywny, licznik błędów zerowany.
+      // Podany NIP zapisujemy (uzupełnienie dla starszych warsztatów).
       const { error: updateError } = await supabase
         .from("workshops")
-        .update({ name: name.value, is_active: true, updated_at: now })
+        .update({
+          name: name.value,
+          is_active: true,
+          updated_at: now,
+          ...(taxId ? { tax_id: taxId.value } : {}),
+        })
         .eq("id", existing.id);
       if (updateError) {
         console.error("create-workshop update error:", updateError.message);
@@ -709,9 +754,22 @@ serve(async (req) => {
       return jsonResponse({ ok: true, workshop_id: existing.id }, 201);
     }
 
+    if (!taxId) {
+      return errorResponse(
+        "Podaj NIP firmy (10 cyfr). NIP jest niepubliczny — w historii " +
+          "pojazdu widać tylko nazwę warsztatu.",
+        400,
+      );
+    }
+
     const { data: created, error: createError } = await supabase
       .from("workshops")
-      .insert({ name: name.value, owner_user_id: user.id, is_active: true })
+      .insert({
+        name: name.value,
+        tax_id: taxId.value,
+        owner_user_id: user.id,
+        is_active: true,
+      })
       .select("id")
       .single();
     if (createError || !created) {

@@ -3656,3 +3656,44 @@ body.app .appointment-when {
 }
 body.app .appointment-when input,
 body.app .appointment-when select { width: 100%; min-width: 0; }
+
+/* ===== v43 2026-12-31: zakładka dla Warsztatów na głównej =====
+   Kafel widoczny dla każdego zalogowanego; bez warsztatu ekran jest
+   zablokowany (opis + „Załóż warsztat”), wnętrze tylko dla właściciela.
+   Wąskie wiersze, mała czytelna czcionka, złoto tylko w akcentach. */
+body.app #screen-home .menu-list button.menu-btn.workshop-tab-tile {
+  border-color: rgba(216, 179, 106, 0.45);
+  background: linear-gradient(180deg, rgba(216, 179, 106, 0.10), rgba(216, 179, 106, 0.03));
+}
+body.app #screen-home .menu-list button.menu-btn.workshop-tab-tile .menu-arrow {
+  color: #d8b36a;
+}
+body.app .workshop-benefits {
+  list-style: none;
+  margin: calc(2.4 * var(--u)) 0;
+  padding: 0;
+  display: grid;
+  gap: calc(1.6 * var(--u));
+}
+body.app .workshop-benefits li {
+  padding: calc(2.4 * var(--u)) calc(3.2 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.28);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(216, 179, 106, 0.04);
+}
+body.app .workshop-benefits strong {
+  display: block;
+  font-size: calc(3.4 * var(--u));
+  font-weight: 650;
+  color: #e8d5a8;
+}
+body.app .workshop-benefits span {
+  display: block;
+  margin-top: calc(0.6 * var(--u));
+  font-size: calc(3 * var(--u));
+  line-height: 1.4;
+  color: #cfc4ab;
+}
+body.app #screen-workshopTab .menu-list { margin-top: calc(3.2 * var(--u)); }
+body.app #workshopTabLocked .primary,
+body.app #workshopTabError .primary { margin-top: calc(2.4 * var(--u)); }

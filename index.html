@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=42">
+<link rel="stylesheet" href="assets/app.css?v=43">
 </head>
 <body class="app">
 
@@ -104,6 +104,7 @@
     <nav class="menu-list" aria-label="Pojazdy i konto">
       <button type="button" id="homeScanVehicleBtn" class="menu-btn menu-wide scan-vehicle-tile"><span class="menu-label menu-label-stack"><span class="scan-tile-title">Skanuj pojazd</span><span class="menu-sub scan-tile-sub">Kod QR albo kod pojazdu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="addVehicle"><span class="menu-label">Dodaj pojazd</span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide workshop-tab-tile" data-go="workshopTab"><span class="menu-label menu-label-stack"><span>Zakładka dla Warsztatów</span><span class="menu-sub" id="workshopTabTileSub">Tylko dla warsztatów · klienci i kalendarz</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="account"><span class="menu-label">Konto</span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <div class="install-tile-box" data-install-box data-install-hide-when-installed data-install-source="home">
         <button type="button" class="menu-btn menu-wide install-tile" data-install-btn><span class="menu-label"><span class="install-tile-icon" aria-hidden="true">↓</span> Zainstaluj aplikację</span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -125,6 +126,44 @@
       <button type="button" id="accountPremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="accountPremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="accountPremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
+  </section>
+
+
+  <section id="screen-workshopTab" class="card screen hidden" data-screen="workshopTab">
+    <button type="button" class="back-btn" data-back>← Wróć</button>
+    <h2 class="screen-title">Zakładka dla Warsztatów</h2>
+
+    <div id="workshopTabLoading">
+      <p class="muted">Sprawdzamy Twój warsztat…</p>
+    </div>
+
+    <div id="workshopTabError" class="hidden">
+      <p class="muted">Nie udało się sprawdzić warsztatu. Sprawdź połączenie i spróbuj ponownie.</p>
+      <button type="button" class="primary" id="workshopTabRetryBtn">Spróbuj ponownie</button>
+    </div>
+
+    <div id="workshopTabLocked" class="hidden">
+      <p class="muted">Miejsce dla mechanika i warsztatu. W środku czekają:</p>
+      <ul class="workshop-benefits">
+        <li><strong>Klienci warsztatu</strong><span>Baza klientów i ich motocykli, historia pod kodem pojazdu.</span></li>
+        <li><strong>Kalendarz warsztatu</strong><span>Wizyty dzień po dniu: dziś i najbliższe 7 dni.</span></li>
+        <li><strong>Wpisy z podpisem warsztatu</strong><span>Wpis w 30 sekund, podpisany nazwą Twojego warsztatu.</span></li>
+      </ul>
+      <p class="muted">W historii pojazdu zawsze widać autora wpisu: właściciela
+        albo nazwę warsztatu, który go dodał.</p>
+      <p class="muted">Przy zakładaniu warsztatu podajesz NIP firmy. Jest
+        niepubliczny i nie pokazuje się w historii pojazdu.</p>
+      <button type="button" class="primary" data-go="workshop">Załóż warsztat</button>
+    </div>
+
+    <div id="workshopTabInside" class="hidden">
+      <p class="muted" id="workshopTabName"></p>
+      <nav class="menu-list" aria-label="Zakładka dla Warsztatów">
+        <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz warsztatu</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci warsztatu</span><span class="menu-sub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-btn menu-wide" data-go="workshop"><span class="menu-label menu-label-stack"><span>Mój warsztat</span><span class="menu-sub">Nazwa, NIP, adres, godziny, PIN</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      </nav>
+    </div>
   </section>
 
   <section id="screen-addVehicle" class="card screen hidden" data-screen="addVehicle">
@@ -179,6 +218,13 @@
     <label for="workshopNameInput">Nazwa warsztatu</label>
     <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
     <p class="field-error" id="err-workshopNameInput"></p>
+
+    <label for="workshopTaxIdInput">NIP firmy (wymagany)</label>
+    <input id="workshopTaxIdInput" type="text" inputmode="numeric" maxlength="13"
+           autocomplete="off" placeholder="np. 123-456-78-83">
+    <p class="muted">NIP jest niepubliczny. W historii pojazdu widać tylko nazwę
+      warsztatu — NIP widzi wyłącznie właściciel warsztatu.</p>
+    <p class="field-error" id="err-workshopTaxIdInput"></p>
 
     <label for="workshopAddressInput">Adres (opcjonalnie)</label>
     <input id="workshopAddressInput" type="text" maxlength="300" placeholder="np. ul. Warsztatowa 5, 43-430 Skoczów">
@@ -622,7 +668,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=42"></script>
+<script src="assets/pwa.js?v=43"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -635,9 +681,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=42"></script>
-<script src="assets/code-scanner.js?v=42"></script>
-<script src="assets/qrcode.js?v=42"></script>
+<script src="assets/logic.js?v=43"></script>
+<script src="assets/code-scanner.js?v=43"></script>
+<script src="assets/qrcode.js?v=43"></script>
 <script>
 'use strict';
 
@@ -669,7 +715,7 @@ var editingAppointment = null;
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
 var nav = L.createNavigator(
-  ['home', 'account', 'addVehicle', 'accept', 'workshop', 'workshopClients',
+  ['home', 'account', 'workshopTab', 'addVehicle', 'accept', 'workshop', 'workshopClients',
    'workshopClientAdd', 'workshopClient', 'workshopEntry', 'workshopCalendar',
    'workshopAppointmentAdd', 'premium', 'vehicleMenu',
    'vehicleMore', 'editVehicle', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
@@ -685,6 +731,7 @@ function showScreen(name) {
 
 function goBack() {
   var target = nav.back();
+  if (target === 'workshopTab') renderWorkshopTab();
   if (target === 'home') currentVehicle = null;
   document.querySelectorAll('[data-screen]').forEach(function (section) {
     section.classList.toggle('hidden', section.dataset.screen !== target);
@@ -844,6 +891,7 @@ function demoData() {
     id: 'demo-workshop', name: 'Moto Serwis Kowalski',
     address: 'ul. Warsztatowa 5, 43-430 Skoczów', phone: '600 100 200',
     hours: 'pon-pt 8:00-17:00, sob 9:00-13:00, niedz zamknięte',
+    tax_id: '1234567883',
     services: 'Serwis olejowy, opony, hamulce, przygotowanie do sezonu',
     is_active: true
   };
@@ -898,6 +946,11 @@ function demoData() {
       reminder_sent_at: null
     }
   ];
+  if (params.get('demoWorkshop') === '0') {
+    myWorkshop = null;
+    workshopClients = [];
+    workshopAppointments = [];
+  }
 }
 
 /* ---------------- logowanie ---------------- */
@@ -1013,6 +1066,8 @@ function enterApp(user) {
   if (DEMO) $('logoutBtn').querySelector('.menu-label').textContent = 'Zakończ demo';
   nav.reset('home');
   showScreen('home');
+  updateWorkshopTabTile();
+  if (!DEMO) loadWorkshop().then(updateWorkshopTabTile).catch(function () {});
   loadProfile();
   loadVehicles();
   handlePaymentReturn();
@@ -2096,6 +2151,48 @@ async function acceptVehicle() {
   }
 }
 
+/* ---------------- zakładka dla Warsztatów ----------------
+   Osobny kafel na stronie głównej, widoczny dla każdego zalogowanego.
+   Bez warsztatu ekran jest zablokowany: opis i „Załóż warsztat”.
+   Wnętrze (kalendarz, klienci, profil) otwiera się tylko właścicielowi
+   warsztatu, a danych broni RLS w bazie. Bez obietnicy weryfikacji:
+   w historii widać autora wpisu. */
+
+function updateWorkshopTabTile() {
+  var sub = $('workshopTabTileSub');
+  if (!sub) return;
+  sub.textContent = myWorkshop
+    ? myWorkshop.name + ' · kalendarz i klienci'
+    : 'Tylko dla warsztatów · klienci i kalendarz';
+}
+
+function renderWorkshopTab() {
+  var state = L.workshopTabState(myWorkshop, DEMO || workshopLoaded);
+  show('workshopTabLoading', state === 'loading');
+  show('workshopTabError', false);
+  show('workshopTabLocked', state === 'locked');
+  show('workshopTabInside', state === 'inside');
+  if (state === 'inside') {
+    $('workshopTabName').textContent =
+      'Warsztat „' + myWorkshop.name + '”. Tylko Ty widzisz te dane.';
+  }
+  updateWorkshopTabTile();
+}
+
+async function openWorkshopTab() {
+  renderWorkshopTab();
+  if (DEMO || workshopLoaded) return;
+  await loadWorkshop();
+  if (!workshopLoaded) {
+    show('workshopTabLoading', false);
+    show('workshopTabLocked', false);
+    show('workshopTabInside', false);
+    show('workshopTabError', true);
+    return;
+  }
+  renderWorkshopTab();
+}
+
 /* ---------------- warsztat i klienci (konto mechanika, etap 1) ----------------
    Osobne ekrany obok obecnej aplikacji. Profil warsztatu zapisujemy
    przez create-workshop (nazwa + PIN, jak dotychczas), a adres/telefon/
@@ -2115,7 +2212,7 @@ async function loadWorkshop(force) {
     return myWorkshop;
   }
   var result = await db.from('workshops')
-    .select('id, name, address, phone, hours, services, is_active')
+    .select('id, name, tax_id, address, phone, hours, services, is_active')
     .eq('owner_user_id', currentUser.id)
     .maybeSingle();
   if (result.error) {
@@ -2219,6 +2316,7 @@ function fillWorkshopForm() {
   workshopFormFilled = true;
   var w = myWorkshop;
   $('workshopNameInput').value = w ? (w.name || '') : '';
+  $('workshopTaxIdInput').value = w && w.tax_id ? L.formatTaxId(w.tax_id) : '';
   $('workshopAddressInput').value = w ? (w.address || '') : '';
   $('workshopPhoneInput').value = w ? (w.phone || '') : '';
   fillWorkshopHours(w ? (w.hours || null) : null);
@@ -2226,9 +2324,11 @@ function fillWorkshopForm() {
   $('workshopPinInput').value = '';
   $('workshopStatus').textContent = w
     ? 'Warsztat „' + w.name + '” jest aktywny, a PIN jest ustawiony. ' +
-      'Jako zalogowany właściciel dodajesz wpisy bez PIN-u, z podpisem warsztatu.'
-    : 'Ustaw nazwę i 6-cyfrowy PIN. PIN jest tylko dla mechanika bez konta ' +
-      'po zeskanowaniu kodu QR klienta.';
+      'Jako zalogowany właściciel dodajesz wpisy bez PIN-u, z podpisem warsztatu.' +
+      (w.tax_id ? '' : ' Uzupełnij jeszcze NIP firmy poniżej i zapisz — ' +
+        'kalendarz i klienci działają dalej bez zmian.')
+    : 'Ustaw nazwę, NIP firmy i 6-cyfrowy PIN. PIN jest tylko dla mechanika ' +
+      'bez konta po zeskanowaniu kodu QR klienta.';
   $('workshopPinLabel').textContent = w
     ? 'Nowy PIN warsztatu (opcjonalnie, 6 cyfr)'
     : 'PIN warsztatu (6 cyfr)';
@@ -2259,7 +2359,7 @@ function workshopProfileValues() {
 }
 
 async function saveWorkshop() {
-  var ids = ['workshopNameInput', 'workshopAddressInput', 'workshopPhoneInput',
+  var ids = ['workshopNameInput', 'workshopTaxIdInput', 'workshopAddressInput', 'workshopPhoneInput',
     'workshopHours', 'workshopServicesInput', 'workshopPinInput'];
   clearFieldErrors(ids);
   setMessage('workshopMessage', '');
@@ -2271,6 +2371,9 @@ async function saveWorkshop() {
     hours: 'workshopHours', services: 'workshopServicesInput' };
   var valid = true;
   if (!nameCheck.ok) { setFieldError('workshopNameInput', nameCheck.error); valid = false; }
+  var taxIdCheck = L.validateTaxId($('workshopTaxIdInput').value);
+  if (!taxIdCheck.ok) { setFieldError('workshopTaxIdInput', taxIdCheck.error); valid = false; }
+  else profileValues.tax_id = taxIdCheck.value;
   if (workshopHoursDirty) {
     var hoursCheck = L.validateWorkshopHoursSelection(workshopHoursSelection());
     if (!hoursCheck.ok) {
@@ -2306,7 +2409,7 @@ async function saveWorkshop() {
       /* Nazwa + PIN jak dotychczas (tworzenie albo rotacja),
          potem profil w tabeli workshops. */
       var created = await callFunction('create-workshop',
-        { name: nameCheck.value, pin: pin }, true);
+        { name: nameCheck.value, pin: pin, tax_id: taxIdCheck.value }, true);
       var update = await db.from('workshops')
         .update(Object.assign({ name: nameCheck.value }, profileValues,
           { updated_at: new Date().toISOString() }))
@@ -2327,6 +2430,7 @@ async function saveWorkshop() {
     }
     workshopFormFilled = false;
     fillWorkshopForm();
+    updateWorkshopTabTile();
     setMessage('workshopMessage',
       'Warsztat „' + nameCheck.value + '” zapisany.' +
       (pin ? ' Nowy PIN działa dla mechanika bez konta po zeskanowaniu kodu QR. ' +
@@ -3259,6 +3363,7 @@ function bindEvents() {
   $('addVehicleBtn').addEventListener('click', addVehicle);
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
   $('createWorkshopBtn').addEventListener('click', saveWorkshop);
+  $('workshopTabRetryBtn').addEventListener('click', openWorkshopTab);
   $('addWorkshopClientSaveBtn').addEventListener('click', addWorkshopClient);
   $('deleteWorkshopClientBtn').addEventListener('click', deleteWorkshopClient);
   $('workshopEntrySaveBtn').addEventListener('click', saveWorkshopEntry);
@@ -3281,6 +3386,7 @@ function bindEvents() {
         return;
       }
       if (button.dataset.replace) nav.back();
+      if (button.dataset.go === 'workshopTab') openWorkshopTab();
       if (button.dataset.go === 'workshop') loadWorkshop();
       if (button.dataset.go === 'workshopClients') openWorkshopClients();
       if (button.dataset.go === 'workshopEntry') prepareWorkshopEntry();

@@ -772,3 +772,21 @@ test('validateAppointment: braki i błędy pól', () => {
   assert.ok(check.errors.time);
   assert.ok(check.errors.serviceType);
 });
+test('workshopTabState: wnętrze tylko dla właściciela warsztatu', () => {
+  assert.equal(L.workshopTabState(null, false), 'loading');
+  assert.equal(L.workshopTabState({ id: 'w1' }, false), 'loading');
+  assert.equal(L.workshopTabState(null, true), 'locked');
+  assert.equal(L.workshopTabState({ id: 'w1', name: 'Moto Serwis' }, true), 'inside');
+});
+
+test('validateTaxId: format i suma kontrolna NIP', () => {
+  assert.deepEqual(L.validateTaxId('1234567883'), { ok: true, value: '1234567883' });
+  assert.deepEqual(L.validateTaxId('123-456-78-83'), { ok: true, value: '1234567883' });
+  assert.deepEqual(L.validateTaxId(' 123 456 78 83 '), { ok: true, value: '1234567883' });
+  assert.equal(L.validateTaxId('').ok, false);
+  assert.equal(L.validateTaxId('123456788').ok, false);
+  assert.equal(L.validateTaxId('12345678830').ok, false);
+  assert.equal(L.validateTaxId('1234567884').ok, false);
+  assert.equal(L.validateTaxId('abcdefghij').ok, false);
+  assert.equal(L.formatTaxId('1234567883'), '123-456-78-83');
+});

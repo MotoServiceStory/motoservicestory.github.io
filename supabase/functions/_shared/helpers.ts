@@ -323,6 +323,32 @@ export function validateWorkshopName(
   return { ok: true, value: name };
 }
 
+/**
+ * NIP firmy warsztatu: 10 cyfr i suma kontrolna (wagi 6,5,7,2,3,4,5,6,7,
+ * reszta z dzielenia przez 11 równa ostatniej cyfrze; reszta 10 = błąd).
+ * Bez płatnych baz. NIP jest niepubliczny — widzi go tylko właściciel.
+ */
+export function validateTaxId(value: unknown): ValidationResult<string> {
+  if (typeof value !== "string" || !value.trim()) {
+    return { ok: false, error: "Podaj NIP firmy (10 cyfr)." };
+  }
+  const digits = value.replace(/[\s-]/g, "");
+  if (!/^\d{10}$/.test(digits)) {
+    return { ok: false, error: "NIP musi mieć 10 cyfr." };
+  }
+  const weights = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += weights[i] * Number(digits[i]);
+  const check = sum % 11;
+  if (check === 10 || check !== Number(digits[9])) {
+    return {
+      ok: false,
+      error: "Ten NIP ma błędną sumę kontrolną. Sprawdź cyfry.",
+    };
+  }
+  return { ok: true, value: digits };
+}
+
 /** Dzisiejsza data w strefie Europe/Warsaw jako YYYY-MM-DD. */
 function todayWarsaw(): string {
   return new Intl.DateTimeFormat("en-CA", {
