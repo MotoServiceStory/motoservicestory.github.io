@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=51">
+<link rel="stylesheet" href="assets/app.css?v=52">
 </head>
 <body class="app">
 
@@ -167,6 +167,12 @@
 
     <div id="workshopTabInside" class="hidden">
       <p class="muted" id="workshopTabName"></p>
+      <section class="open-services" aria-labelledby="openServicesTitle">
+        <h3 class="client-history-title" id="openServicesTitle">Otwarte usługi</h3>
+        <p class="muted">Niezakończone usługi zapisują się od razu. Kliknij, żeby wrócić do tej samej usługi.</p>
+        <div id="workshopOpenServices" class="menu-list"></div>
+        <p id="workshopOpenServicesMessage" class="message" role="status" aria-live="polite"></p>
+      </section>
       <nav class="menu-list" aria-label="Zakładka dla Warsztatów">
         <button type="button" class="menu-btn menu-wide service-start-cta" data-go="workshopServiceStart"><span class="menu-label menu-label-stack"><span>Utwórz usługę</span><span class="menu-sub">Stary, z listy albo nowy klient</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -509,7 +515,7 @@
       <button type="button" class="menu-btn menu-wide" data-go="workshopServiceDocuments"><span class="menu-label menu-label-stack"><span>Faktury i rachunki</span><span class="menu-sub" id="serviceDocumentsTileSub">Zdjęcie albo plik</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="workshopServiceReceipt"><span class="menu-label menu-label-stack"><span>Utwórz rachunek</span><span class="menu-sub">Własny dokument, kwota opcjonalna</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="workshopServiceSticker"><span class="menu-label menu-label-stack"><span>Naklejka</span><span class="menu-sub">Wydrukuj naklejkę dla klienta</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceClose"><span class="menu-label menu-label-stack"><span>Zamknij usługę</span><span class="menu-sub">Wpis do historii pojazdu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceClose"><span class="menu-label menu-label-stack"><span>Zamknij usługę</span><span class="menu-sub" id="serviceCloseTileSub">Z kodem MSS albo bez kodu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
   </section>
 
@@ -604,8 +610,8 @@
     <p class="muted">Własny prosty dokument usługi. Kwota opcjonalna, bez KSeF.</p>
     <label for="serviceInvoiceNumber">Numer (opcjonalnie)</label>
     <input id="serviceInvoiceNumber" type="text" maxlength="80" placeholder="np. FV 12/2026">
-    <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa | kwota</label>
-    <textarea id="serviceInvoiceItems" placeholder="Olej i filtr | 250&#10;Robocizna | 300"></textarea>
+    <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa i kwota</label>
+    <textarea id="serviceInvoiceItems" placeholder="Olej 200&#10;Filtr 50&#10;Robocizna 300"></textarea>
     <p class="muted" id="serviceInvoiceTotal"></p>
     <button type="button" id="saveServiceInvoiceBtn" class="primary">Zapisz rachunek</button>
     <button type="button" id="downloadServiceInvoiceBtn" class="small ghost">Pobierz rachunek</button>
@@ -624,7 +630,7 @@
     <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
     <h2 class="screen-title">Zamknij usługę</h2>
     <p class="muted" id="serviceCloseSummary"></p>
-    <label for="serviceDetailCode">Kod pojazdu</label>
+    <label for="serviceDetailCode">Kod pojazdu MSS-XXXXX (opcjonalnie)</label>
     <input id="serviceDetailCode" type="text" maxlength="12" autocomplete="off"
       autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
     <label for="serviceDetailDate">Data przyjęcia</label>
@@ -632,9 +638,10 @@
     <label for="serviceDetailMileage">Przebieg (km, opcjonalnie)</label>
     <input id="serviceDetailMileage" type="number" inputmode="numeric" min="0">
     <button type="button" id="saveServiceDetailsBtn" class="small ghost">Zapisz dane usługi</button>
-    <p class="muted">Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
-      Klient zobaczy wpis pod QR/kodem. Notatki i dokumenty nie wychodzą.</p>
-    <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę i dodaj wpis do historii</button>
+    <p class="muted" id="serviceCloseHint">Bez kodu MSS usługa zamknie się tylko przy kliencie warsztatu.
+      Z kodem MSS zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
+      Notatki i dokumenty nie wychodzą.</p>
+    <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę</button>
     <button type="button" id="deleteWorkshopServiceBtn" class="small ghost danger">Usuń usługę</button>
     <p id="serviceCloseMessage" class="message" role="status" aria-live="polite"></p>
   </section>
@@ -928,7 +935,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=51"></script>
+<script src="assets/pwa.js?v=52"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -941,9 +948,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=51"></script>
-<script src="assets/code-scanner.js?v=51"></script>
-<script src="assets/qrcode.js?v=51"></script>
+<script src="assets/logic.js?v=52"></script>
+<script src="assets/code-scanner.js?v=52"></script>
+<script src="assets/qrcode.js?v=52"></script>
 <script>
 'use strict';
 
@@ -982,6 +989,11 @@ var currentServiceNotePhotos = [];
 var currentServiceDocuments = [];
 var serviceStartMode = 'existing';
 var serviceStartPendingCode = null;
+var openServicesLoading = false;
+var renderedServiceFormId = null;
+var renderedServiceNoteFormId = null;
+var serviceAutosaveTimers = {};
+var serviceNoteSavePromise = null;
 
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
@@ -1214,6 +1226,29 @@ function demoData() {
           demoPhotos: [] },
         { id: 'demo-note-2', service_id: 'demo-service-1', workshop_id: 'demo-workshop',
           title: 'Hamulce', body: 'Klocki przód do wymiany, tarcze w normie.',
+          created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          demoPhotos: [] }
+      ],
+      demoDocuments: []
+    },
+    {
+      id: 'demo-service-2', workshop_id: 'demo-workshop', client_id: 'demo-client-2',
+      vehicle_code: null, received_date: daysFromNow(0), mileage: 18200,
+      status: 'in_progress', internal_notes: null,
+      share_photos: false, invoice_kind: 'own', invoice_number: null,
+      invoice_items: [{ name: 'Serwis olejowy', amount: 320 }],
+      invoice_total: 320, invoice_file_path: null, invoice_file_name: null,
+      closed_at: null, created_at: new Date(Date.now() - 3600000).toISOString(),
+      demoTasks: [
+        { id: 'demo-task-3', service_id: 'demo-service-2', workshop_id: 'demo-workshop',
+          category: 'olej', title: 'Wymiana oleju i filtra', done: true, sort_order: 0 },
+        { id: 'demo-task-4', service_id: 'demo-service-2', workshop_id: 'demo-workshop',
+          category: 'hamulce', title: 'Kontrola hamulców', done: false, sort_order: 1 }
+      ],
+      demoPhotos: [],
+      demoNotes: [
+        { id: 'demo-note-3', service_id: 'demo-service-2', workshop_id: 'demo-workshop',
+          title: 'Bez aplikacji', body: 'Klient nie ma kodu MSS. Usługa zostaje przy kliencie warsztatu.',
           created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
           demoPhotos: [] }
       ],
@@ -2606,6 +2641,10 @@ function renderWorkshopTab() {
         (isAppAdmin ? ' Pełny dostęp właściciela aplikacji.' : '')
       : 'Pełny dostęp właściciela aplikacji. Utwórz warsztat testowy ' +
         'w „Mój warsztat”, aby sprawdzić kalendarz i klientów.';
+    renderOpenWorkshopServices();
+    if (!DEMO && myWorkshop && !openServicesLoading) {
+      loadOpenWorkshopServices();
+    }
   }
   updateWorkshopTabTile();
 }
@@ -2622,6 +2661,96 @@ async function openWorkshopTab() {
     return;
   }
   renderWorkshopTab();
+}
+
+/* Otwarte usługi na wejściu warsztatu (v52). Dane usługi, zadań,
+   notatek, zdjęć i dokumentów zapisują się do bazy od razu. Wcześniej
+   niezakończoną usługę było widać tylko u klienta, więc po wyjściu
+   mechanik tworzył kolejną pustą usługę i wyglądało to jak zniknięcie
+   wpisanych danych. Teraz wraca do tej samej usługi z wejścia. */
+async function loadOpenWorkshopServices() {
+  if (DEMO) { renderOpenWorkshopServices(); return true; }
+  if (openServicesLoading) return true;
+  openServicesLoading = true;
+  try {
+    await loadWorkshop();
+    if (!myWorkshop) { renderOpenWorkshopServices(); return true; }
+    if (!await loadWorkshopClientsData()) {
+      setMessage('workshopOpenServicesMessage',
+        'Nie udało się pobrać klientów otwartych usług. Spróbuj ponownie.', 'error');
+      return false;
+    }
+    var result = await db.from('workshop_services')
+      .select('*').eq('workshop_id', myWorkshop.id)
+      .order('created_at', { ascending: false });
+    if (result.error) throw result.error;
+    workshopServices = result.data || [];
+    setMessage('workshopOpenServicesMessage', '');
+    renderOpenWorkshopServices();
+    return true;
+  } catch (e) {
+    console.error(e);
+    setMessage('workshopOpenServicesMessage',
+      'Nie udało się pobrać otwartych usług. Dane są zapisane w bazie, odśwież stronę.', 'error');
+    return false;
+  } finally {
+    openServicesLoading = false;
+  }
+}
+
+function workshopClientById(clientId) {
+  return workshopClients.filter(function (c) { return c.id === clientId; })[0] || null;
+}
+
+function renderOpenWorkshopServices() {
+  var list = $('workshopOpenServices');
+  if (!list) return;
+  list.replaceChildren();
+  if (!myWorkshop) {
+    list.appendChild(el('p', 'muted',
+      'Utwórz warsztat testowy w „Mój warsztat”, a otwarte usługi pojawią się tutaj.'));
+    return;
+  }
+  var open = L.openWorkshopServices(workshopServices);
+  if (!open.length) {
+    list.appendChild(el('p', 'muted',
+      'Brak otwartych usług. Utwórz usługę przyciskiem poniżej.'));
+    return;
+  }
+  open.forEach(function (service) {
+    var client = workshopClientById(service.client_id);
+    var item = el('button', 'menu-btn menu-wide workshop-client-row open-service-row');
+    item.type = 'button';
+    var label = el('span', 'menu-label menu-label-stack');
+    label.appendChild(el('span', null,
+      (client ? client.name : 'Klient warsztatu') + ' · ' +
+      L.workshopServiceStatusLabel(service.status)));
+    label.appendChild(el('span', 'menu-sub',
+      [client && client.vehicle_name,
+       service.vehicle_code || 'bez kodu MSS',
+       'przyjęta ' + L.formatDate(service.received_date),
+       service.mileage !== null && service.mileage !== undefined
+         ? L.formatMileage(service.mileage) : null]
+        .filter(Boolean).join(' · ')));
+    item.appendChild(label);
+    item.appendChild(el('span', 'menu-arrow', '›'));
+    item.addEventListener('click', async function () {
+      if (!client && !DEMO) {
+        await loadWorkshopClientsData();
+        client = workshopClientById(service.client_id);
+      }
+      if (!client) {
+        setMessage('workshopOpenServicesMessage',
+          'Nie znaleziono klienta tej usługi. Otwórz usługę z listy klientów.', 'error');
+        return;
+      }
+      currentWorkshopClient = client;
+      await openWorkshopService(service);
+      setMessage('workshopServiceMessage',
+        'Wróciłeś do otwartej usługi. Zadania, notatki, zdjęcia i faktury są zapisane.', 'success');
+    });
+    list.appendChild(item);
+  });
 }
 
 /* ---------------- warsztat i klienci (konto mechanika, etap 1) ----------------
@@ -3303,6 +3432,10 @@ function renderClientServices() {
   list.replaceChildren();
   var services = workshopServices.filter(function (s) {
     return client && s.client_id === client.id;
+  }).slice().sort(function (a, b) {
+    if (!!a.closed_at !== !!b.closed_at) return a.closed_at ? 1 : -1;
+    return String(b.created_at || b.received_date || '')
+      .localeCompare(String(a.created_at || a.received_date || ''));
   });
   if (!services.length) {
     list.appendChild(el('p', 'muted',
@@ -3314,9 +3447,10 @@ function renderClientServices() {
     item.type = 'button';
     var label = el('span', 'menu-label menu-label-stack');
     label.appendChild(el('span', null,
-      'Usługa ' + L.formatDate(service.received_date) + ' · ' + serviceStatusText(service)));
+      (service.closed_at ? 'Zamknięta usługa ' : 'Otwarta usługa ') +
+      L.formatDate(service.received_date) + ' · ' + serviceStatusText(service)));
     label.appendChild(el('span', 'menu-sub',
-      [service.vehicle_code,
+      [service.vehicle_code || 'bez kodu MSS',
        service.mileage !== null && service.mileage !== undefined
          ? L.formatMileage(service.mileage) : null,
        service.invoice_total !== null && service.invoice_total !== undefined
@@ -3345,6 +3479,8 @@ async function insertWorkshopService(client, values) {
     service.id = 'demo-service-' + Date.now();
     service.demoTasks = [];
     service.demoPhotos = [];
+    service.demoNotes = [];
+    service.demoDocuments = [];
   } else {
     var result = await db.from('workshop_services')
       .insert(service).select('*').single();
@@ -3768,6 +3904,19 @@ async function signServiceFiles(rows) {
 }
 
 async function openWorkshopService(service) {
+  renderedServiceFormId = null;
+  renderedServiceNoteFormId = null;
+  if (!DEMO && service && service.id) {
+    var fresh = await db.from('workshop_services')
+      .select('*').eq('id', service.id).maybeSingle();
+    if (!fresh.error && fresh.data) {
+      service = fresh.data;
+      workshopServices = workshopServices.filter(function (s) {
+        return s.id !== service.id;
+      });
+      workshopServices.unshift(service);
+    }
+  }
   currentWorkshopService = service;
   currentServiceTasks = [];
   currentServicePhotos = [];
@@ -3785,30 +3934,41 @@ async function openWorkshopService(service) {
     renderWorkshopService();
     return;
   }
+  var loadErrors = [];
   var tasksResult = await db.from('workshop_service_tasks')
     .select('*').eq('service_id', service.id)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
   if (!tasksResult.error) currentServiceTasks = tasksResult.data || [];
+  else loadErrors.push('zadań');
   var photosResult = await db.from('workshop_service_photos')
     .select('*').eq('service_id', service.id)
     .order('created_at', { ascending: true });
   if (!photosResult.error) currentServicePhotos = photosResult.data || [];
+  else loadErrors.push('zdjęć');
   var notesResult = await db.from('workshop_service_notes')
     .select('*').eq('service_id', service.id)
     .order('created_at', { ascending: false });
   if (!notesResult.error) currentServiceNotes = notesResult.data || [];
+  else loadErrors.push('notatek');
   var notePhotosResult = await db.from('workshop_service_note_photos')
     .select('*').eq('service_id', service.id)
     .order('created_at', { ascending: true });
   if (!notePhotosResult.error) currentServiceNotePhotos = notePhotosResult.data || [];
+  else loadErrors.push('zdjęć notatek');
   var documentsResult = await db.from('workshop_service_documents')
     .select('*').eq('service_id', service.id)
     .order('created_at', { ascending: false });
   if (!documentsResult.error) currentServiceDocuments = documentsResult.data || [];
+  else loadErrors.push('dokumentów');
   await signServiceFiles(currentServicePhotos);
   await signServiceFiles(currentServiceNotePhotos);
   renderWorkshopService();
+  if (loadErrors.length) {
+    setMessage('workshopServiceMessage',
+      'Nie udało się pobrać: ' + loadErrors.join(', ') +
+      '. Dane są zapisane w bazie, odśwież stronę i wróć do otwartej usługi.', 'error');
+  }
 }
 
 function renderWorkshopService() {
@@ -3818,7 +3978,7 @@ function renderWorkshopService() {
   $('workshopServiceTitle').textContent =
     'Usługa · ' + (client ? client.name : 'klient');
   $('workshopServiceMeta').textContent =
-    [client && client.vehicle_name, service.vehicle_code,
+    [client && client.vehicle_name, service.vehicle_code || 'bez kodu MSS',
      'przyjęta ' + L.formatDate(service.received_date),
      service.mileage !== null && service.mileage !== undefined
        ? L.formatMileage(service.mileage) : null,
@@ -3837,17 +3997,24 @@ function renderWorkshopService() {
     statusBox.appendChild(btn);
   });
 
-  $('serviceDetailCode').value = service.vehicle_code || '';
-  $('serviceDetailDate').value = service.received_date || L.todayString();
-  $('serviceDetailMileage').value =
-    service.mileage === null || service.mileage === undefined ? '' : service.mileage;
-  $('serviceSharePhotos').checked = !!service.share_photos;
-  $('serviceInvoiceNumber').value = service.invoice_number || '';
-  $('serviceInvoiceItems').value = (service.invoice_items || []).map(function (item) {
-    return item.name + (item.amount !== null && item.amount !== undefined
-      ? ' | ' + String(item.amount).replace('.', ',') : '');
-  }).join('\n');
+  /* Formularze wypełniamy tylko przy otwarciu innej usługi.
+     Wcześniej każde odświeżenie usługi kasowało wpisany, jeszcze
+     niezapisany kod/rachunek i wyglądało to jak zniknięcie danych. */
+  if (renderedServiceFormId !== service.id) {
+    renderedServiceFormId = service.id;
+    $('serviceDetailCode').value = service.vehicle_code || '';
+    $('serviceDetailDate').value = service.received_date || L.todayString();
+    $('serviceDetailMileage').value =
+      service.mileage === null || service.mileage === undefined ? '' : service.mileage;
+    $('serviceSharePhotos').checked = !!service.share_photos;
+    $('serviceInvoiceNumber').value = service.invoice_number || '';
+    $('serviceInvoiceItems').value = (service.invoice_items || []).map(function (item) {
+      return item.name + (item.amount !== null && item.amount !== undefined
+        ? ' | ' + String(item.amount).replace('.', ',') : '');
+    }).join('\n');
+  }
   updateServiceInvoiceTotal();
+  updateServiceCloseUi();
   var summary = L.serviceTileSummary(currentServiceTasks, currentServiceNotes,
     currentServicePhotos, currentServiceDocuments);
   $('serviceTasksTileSub').textContent = summary.tasks;
@@ -3855,19 +4022,98 @@ function renderWorkshopService() {
   $('servicePhotosTileSub').textContent = summary.photos;
   $('serviceDocumentsTileSub').textContent = summary.documents;
   $('serviceTasksMeta').textContent = summary.tasks + '. Odhacz zrobione zadania.';
-  var doneCount = currentServiceTasks.filter(function (t) { return t.done; }).length;
-  $('serviceCloseSummary').textContent = doneCount
-    ? 'Zrobione zadania: ' + doneCount + '. Trafią do historii pojazdu.'
-    : 'Najpierw odhacz co najmniej jedno zrobione zadanie w Liście zadań.';
-  $('closeWorkshopServiceBtn').disabled = !!service.closed_at;
-  $('closeWorkshopServiceBtn').textContent = service.closed_at
-    ? 'Usługa zamknięta — wpis jest w historii pojazdu'
-    : 'Zamknij usługę i dodaj wpis do historii';
+  /* Podsumowanie i przycisk zamknięcia ustawia updateServiceCloseUi:
+     bez kodu MSS lokalnie, z kodem MSS wpis do historii. */
   renderServiceTasks();
   renderServiceNotes();
   renderServicePhotos();
   renderServiceDocuments();
   if (currentServiceNote) renderServiceNote();
+}
+
+function updateServiceCloseUi() {
+  var service = currentWorkshopService;
+  if (!service || !$('closeWorkshopServiceBtn')) return;
+  var plan = L.serviceClosePlan({
+    closedAt: service.closed_at,
+    vehicleCode: $('serviceDetailCode').value,
+    tasks: currentServiceTasks
+  });
+  var doneCount = currentServiceTasks.filter(function (t) { return t.done; }).length;
+  $('serviceCloseTileSub').textContent = service.closed_at
+    ? 'Usługa zamknięta'
+    : (plan.mode === 'history'
+        ? 'Wpis do historii pojazdu ' + plan.code
+        : 'Bez kodu MSS, tylko przy kliencie');
+  $('serviceCloseSummary').textContent = service.closed_at
+    ? 'Usługa jest zamknięta. Zadania, notatki, zdjęcia i faktury zostają przy kliencie warsztatu.'
+    : (plan.mode === 'history'
+        ? 'Zrobione zadania: ' + doneCount + '. Trafią do historii pojazdu ' + plan.code + '.'
+        : 'Bez kodu MSS zamkniesz usługę tylko przy kliencie warsztatu. ' +
+          'Zadania, notatki, zdjęcia i faktury zostaną zapisane.');
+  $('serviceCloseHint').textContent = plan.mode === 'history'
+    ? 'Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu. ' +
+      'Klient zobaczy wpis pod QR/kodem. Notatki i dokumenty nie wychodzą.'
+    : 'Nie każdy klient ma aplikację. Bez kodu MSS nie powstaje wpis do historii, ' +
+      'a usługa zostaje przy kliencie warsztatu.';
+  $('closeWorkshopServiceBtn').disabled = !!service.closed_at;
+  $('closeWorkshopServiceBtn').textContent = service.closed_at
+    ? 'Usługa zamknięta'
+    : (plan.mode === 'history'
+        ? 'Zamknij usługę i dodaj wpis do historii'
+        : 'Zamknij usługę bez kodu MSS');
+}
+
+function scheduleServiceAutosave(key, fn) {
+  window.clearTimeout(serviceAutosaveTimers[key]);
+  serviceAutosaveTimers[key] = window.setTimeout(fn, 650);
+}
+
+async function autosaveServiceDetails() {
+  var service = currentWorkshopService;
+  if (!service || service.closed_at) return;
+  var check = L.validateWorkshopService({
+    vehicleCode: $('serviceDetailCode').value,
+    receivedDate: $('serviceDetailDate').value,
+    mileage: $('serviceDetailMileage').value
+  });
+  updateServiceCloseUi();
+  if (!check.ok) return;
+  try {
+    await updateWorkshopService({
+      vehicle_code: check.values.vehicleCode,
+      received_date: check.values.receivedDate,
+      mileage: check.values.mileage
+    });
+    setMessage('serviceCloseMessage', 'Dane usługi zapisane automatycznie.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('serviceCloseMessage',
+      'Nie udało się zapisać danych usługi. Sprawdź połączenie.', 'error');
+  }
+}
+
+async function autosaveServiceInvoice() {
+  var service = currentWorkshopService;
+  if (!service || service.closed_at) return;
+  var parsed = updateServiceInvoiceTotal();
+  if (!parsed.ok) return;
+  try {
+    await updateWorkshopService({
+      invoice_kind: parsed.items.length ? 'own' : service.invoice_kind,
+      invoice_number: $('serviceInvoiceNumber').value.trim() || null,
+      invoice_items: parsed.items,
+      invoice_total: parsed.total
+    });
+    setMessage('serviceReceiptMessage',
+      'Rachunek zapisany automatycznie' +
+      (parsed.total === null ? ' bez kwoty.' : ': ' + L.formatMoney(parsed.total) + '.'),
+      'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('serviceReceiptMessage',
+      'Nie udało się zapisać rachunku. Sprawdź połączenie.', 'error');
+  }
 }
 
 async function updateWorkshopService(changes) {
@@ -3879,6 +4125,10 @@ async function updateWorkshopService(changes) {
     if (result.error) throw result.error;
   }
   Object.assign(service, changes);
+  var listed = workshopServices.filter(function (s) { return s.id === service.id; })[0];
+  if (listed && listed !== service) Object.assign(listed, changes);
+  renderOpenWorkshopServices();
+  renderClientServices();
 }
 
 async function setWorkshopServiceStatus(status, button) {
@@ -4002,6 +4252,7 @@ async function toggleServiceTask(task, done) {
     }
     task.done = done;
     renderServiceTasks();
+    renderWorkshopService();
   } catch (e) {
     renderServiceTasks();
     setMessage('serviceTasksMessage', 'Nie udało się zmienić zadania.', 'error');
@@ -4021,6 +4272,7 @@ async function deleteServiceTask(task) {
       currentWorkshopService.demoTasks = currentServiceTasks;
     }
     renderServiceTasks();
+    renderWorkshopService();
   } catch (e) {
     setMessage('serviceTasksMessage', 'Nie udało się usunąć zadania.', 'error');
   }
@@ -4080,12 +4332,14 @@ function renderServiceNotes() {
 
 function openServiceNote(note) {
   currentServiceNote = note;
+  renderedServiceNoteFormId = null;
   renderServiceNote();
   showScreen('workshopServiceNote');
 }
 
 function addServiceNote() {
   currentServiceNote = null;
+  renderedServiceNoteFormId = 'new';
   $('serviceNoteTitleHeading').textContent = 'Nowa notatka';
   $('serviceNoteTitle').value = '';
   $('serviceNoteBody').value = '';
@@ -4101,8 +4355,11 @@ function renderServiceNote() {
   var note = currentServiceNote;
   if (!note) return;
   $('serviceNoteTitleHeading').textContent = note.title || 'Notatka';
-  $('serviceNoteTitle').value = note.title || '';
-  $('serviceNoteBody').value = note.body || '';
+  if (renderedServiceNoteFormId !== note.id) {
+    renderedServiceNoteFormId = note.id;
+    $('serviceNoteTitle').value = note.title || '';
+    $('serviceNoteBody').value = note.body || '';
+  }
   show('deleteServiceNoteBtn', true);
   var box = $('workshopServiceNotePhotos');
   box.replaceChildren();
@@ -4130,18 +4387,38 @@ function renderServiceNote() {
   box.appendChild(grid);
 }
 
-async function saveServiceNote() {
+async function saveServiceNote(options) {
+  var silent = !!(options && options.silent);
+  if (serviceNoteSavePromise) {
+    await serviceNoteSavePromise;
+    /* Po zapisie w tle zapisujemy jeszcze raz bieżący tekst,
+       żeby znaki dopisane w trakcie zapisu też trafiły do bazy. */
+    if (silent) return saveServiceNote(options);
+  }
+  var run = saveServiceNoteNow(silent);
+  serviceNoteSavePromise = run;
+  try { return await run; }
+  finally {
+    if (serviceNoteSavePromise === run) serviceNoteSavePromise = null;
+  }
+}
+
+async function saveServiceNoteNow(silent) {
   var service = currentWorkshopService;
   if (!service) return;
+  var typedTitle = $('serviceNoteTitle').value;
+  var typedBody = $('serviceNoteBody').value;
   var check = L.validateServiceNote({
-    title: $('serviceNoteTitle').value,
-    body: $('serviceNoteBody').value
+    title: typedTitle,
+    body: typedBody
   });
   if (!check.ok) {
-    setMessage('serviceNoteMessage', check.errors.title || check.errors.body, 'error');
+    if (!silent) {
+      setMessage('serviceNoteMessage', check.errors.title || check.errors.body, 'error');
+    }
     return;
   }
-  busy($('saveServiceNoteBtn'), true, 'Zapisywanie…');
+  if (!silent) busy($('saveServiceNoteBtn'), true, 'Zapisywanie…');
   try {
     if (currentServiceNote) {
       if (!DEMO) {
@@ -4177,14 +4454,26 @@ async function saveServiceNote() {
     }
     renderServiceNotes();
     renderServiceNote();
+    /* Nie kasuj znaków dopisanych podczas zapisu do bazy. */
+    if ($('serviceNoteTitle').value !== typedTitle) {
+      $('serviceNoteTitle').value = $('serviceNoteTitle').value;
+    }
+    if ($('serviceNoteBody').value !== typedBody) {
+      $('serviceNoteBody').value = $('serviceNoteBody').value;
+      scheduleServiceAutosave('note', function () {
+        saveServiceNote({ silent: true });
+      });
+    }
     renderWorkshopService();
     setMessage('serviceNoteMessage',
-      'Notatka zapisana. Widzi ją tylko warsztat. Możesz dodać zdjęcia do tej notatki.',
+      silent
+        ? 'Notatka zapisana automatycznie. Widzi ją tylko warsztat.'
+        : 'Notatka zapisana. Widzi ją tylko warsztat. Możesz dodać zdjęcia do tej notatki.',
       'success');
   } catch (e) {
     console.error(e);
     setMessage('serviceNoteMessage', 'Nie udało się zapisać notatki.', 'error');
-  } finally { busy($('saveServiceNoteBtn'), false); }
+  } finally { if (!silent) busy($('saveServiceNoteBtn'), false); }
 }
 
 async function deleteServiceNote() {
@@ -4624,62 +4913,123 @@ async function saveServiceInvoice() {
   } finally { busy($('saveServiceInvoiceBtn'), false); }
 }
 
-function downloadServiceInvoice() {
+async function mssLogoDataUrl() {
+  try {
+    var response = await fetch('assets/icons/icon-192.png');
+    if (!response.ok) throw new Error('logo');
+    var blob = await response.blob();
+    return await new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (e) {
+    return new URL('assets/icons/icon-192.png', window.location.href).href;
+  }
+}
+
+async function downloadServiceInvoice() {
   var service = currentWorkshopService;
   var client = currentWorkshopClient;
   if (!service) return;
-  var parsed = L.parseInvoiceItems($('serviceInvoiceItems').value);
-  var rows = parsed.items.map(function (item) {
-    return '<tr><td>' + L.escapeHtml(item.name) + '</td><td style="text-align:right">' +
-      (item.amount === null ? '—' : L.escapeHtml(L.formatMoney(item.amount))) +
-      '</td></tr>';
-  }).join('');
-  var html = '<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8">' +
-    '<title>Dokument usługi</title></head><body style="font-family:Arial,sans-serif">' +
-    '<h1>' + L.escapeHtml(myWorkshop ? myWorkshop.name : 'Warsztat') + '</h1>' +
-    '<p>Dokument usługi' +
-    ($('serviceInvoiceNumber').value.trim()
-      ? ' nr ' + L.escapeHtml($('serviceInvoiceNumber').value.trim()) : '') +
-    '<br>Klient: ' + L.escapeHtml(client ? client.name : '') +
-    '<br>Pojazd: ' + L.escapeHtml(client && client.vehicle_name ? client.vehicle_name : '') +
-    (service.vehicle_code ? ' · ' + L.escapeHtml(service.vehicle_code) : '') +
-    '<br>Data przyjęcia: ' + L.formatDate(service.received_date) + '</p>' +
-    '<table style="width:100%;border-collapse:collapse">' + rows + '</table>' +
-    '<p><strong>Razem: ' +
-    (parsed.total === null ? 'bez kwoty' : L.escapeHtml(L.formatMoney(parsed.total))) +
-    '</strong></p><p style="color:#666">Dokument wystawiony w Moto Service Story. ' +
-    'To prosty dokument usługi, nie dokument KSeF.</p></body></html>';
-  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  var link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'dokument-uslugi.html';
-  link.click();
-  setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  var parsed = updateServiceInvoiceTotal();
+  if (!parsed.ok) {
+    setMessage('serviceReceiptMessage', parsed.errors[0], 'error');
+    return;
+  }
+  busy($('downloadServiceInvoiceBtn'), true, 'Przygotowanie dokumentu…');
+  try {
+    await autosaveServiceInvoice();
+    var logoUrl = await mssLogoDataUrl();
+    var html = L.buildServiceReceiptHtml({
+      logoUrl: logoUrl,
+      workshopName: myWorkshop ? myWorkshop.name : 'Warsztat',
+      clientName: client ? client.name : '',
+      vehicleName: client && client.vehicle_name ? client.vehicle_name : '',
+      vehicleCode: service.vehicle_code || '',
+      receivedDate: service.received_date,
+      mileage: service.mileage,
+      invoiceNumber: $('serviceInvoiceNumber').value.trim(),
+      items: parsed.items,
+      total: parsed.total
+    });
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'rachunek-uslugi-moto-service-story.html';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 5000);
+    setMessage('serviceReceiptMessage',
+      'Rachunek pobrany z logo Moto Service Story. W pliku jest przycisk Drukuj / zapisz PDF.',
+      'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('serviceReceiptMessage',
+      'Nie udało się przygotować rachunku. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('downloadServiceInvoiceBtn'), false);
+  }
 }
 
 async function closeWorkshopService() {
   var service = currentWorkshopService;
   var client = currentWorkshopClient;
   if (!service || service.closed_at) return;
+  var details = L.validateWorkshopService({
+    vehicleCode: $('serviceDetailCode').value,
+    receivedDate: $('serviceDetailDate').value,
+    mileage: $('serviceDetailMileage').value
+  });
+  if (!details.ok) {
+    setMessage('serviceCloseMessage',
+      details.errors.vehicleCode || details.errors.receivedDate ||
+      details.errors.mileage, 'error');
+    updateServiceCloseUi();
+    return;
+  }
+  var plan = L.serviceClosePlan({
+    closedAt: service.closed_at,
+    vehicleCode: $('serviceDetailCode').value,
+    tasks: currentServiceTasks
+  });
+  if (!plan.ok) {
+    setMessage('serviceCloseMessage', plan.error, 'error');
+    updateServiceCloseUi();
+    return;
+  }
   var done = currentServiceTasks.filter(function (t) { return t.done; });
-  if (!done.length) {
-    setMessage('serviceCloseMessage',
-      'Odhacz co najmniej jedno zrobione zadanie, żeby wpis miał opis.', 'error');
-    return;
-  }
-  var code = L.normalizeVehicleCode($('serviceDetailCode').value || service.vehicle_code || '');
-  if (!code) {
-    setMessage('serviceCloseMessage',
-      'Wpisz kod pojazdu klienta w danych usługi. Bez kodu wpis nie ma dokąd trafić.', 'error');
-    $('serviceDetailCode').focus();
-    return;
-  }
-  if (!window.confirm('Zamknąć usługę? Zrobione zadania trafią do historii pojazdu ' +
-      code + ', podpisane nazwą warsztatu.')) return;
+  var confirmText = plan.mode === 'local'
+    ? 'Zamknąć usługę bez kodu MSS? Zadania, notatki, zdjęcia i faktury ' +
+      'zostaną przy kliencie warsztatu, bez wpisu do historii pojazdu.'
+    : 'Zamknąć usługę? Zrobione zadania trafią do historii pojazdu ' +
+      plan.code + ', podpisane nazwą warsztatu.';
+  if (!window.confirm(confirmText)) return;
   busy($('closeWorkshopServiceBtn'), true, 'Zamykanie…');
   try {
+    if (plan.mode === 'local') {
+      await updateWorkshopService({
+        vehicle_code: null,
+        received_date: details.values.receivedDate,
+        mileage: details.values.mileage,
+        share_photos: false,
+        status: 'picked_up',
+        closed_at: new Date().toISOString()
+      });
+      renderWorkshopService();
+      renderOpenWorkshopServices();
+      renderClientServices();
+      setMessage('serviceCloseMessage',
+        'Usługa zamknięta bez kodu MSS. Zadania, notatki, zdjęcia i faktury ' +
+        'zostają przy kliencie warsztatu.', 'success');
+      return;
+    }
     await updateWorkshopService({
-      vehicle_code: code,
+      vehicle_code: plan.code,
+      received_date: details.values.receivedDate,
+      mileage: details.values.mileage,
       share_photos: $('serviceSharePhotos').checked
     });
     var title = done.map(function (t) { return t.title; }).join(', ').slice(0, 120);
@@ -4693,29 +5043,31 @@ async function closeWorkshopService() {
         author_type: 'workshop',
         workshop_name: myWorkshop ? myWorkshop.name : 'Warsztat demo'
       });
-      client.vehicle_code = code;
+      client.vehicle_code = plan.code;
     } else {
       await callFunction('add-workshop-entry', {
-        code: code, type: done[0].category, title: title, note: note,
+        code: plan.code, type: done[0].category, title: title, note: note,
         mileage: service.mileage, date: L.todayString()
       }, true);
-      if (client.vehicle_code !== code) {
-        client.vehicle_code = code;
+      if (client.vehicle_code !== plan.code) {
+        client.vehicle_code = plan.code;
         await db.from('workshop_clients')
-          .update({ vehicle_code: code }).eq('id', client.id);
+          .update({ vehicle_code: plan.code }).eq('id', client.id);
       }
     }
     await updateWorkshopService({
       status: 'picked_up', closed_at: new Date().toISOString()
     });
     renderWorkshopService();
+    renderOpenWorkshopServices();
+    renderClientServices();
     setMessage('serviceCloseMessage',
-      'Usługa zamknięta. Wpis jest już w historii pojazdu pod kodem ' + code +
+      'Usługa zamknięta. Wpis jest już w historii pojazdu pod kodem ' + plan.code +
       ', podpisany nazwą warsztatu.', 'success');
   } catch (e) {
     console.error(e);
     setMessage('serviceCloseMessage',
-      e.message || 'Nie udało się zamknąć usługi. Wpis nie został dodany.', 'error');
+      e.message || 'Nie udało się zamknąć usługi. Dane usługi są zapisane, spróbuj ponownie.', 'error');
   } finally {
     busy($('closeWorkshopServiceBtn'), false);
     renderWorkshopService();
@@ -5315,9 +5667,23 @@ function bindEvents() {
   });
   $('startServiceCodeInput').addEventListener('input', previewStartServiceClient);
   $('saveServiceDetailsBtn').addEventListener('click', saveServiceDetails);
+  ['serviceDetailCode', 'serviceDetailDate', 'serviceDetailMileage'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      updateServiceCloseUi();
+      scheduleServiceAutosave('details', autosaveServiceDetails);
+    });
+    $(id).addEventListener('change', autosaveServiceDetails);
+  });
   $('addServiceTaskBtn').addEventListener('click', addServiceTask);
   $('addServiceNoteBtn').addEventListener('click', addServiceNote);
-  $('saveServiceNoteBtn').addEventListener('click', saveServiceNote);
+  $('saveServiceNoteBtn').addEventListener('click', function () { saveServiceNote(); });
+  ['serviceNoteTitle', 'serviceNoteBody'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      scheduleServiceAutosave('note', function () {
+        saveServiceNote({ silent: true });
+      });
+    });
+  });
   $('deleteServiceNoteBtn').addEventListener('click', deleteServiceNote);
   $('notePhotoCameraBtn').addEventListener('click', function () {
     $('serviceNotePhotoCamera').click();
@@ -5365,7 +5731,13 @@ function bindEvents() {
   $('serviceDocumentFile').addEventListener('change', function () {
     uploadServiceDocument($('serviceDocumentFile'), false);
   });
-  $('serviceInvoiceItems').addEventListener('input', updateServiceInvoiceTotal);
+  $('serviceInvoiceItems').addEventListener('input', function () {
+    updateServiceInvoiceTotal();
+    scheduleServiceAutosave('invoice', autosaveServiceInvoice);
+  });
+  $('serviceInvoiceNumber').addEventListener('input', function () {
+    scheduleServiceAutosave('invoice', autosaveServiceInvoice);
+  });
   $('saveServiceInvoiceBtn').addEventListener('click', saveServiceInvoice);
   $('downloadServiceInvoiceBtn').addEventListener('click', downloadServiceInvoice);
   $('closeWorkshopServiceBtn').addEventListener('click', closeWorkshopService);

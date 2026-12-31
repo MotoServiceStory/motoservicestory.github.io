@@ -3985,3 +3985,20 @@ body.app .service-start-choice button {
 body.app .service-start-choice button span { font-size: calc(2.65 * var(--u)); }
 body.app #startServiceClientList { margin-top: calc(2 * var(--u)); }
 body.app #startServiceClientCount { margin: calc(2 * var(--u)) 0 0; }
+
+/* ===== v52 2026-12-31: otwarte usługi i zamknięcie bez MSS =====
+   Niezakończona usługa wraca z wejścia warsztatu, bez kodu MSS
+   zamyka się przy kliencie. Dokument rachunku ma logo MSS na górze. */
+body.app .open-services {
+  margin: calc(2.4 * var(--u)) 0 calc(3 * var(--u));
+  text-align: left;
+}
+body.app .open-services .client-history-title { margin-bottom: calc(1 * var(--u)); }
+body.app .open-services > .muted { margin: 0 0 calc(1.8 * var(--u)); }
+body.app #workshopOpenServices { gap: calc(1.4 * var(--u)); }
+body.app #workshopOpenServices .open-service-row {
+  min-height: calc(12 * var(--u));
+  border-color: rgba(216, 179, 106, 0.42);
+  background: rgba(216, 179, 106, 0.07);
+}
+body.app #serviceCloseHint { line-height: 1.45; }

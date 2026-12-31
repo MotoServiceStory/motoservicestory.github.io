@@ -839,6 +839,47 @@
     };
   }
 
+  /* Otwarte usługi warsztatu: niezakończona usługa ma być widoczna
+     od razu po wejściu w Zakładkę dla Warsztatów, żeby mechanik
+     wracał do tej samej usługi, a nie tworzył kolejnej pustej. */
+  function openWorkshopServices(services) {
+    return (services || []).filter(function (service) {
+      return service && !service.closed_at;
+    }).slice().sort(function (a, b) {
+      var aKey = String(a.created_at || a.received_date || '');
+      var bKey = String(b.created_at || b.received_date || '');
+      return bKey.localeCompare(aKey);
+    });
+  }
+
+  /* Plan zamknięcia usługi. Bez kodu MSS usługa zamyka się lokalnie
+     przy kliencie warsztatu (nie każdy klient chce aplikację).
+     Z kodem MSS zrobione zadania trafiają do historii pojazdu. */
+  function serviceClosePlan(input) {
+    var data = input || {};
+    if (data.closedAt) {
+      return { ok: false, mode: 'blocked', code: null,
+        error: 'Usługa jest już zamknięta.' };
+    }
+    var codeRaw = typeof data.vehicleCode === 'string'
+      ? data.vehicleCode.trim() : '';
+    if (!codeRaw) return { ok: true, mode: 'local', code: null, error: null };
+    var code = normalizeVehicleCode(codeRaw);
+    if (!code) {
+      return { ok: false, mode: 'blocked', code: null,
+        error: 'Kod pojazdu ma format MSS-XXXXX albo zostaw puste, ' +
+          'żeby zamknąć usługę bez wpisu do historii.' };
+    }
+    var done = (data.tasks || []).filter(function (t) { return t && t.done; });
+    if (!done.length) {
+      return { ok: false, mode: 'blocked', code: code,
+        error: 'Odhacz co najmniej jedno zrobione zadanie, żeby wpis ' +
+          'miał opis, albo usuń kod MSS i zamknij usługę tylko ' +
+          'przy kliencie warsztatu.' };
+    }
+    return { ok: true, mode: 'history', code: code, error: null };
+  }
+
   function validateServiceTask(input) {
     var data = input || {};
     var category = typeof data.category === 'string' ? data.category.trim() : '';
@@ -892,6 +933,15 @@
       var parts = trimmed.split('|');
       var name = (parts[0] || '').trim();
       var amountRaw = parts.length > 1 ? parts.slice(1).join('|').trim() : '';
+      if (!amountRaw) {
+        /* Mechanik wpisuje naturalnie „Olej 200” albo „Robocizna 300 zł”,
+           bez kreski. Kwota na końcu linii też jest kwotą pozycji. */
+        var trailing = name.match(/^(.*\S)(?:\s+[-–—:]\s*|\s+)(\d+(?:[\s\u00a0]\d{3})*(?:[,.]\d{1,2})?)\s*(?:zł|zl|PLN)?$/i);
+        if (trailing && /[A-Za-zĄąĆćĘęŁłŃńÓóŚśŹźŻż]/.test(trailing[1])) {
+          name = trailing[1].trim();
+          amountRaw = trailing[2];
+        }
+      }
       if (!name) { errors.push('Linia ' + (index + 1) + ': podaj nazwę pozycji.'); return; }
       var amount = null;
       if (amountRaw) {
@@ -919,6 +969,93 @@
     var n = Number(value);
     if (!isFinite(n)) return '—';
     return n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł';
+  }
+
+  /* Estetyczny dokument usługi do pobrania/druku. Logo MSS jest
+     centralnie na samej górze, typografia duża i czytelna, tabela
+     pozycji i suma policzona z pozycji. Ten sam układ dla rachunku
+     usługi; historia pojazdu w PDF ma logo w generatorze PDF. */
+  function buildServiceReceiptHtml(data) {
+    var d = data || {};
+    var items = d.items || [];
+    var total = d.total === undefined ? null : d.total;
+    if (total === null && items.some(function (i) {
+      return i && i.amount !== null && i.amount !== undefined;
+    })) {
+      total = Math.round(items.reduce(function (sum, i) {
+        return sum + (Number(i.amount) || 0);
+      }, 0) * 100) / 100;
+    }
+    var rows = items.length ? items.map(function (item, index) {
+      return '<tr><td class="lp">' + (index + 1) + '</td><td>' +
+        escapeHtml(item.name || '') + '</td><td class="amount">' +
+        (item.amount === null || item.amount === undefined
+          ? '—' : escapeHtml(formatMoney(item.amount))) + '</td></tr>';
+    }).join('') : '<tr><td class="lp">1</td><td>Usługa warsztatowa</td>' +
+      '<td class="amount">—</td></tr>';
+    var meta = [
+      ['Warsztat', d.workshopName || 'Warsztat'],
+      ['Klient', d.clientName || '—'],
+      ['Pojazd', [d.vehicleName, d.vehicleCode].filter(Boolean).join(' · ') || '—'],
+      ['Data przyjęcia', d.receivedDate ? formatDate(d.receivedDate) : '—'],
+      ['Przebieg', d.mileage === null || d.mileage === undefined
+        ? null : formatMileage(d.mileage)]
+    ].filter(function (row) { return row[1]; }).map(function (row) {
+      return '<div class="meta-row"><span>' + escapeHtml(row[0]) +
+        '</span><strong>' + escapeHtml(row[1]) + '</strong></div>';
+    }).join('');
+    return '<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>Rachunek usługi — Moto Service Story</title><style>' +
+      '@page{size:A4;margin:18mm}*{box-sizing:border-box}' +
+      'body{margin:0;background:#111;color:#171717;font-family:Arial,Helvetica,sans-serif}' +
+      '.sheet{max-width:820px;margin:24px auto;background:#fff;padding:42px 48px 36px;' +
+      'border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.35)}' +
+      '.logo{display:block;width:150px;height:150px;object-fit:contain;margin:0 auto 8px}' +
+      '.brand{text-align:center;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#8a6d2f;font-weight:700}' +
+      'h1{text-align:center;font-size:34px;line-height:1.15;margin:18px 0 6px;color:#111}' +
+      '.number{text-align:center;font-size:17px;color:#555;margin:0 0 28px}' +
+      '.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;padding:20px 22px;' +
+      'background:#faf7ef;border:1px solid #e7dcc0;border-radius:14px;margin-bottom:28px}' +
+      '.meta-row{display:flex;justify-content:space-between;gap:18px;font-size:16px;line-height:1.35}' +
+      '.meta-row span{color:#666}.meta-row strong{text-align:right;color:#171717}' +
+      'table{width:100%;border-collapse:collapse;font-size:18px;line-height:1.35}' +
+      'th{text-align:left;background:#171717;color:#f3d98b;padding:13px 14px;font-size:15px;letter-spacing:.04em}' +
+      'th.amount,td.amount{text-align:right;white-space:nowrap}' +
+      'td{padding:13px 14px;border-bottom:1px solid #e5e0d3;vertical-align:top}' +
+      'td.lp{width:48px;color:#777}tr:nth-child(even) td{background:#fcfaf4}' +
+      '.total{display:flex;justify-content:space-between;align-items:center;gap:24px;' +
+      'margin-top:24px;padding:20px 22px;background:#171717;color:#fff;border-radius:14px}' +
+      '.total span{font-size:19px;letter-spacing:.08em;text-transform:uppercase;color:#f3d98b;font-weight:700}' +
+      '.total strong{font-size:30px;white-space:nowrap}' +
+      '.footer{margin-top:30px;padding-top:18px;border-top:1px solid #e5e0d3;' +
+      'text-align:center;color:#666;font-size:14px;line-height:1.5}' +
+      '.print{display:block;margin:22px auto 0;padding:13px 24px;border:0;border-radius:999px;' +
+      'background:#171717;color:#f3d98b;font-size:16px;font-weight:700;cursor:pointer}' +
+      '@media(max-width:640px){.sheet{margin:0;border-radius:0;padding:28px 20px}' +
+      '.logo{width:118px;height:118px}h1{font-size:28px}.meta{grid-template-columns:1fr}' +
+      'table{font-size:16px}.total strong{font-size:24px}}' +
+      '@media print{body{background:#fff}.sheet{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0}' +
+      '.print{display:none}}' +
+      '</style></head><body><main class="sheet">' +
+      '<img class="logo" src="' + escapeHtml(d.logoUrl || 'assets/icons/icon-192.png') +
+      '" alt="Logo Moto Service Story">' +
+      '<div class="brand">Moto Service Story</div>' +
+      '<h1>Rachunek usługi</h1>' +
+      '<p class="number">' + (d.invoiceNumber
+        ? 'Numer: ' + escapeHtml(d.invoiceNumber)
+        : 'Dokument usługi warsztatowej') + '</p>' +
+      '<section class="meta">' + meta + '</section>' +
+      '<table><thead><tr><th>Lp.</th><th>Pozycja</th>' +
+      '<th class="amount">Kwota</th></tr></thead><tbody>' + rows +
+      '</tbody></table>' +
+      '<section class="total"><span>Razem</span><strong>' +
+      (total === null ? 'bez kwoty' : escapeHtml(formatMoney(total))) +
+      '</strong></section>' +
+      '<button class="print" onclick="window.print()">Drukuj / zapisz PDF</button>' +
+      '<footer class="footer">Dokument wystawiony w Moto Service Story.<br>' +
+      'Historia serwisowa motocykla pod kodem QR. To prosty dokument usługi, nie dokument KSeF.</footer>' +
+      '</main></body></html>';
   }
 
   /* Opis wpisu przy zamknięciu usługi: tylko zrobione zadania.
@@ -1318,11 +1455,14 @@
     workshopServiceStatusLabel: workshopServiceStatusLabel,
     isWorkshopServiceStatus: isWorkshopServiceStatus,
     validateWorkshopService: validateWorkshopService,
+    openWorkshopServices: openWorkshopServices,
+    serviceClosePlan: serviceClosePlan,
     validateServiceTask: validateServiceTask,
     validateServiceNote: validateServiceNote,
     serviceTileSummary: serviceTileSummary,
     parseInvoiceItems: parseInvoiceItems,
     formatMoney: formatMoney,
+    buildServiceReceiptHtml: buildServiceReceiptHtml,
     buildServiceCloseNote: buildServiceCloseNote,
     validateServiceFile: validateServiceFile,
     photoResizePlan: photoResizePlan,

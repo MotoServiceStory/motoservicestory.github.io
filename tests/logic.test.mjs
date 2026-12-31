@@ -959,3 +959,45 @@ test('searchWorkshopClients: lista mechanika po nazwisku, telefonie, motocyklu i
   assert.equal(L.searchWorkshopClients(clients, 'mss3m8')[0].id, '2');
   assert.equal(L.searchWorkshopClients(clients, 'nie ma').length, 0);
 });
+
+test('openWorkshopServices: tylko otwarte, najnowsze najpierw', () => {
+  const open = L.openWorkshopServices([
+    { id: 'closed', closed_at: '2026-12-31T10:00:00Z', created_at: '2026-12-31T09:00:00Z' },
+    { id: 'old', closed_at: null, created_at: '2026-12-30T09:00:00Z' },
+    { id: 'new', closed_at: null, created_at: '2026-12-31T08:00:00Z' }
+  ]);
+  assert.deepEqual(open.map((s) => s.id), ['new', 'old']);
+});
+test('serviceClosePlan: bez MSS lokalnie, z MSS do historii', () => {
+  assert.deepEqual(L.serviceClosePlan({ vehicleCode: '', tasks: [] }),
+    { ok: true, mode: 'local', code: null, error: null });
+  const history = L.serviceClosePlan({
+    vehicleCode: 'mss7k2p9', tasks: [{ done: true }] });
+  assert.equal(history.ok, true);
+  assert.equal(history.mode, 'history');
+  assert.equal(history.code, 'MSS-7K2P9');
+  assert.equal(L.serviceClosePlan({ vehicleCode: 'zly', tasks: [{ done: true }] }).ok, false);
+  assert.equal(L.serviceClosePlan({ vehicleCode: 'MSS-7K2P9', tasks: [] }).ok, false);
+  assert.equal(L.serviceClosePlan({ closedAt: '2026-12-31', vehicleCode: '' }).ok, false);
+});
+
+test('parseInvoiceItems: kwota na końcu linii bez kreski', () => {
+  const r = L.parseInvoiceItems('Olej 200\nFiltr 50\nKranik 80\nZestaw naprawczy 40\nRobocizna 300');
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.items.map((i) => i.amount), [200, 50, 80, 40, 300]);
+  assert.equal(r.total, 670);
+  assert.equal(L.parseInvoiceItems('Kontrola\nMycie').total, null);
+});
+test('buildServiceReceiptHtml: logo na górze i suma 670 zł', () => {
+  const parsed = L.parseInvoiceItems('Olej 200\nFiltr 50\nKranik 80\nZestaw naprawczy 40\nRobocizna 300');
+  const html = L.buildServiceReceiptHtml({
+    logoUrl: 'data:image/png;base64,LOGO', workshopName: 'Warsztat Test',
+    clientName: 'Jan Kowalski', vehicleName: 'Yamaha MT-07',
+    receivedDate: '2026-12-31', items: parsed.items, total: parsed.total
+  });
+  assert.ok(html.indexOf('class="logo"') < html.indexOf('<h1>'));
+  assert.ok(html.includes('670,00 zł'));
+  assert.ok(!html.includes('<strong>bez kwoty</strong>'));
+  assert.ok(html.includes('Jan Kowalski'));
+  assert.ok(html.includes('Moto Service Story'));
+});
