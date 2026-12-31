@@ -946,3 +946,16 @@ test('serviceTileSummary: liczniki kafli usługi', () => {
   assert.equal(summary.documents, '3 dokumentów');
   assert.equal(L.serviceTileSummary([], [], [], []).tasks, 'Brak zadań');
 });
+
+test('searchWorkshopClients: lista mechanika po nazwisku, telefonie, motocyklu i kodzie', () => {
+  const clients = [
+    { id: '1', name: 'Jan Łukasiewicz', phone: '600 100 200', vehicle_name: 'Yamaha MT-07', vehicle_code: 'MSS-7K2P9' },
+    { id: '2', name: 'Anna Nowak', phone: '512-345-678', vehicle_name: 'Honda CB500', vehicle_code: 'MSS-3M8XD' }
+  ];
+  assert.equal(L.searchWorkshopClients(clients, '').length, 2);
+  assert.equal(L.searchWorkshopClients(clients, 'lukasiewicz')[0].id, '1');
+  assert.equal(L.searchWorkshopClients(clients, '512345')[0].id, '2');
+  assert.equal(L.searchWorkshopClients(clients, 'mt-07')[0].id, '1');
+  assert.equal(L.searchWorkshopClients(clients, 'mss3m8')[0].id, '2');
+  assert.equal(L.searchWorkshopClients(clients, 'nie ma').length, 0);
+});

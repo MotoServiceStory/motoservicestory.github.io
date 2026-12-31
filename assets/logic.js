@@ -997,6 +997,32 @@
     };
   }
 
+  function normalizeClientSearchText(value) {
+    return String(value || '').toLowerCase().replace(/ł/g, 'l')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  /* Lista klientów, którą mechanik sam tworzy: szukanie po nazwisku,
+     telefonie, motocyklu i kodzie MSS, bez polskich znaków też działa. */
+  function searchWorkshopClients(clients, query) {
+    var q = normalizeClientSearchText(query).trim();
+    var list = (clients || []).filter(Boolean);
+    if (!q) return list.slice();
+    var qDigits = q.replace(/\D/g, '');
+    var qCode = q.replace(/[^a-z0-9]/g, '');
+    return list.filter(function (client) {
+      var haystack = normalizeClientSearchText(
+        [client.name, client.phone, client.vehicle_name, client.vehicle_code]
+          .filter(Boolean).join(' '));
+      if (haystack.indexOf(q) !== -1) return true;
+      if (qDigits.length >= 3 &&
+          String(client.phone || '').replace(/\D/g, '').indexOf(qDigits) !== -1) return true;
+      return qCode.length >= 3 &&
+        normalizeClientSearchText(client.vehicle_code || '').replace(/[^a-z0-9]/g, '')
+          .indexOf(qCode) !== -1;
+    });
+  }
+
   function validateNewClientService(input) {
     var data = input || {};
     var errors = {};
@@ -1303,6 +1329,7 @@
     SERVICE_PHOTO_MAX_EDGE: SERVICE_PHOTO_MAX_EDGE,
     stickerPrintData: stickerPrintData,
     findWorkshopClientsByCode: findWorkshopClientsByCode,
+    searchWorkshopClients: searchWorkshopClients,
     validateNewClientService: validateNewClientService,
     SERVICE_FILE_MAX_BYTES: SERVICE_FILE_MAX_BYTES,
     validateDisputeReason: validateDisputeReason,

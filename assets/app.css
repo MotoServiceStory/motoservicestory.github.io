@@ -3974,3 +3974,14 @@ body.app #screen-workshopServicePhotos .checkbox-row {
   margin: calc(2.4 * var(--u)) 0;
 }
 body.app #screen-workshopServiceClose .primary { margin-top: calc(2 * var(--u)); }
+
+/* ===== v51 2026-12-31: klient z listy przy Utwórz usługę =====
+   Trzy spokojne opcje: stary po kodzie/QR, z własnej listy, nowy. */
+body.app .service-start-choice { grid-template-columns: 1fr 1fr 1fr; }
+body.app .service-start-choice button {
+  padding: calc(2 * var(--u)) calc(1.8 * var(--u));
+  font-size: calc(3.2 * var(--u));
+}
+body.app .service-start-choice button span { font-size: calc(2.65 * var(--u)); }
+body.app #startServiceClientList { margin-top: calc(2 * var(--u)); }
+body.app #startServiceClientCount { margin: calc(2 * var(--u)) 0 0; }

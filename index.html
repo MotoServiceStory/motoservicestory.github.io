@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=50">
+<link rel="stylesheet" href="assets/app.css?v=51">
 </head>
 <body class="app">
 
@@ -168,7 +168,7 @@
     <div id="workshopTabInside" class="hidden">
       <p class="muted" id="workshopTabName"></p>
       <nav class="menu-list" aria-label="Zakładka dla Warsztatów">
-        <button type="button" class="menu-btn menu-wide service-start-cta" data-go="workshopServiceStart"><span class="menu-label menu-label-stack"><span>Utwórz usługę</span><span class="menu-sub">Nowy klient albo stary po kodzie MSS / QR</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-btn menu-wide service-start-cta" data-go="workshopServiceStart"><span class="menu-label menu-label-stack"><span>Utwórz usługę</span><span class="menu-sub">Stary, z listy albo nowy klient</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci</span><span class="menu-sub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="menu-btn menu-wide" data-go="workshop"><span class="menu-label menu-label-stack"><span>Mój warsztat</span><span class="menu-sub">Nazwa, NIP, adres, godziny, PIN</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
@@ -400,8 +400,8 @@
   <section id="screen-workshopServiceStart" class="card screen hidden" data-screen="workshopServiceStart">
     <button type="button" class="back-btn" data-back>← Wróć do warsztatu</button>
     <h2 class="screen-title">Utwórz usługę</h2>
-    <p class="muted">Pojazd wjechał na warsztat. Wybierz: nowy klient albo stary
-      klient po kodzie MSS / QR. Usługa w 30 sekund.</p>
+    <p class="muted">Pojazd wjechał na warsztat. Wybierz: stary klient po kodzie
+      MSS / QR, klient z Twojej listy albo nowy klient. Usługa w 30 sekund.</p>
 
     <div id="serviceStartNoWorkshop" class="hidden">
       <p class="muted">Najpierw utwórz warsztat w ekranie „Mój warsztat”,
@@ -412,6 +412,7 @@
     <div id="serviceStartForms">
       <div class="service-start-choice" role="group" aria-label="Nowy czy stary klient">
         <button type="button" id="serviceStartExistingBtn" aria-pressed="true">Stary klient<span>Kod MSS albo QR</span></button>
+        <button type="button" id="serviceStartListBtn" aria-pressed="false">Z listy<span>Twoi klienci</span></button>
         <button type="button" id="serviceStartNewBtn" aria-pressed="false">Nowy klient<span>Utwórz i przyjmij</span></button>
       </div>
 
@@ -433,6 +434,22 @@
           <p class="muted" id="serviceStartNotFoundText"></p>
           <button type="button" id="serviceStartCreateNewBtn" class="small ghost">Utwórz nowego klienta z tym kodem</button>
         </div>
+      </div>
+
+
+      <div id="serviceStartList" class="hidden">
+        <label for="startServiceClientSearch">Szukaj klienta z Twojej listy</label>
+        <input id="startServiceClientSearch" type="search" autocomplete="off"
+          placeholder="Nazwisko, telefon, motocykl albo kod MSS">
+        <label for="startListServiceReceivedDate">Data przyjęcia</label>
+        <input id="startListServiceReceivedDate" type="date">
+        <p class="field-error" id="err-startListServiceReceivedDate"></p>
+        <label for="startListServiceMileageInput">Przebieg przy przyjęciu (km, opcjonalnie)</label>
+        <input id="startListServiceMileageInput" type="number" inputmode="numeric" min="0" placeholder="np. 24500">
+        <p class="field-error" id="err-startListServiceMileageInput"></p>
+        <p class="muted" id="startServiceClientCount"></p>
+        <div id="startServiceClientList" class="menu-list workshop-client-list"></div>
+        <p class="muted">Kliknij klienta, a usługa utworzy się od razu dla niego.</p>
       </div>
 
       <div id="serviceStartNew" class="hidden">
@@ -911,7 +928,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=50"></script>
+<script src="assets/pwa.js?v=51"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -924,9 +941,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=50"></script>
-<script src="assets/code-scanner.js?v=50"></script>
-<script src="assets/qrcode.js?v=50"></script>
+<script src="assets/logic.js?v=51"></script>
+<script src="assets/code-scanner.js?v=51"></script>
+<script src="assets/qrcode.js?v=51"></script>
 <script>
 'use strict';
 
@@ -2919,17 +2936,7 @@ function renderWorkshopClients() {
       'Brak warsztatu. Wróć do „Mój warsztat”, ustaw nazwę i PIN, a baza klientów się otworzy.'));
     return;
   }
-  var query = normalizeSearchText($('workshopClientSearch').value).trim();
-  var queryDigits = query.replace(/\D/g, '');
-  var visible = workshopClients.filter(function (client) {
-    if (!query) return true;
-    var haystack = normalizeSearchText(
-      [client.name, client.phone, client.vehicle_name, client.vehicle_code]
-        .filter(Boolean).join(' '));
-    if (haystack.indexOf(query) !== -1) return true;
-    return queryDigits.length >= 3 &&
-      String(client.phone || '').replace(/\D/g, '').indexOf(queryDigits) !== -1;
-  });
+  var visible = L.searchWorkshopClients(workshopClients, $('workshopClientSearch').value);
   if (!workshopClients.length) {
     list.appendChild(el('p', 'muted',
       'Brak klientów. Dodaj pierwszego przyciskiem poniżej — wystarczy imię i nazwisko.'));
@@ -3392,15 +3399,102 @@ async function insertWorkshopClientRecord(values) {
 /* Start usługi od razu z Zakładki dla Warsztatów (v48): stary klient
    po kodzie MSS/QR albo nowy klient i usługa w jednym flow. */
 function setServiceStartMode(mode, prefillCode) {
-  serviceStartMode = mode === 'new' ? 'new' : 'existing';
+  serviceStartMode = mode === 'new' ? 'new' : (mode === 'list' ? 'list' : 'existing');
   $('serviceStartExistingBtn').setAttribute('aria-pressed',
     serviceStartMode === 'existing' ? 'true' : 'false');
+  $('serviceStartListBtn').setAttribute('aria-pressed',
+    serviceStartMode === 'list' ? 'true' : 'false');
   $('serviceStartNewBtn').setAttribute('aria-pressed',
     serviceStartMode === 'new' ? 'true' : 'false');
   show('serviceStartExisting', serviceStartMode === 'existing');
+  show('serviceStartList', serviceStartMode === 'list');
   show('serviceStartNew', serviceStartMode === 'new');
   if (prefillCode) $('startClientCodeInput').value = prefillCode;
+  if (serviceStartMode === 'list') renderStartServiceClientList();
   setMessage('workshopServiceStartMessage', '');
+}
+
+function renderStartServiceClientList() {
+  var list = $('startServiceClientList');
+  if (!list) return;
+  list.replaceChildren();
+  var visible = L.searchWorkshopClients(workshopClients,
+    $('startServiceClientSearch').value);
+  $('startServiceClientCount').textContent = workshopClients.length
+    ? 'Twoja lista: ' + workshopClients.length + ' klientów' +
+      (visible.length !== workshopClients.length ? ', pasuje: ' + visible.length : '') + '.'
+    : '';
+  if (!workshopClients.length) {
+    list.appendChild(el('p', 'muted',
+      'Twoja lista jest pusta. Dodaj pierwszego klienta jako „Nowy klient”, potem znajdziesz go tutaj.'));
+    return;
+  }
+  if (!visible.length) {
+    list.appendChild(el('p', 'muted',
+      'Nikt z Twojej listy nie pasuje. Sprawdź nazwisko, telefon, motocykl albo kod MSS.'));
+    return;
+  }
+  visible.forEach(function (client) {
+    var item = el('button', 'menu-btn menu-wide workshop-client-row');
+    item.type = 'button';
+    var label = el('span', 'menu-label menu-label-stack');
+    label.appendChild(el('span', null, client.name));
+    var sub = [client.vehicle_name, client.phone, client.vehicle_code]
+      .filter(Boolean).join(' · ');
+    label.appendChild(el('span', 'menu-sub', sub || 'Bez telefonu i kodu pojazdu'));
+    item.appendChild(label);
+    item.appendChild(el('span', 'menu-arrow', '›'));
+    item.addEventListener('click', function () {
+      createListedClientService(client, item);
+    });
+    list.appendChild(item);
+  });
+}
+
+async function createListedClientService(client, button) {
+  clearFieldErrors(['startListServiceReceivedDate', 'startListServiceMileageInput']);
+  setMessage('workshopServiceStartMessage', '');
+  if (!DEMO && !workshopLoaded) await loadWorkshop();
+  if (!myWorkshop) {
+    show('serviceStartNoWorkshop', true);
+    show('serviceStartForms', false);
+    return;
+  }
+  var check = L.validateWorkshopService({
+    vehicleCode: client.vehicle_code || '',
+    receivedDate: $('startListServiceReceivedDate').value,
+    mileage: $('startListServiceMileageInput').value
+  });
+  if (!check.ok) {
+    if (check.errors.receivedDate) {
+      setFieldError('startListServiceReceivedDate', check.errors.receivedDate);
+    }
+    if (check.errors.mileage) {
+      setFieldError('startListServiceMileageInput', check.errors.mileage);
+    }
+    if (check.errors.vehicleCode) {
+      setMessage('workshopServiceStartMessage',
+        'Klient ma błędny kod pojazdu w bazie. Popraw go u klienta albo utwórz usługę po kodzie MSS / QR.', 'error');
+    }
+    return;
+  }
+  var buttons = $('startServiceClientList').querySelectorAll('button');
+  buttons.forEach(function (b) { b.disabled = true; });
+  if (button) button.setAttribute('aria-busy', 'true');
+  try {
+    var service = await insertWorkshopService(client, check.values);
+    $('startListServiceMileageInput').value = '';
+    await openWorkshopService(service);
+    setMessage('workshopServiceMessage',
+      'Usługa utworzona dla klienta „' + client.name +
+      '”. Dodaj zadania, zdjęcia i fakturę poniżej.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('workshopServiceStartMessage',
+      'Nie udało się utworzyć usługi. Spróbuj ponownie.', 'error');
+    buttons.forEach(function (b) { b.disabled = false; });
+    if (button) button.removeAttribute('aria-busy');
+  }
 }
 
 async function prepareWorkshopServiceStart() {
@@ -3409,9 +3503,11 @@ async function prepareWorkshopServiceStart() {
   serviceStartPendingCode = null;
   $('startServiceFound').textContent = '';
   $('startServiceReceivedDate').value = L.todayString();
+  $('startListServiceReceivedDate').value = L.todayString();
   $('startNewServiceReceivedDate').value = L.todayString();
   clearFieldErrors(['startServiceCodeInput', 'startServiceReceivedDate',
-    'startServiceMileageInput', 'startClientNameInput', 'startClientPhoneInput',
+    'startServiceMileageInput', 'startListServiceReceivedDate',
+    'startListServiceMileageInput', 'startClientNameInput', 'startClientPhoneInput',
     'startClientVehicleInput', 'startClientCodeInput',
     'startNewServiceReceivedDate', 'startNewServiceMileageInput']);
   setServiceStartMode(serviceStartMode || 'existing');
@@ -3423,6 +3519,7 @@ async function prepareWorkshopServiceStart() {
     setMessage('workshopServiceStartMessage',
       'Nie udało się pobrać bazy klientów. Sprawdź połączenie i spróbuj ponownie.', 'error');
   }
+  renderStartServiceClientList();
   previewStartServiceClient();
 }
 
@@ -5207,7 +5304,9 @@ function bindEvents() {
   $('workshopEntrySaveBtn').addEventListener('click', saveWorkshopEntry);
   $('createWorkshopServiceBtn').addEventListener('click', createWorkshopService);
   $('serviceStartExistingBtn').addEventListener('click', function () { setServiceStartMode('existing'); });
+  $('serviceStartListBtn').addEventListener('click', function () { setServiceStartMode('list'); });
   $('serviceStartNewBtn').addEventListener('click', function () { setServiceStartMode('new'); });
+  $('startServiceClientSearch').addEventListener('input', renderStartServiceClientList);
   $('scanStartServiceCodeBtn').addEventListener('click', scanStartServiceCode);
   $('createExistingClientServiceBtn').addEventListener('click', createExistingClientService);
   $('createNewClientServiceBtn').addEventListener('click', createNewClientService);
