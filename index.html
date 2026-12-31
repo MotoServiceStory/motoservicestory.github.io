@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=45">
+<link rel="stylesheet" href="assets/app.css?v=46">
 </head>
 <body class="app">
 
@@ -126,6 +126,15 @@
       <button type="button" id="accountPremiumBtn" class="menu-btn menu-wide premium-cta" data-go="premium"><span class="menu-label menu-label-stack"><span id="accountPremiumTitle">Premium · 24,99 zł/rok</span><span class="menu-sub" id="accountPremiumSub">Pojazdy i wpisy bez limitu · PT/OC/AC · PDF</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button id="logoutBtn" class="menu-btn menu-wide danger"><span class="menu-label">Wyloguj się</span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
+      <div class="plan-box reminder-settings">
+        <label class="checkbox-row" for="deadlineRemindersToggle">
+          <input type="checkbox" id="deadlineRemindersToggle">
+          <span>Przypomnienia mailem PT/OC/AC</span>
+        </label>
+        <p class="plan-points">Premium: mail na adres konta 2 miesiące, 1 miesiąc
+          i tydzień przed terminem PT, OC albo AC. Odznacz, aby wyłączyć.</p>
+        <p id="deadlineRemindersMessage" class="message" role="status" aria-live="polite"></p>
+      </div>
   </section>
 
 
@@ -446,7 +455,7 @@
     </div>
     <div class="plan-box">
       <p class="plan-name">Premium · 24,99 zł/rok</p>
-      <p class="plan-points">Pojazdy bez limitu · wpisy bez limitu · PT/OC/AC · PDF · przekazanie pojazdu</p>
+      <p class="plan-points">Pojazdy bez limitu · wpisy bez limitu · PT/OC/AC z przypomnieniami mailem · PDF · przekazanie pojazdu</p>
     </div>
     <p class="muted">Premium to nie tylko funkcje. Pieniądze z subskrypcji idą
       na rozwój aplikacji — docelowo na giełdę motocykli z historią serwisową,
@@ -668,7 +677,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=45"></script>
+<script src="assets/pwa.js?v=46"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -681,9 +690,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=45"></script>
-<script src="assets/code-scanner.js?v=45"></script>
-<script src="assets/qrcode.js?v=45"></script>
+<script src="assets/logic.js?v=46"></script>
+<script src="assets/code-scanner.js?v=46"></script>
+<script src="assets/qrcode.js?v=46"></script>
 <script>
 'use strict';
 
@@ -841,7 +850,7 @@ function daysFromNow(days) {
 }
 
 function demoData() {
-  profile = { plan: 'premium', subscription_expires_at: null };
+  profile = { plan: 'premium', subscription_expires_at: null, deadline_reminders_enabled: true };
   vehicles = [
     {
       id: 'demo-1', name: 'Mój motocykl', model: 'Yamaha MT-07', vehicle_type: 'motorcycle', vin: 'DEMOVIN0000000001',
@@ -1078,7 +1087,7 @@ function enterApp(user) {
 async function loadProfile() {
   if (DEMO) { renderPlan(); return; }
   var result = await db.from('profiles')
-    .select('plan, subscription_expires_at')
+    .select('plan, subscription_expires_at, deadline_reminders_enabled')
     .eq('id', currentUser.id)
     .maybeSingle();
   if (!result.error && result.data) profile = result.data;
@@ -1113,8 +1122,42 @@ function renderPlan() {
   }
   /* Ekran Premium: status na wierzchu, zakup roczny znika,
      gdy Premium już działa (zostaje opcja „na zawsze”). */
+  var remindersToggle = $('deadlineRemindersToggle');
+  if (remindersToggle) {
+    remindersToggle.checked = L.deadlineRemindersEnabled(profile);
+  }
   $('planStatus').classList.toggle('plan-status-active', premium);
   $('buyPremiumBtn').classList.toggle('hidden', premium);
+}
+
+async function saveDeadlineRemindersSetting() {
+  var toggle = $('deadlineRemindersToggle');
+  var enabled = !!toggle.checked;
+  if (DEMO) {
+    profile.deadline_reminders_enabled = enabled;
+    setMessage('deadlineRemindersMessage',
+      enabled ? 'Przypomnienia włączone (demo).' : 'Przypomnienia wyłączone (demo).',
+      'success');
+    return;
+  }
+  toggle.disabled = true;
+  var result = await db.from('profiles')
+    .update({ deadline_reminders_enabled: enabled })
+    .eq('id', currentUser.id);
+  toggle.disabled = false;
+  if (result.error) {
+    toggle.checked = L.deadlineRemindersEnabled(profile);
+    setMessage('deadlineRemindersMessage',
+      'Nie udało się zapisać ustawienia. Spróbuj ponownie.', 'error');
+    return;
+  }
+  if (!profile) profile = {};
+  profile.deadline_reminders_enabled = enabled;
+  setMessage('deadlineRemindersMessage',
+    enabled
+      ? 'Przypomnienia włączone: 2 miesiące, 1 miesiąc i tydzień przed terminem.'
+      : 'Przypomnienia wyłączone. Nie wyślemy kolejnych maili o terminach.',
+    'success');
 }
 
 function handlePaymentReturn() {
@@ -3436,6 +3479,7 @@ function bindEvents() {
   $('showMechanicBtn').addEventListener('click', showMechanicCode);
   $('mechanicCloseBtn').addEventListener('click', hideMechanicCode);
   $('listingGraphicBtn').addEventListener('click', downloadListingGraphic);
+  $('deadlineRemindersToggle').addEventListener('change', saveDeadlineRemindersSetting);
   $('buyPremiumBtn').addEventListener('click', function () { buyPremium('premium_year', $('buyPremiumBtn')); });
   $('buyLifetimeBtn').addEventListener('click', function () { buyPremium('lifetime', $('buyLifetimeBtn')); });
   $('redeemPromoBtn').addEventListener('click', redeemPromo);

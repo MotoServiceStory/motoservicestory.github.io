@@ -30,6 +30,7 @@ const FUNCTIONS = [
   'create-sticker-checkout',
   'public-history-by-code',
   'install-stats',
+  'deadline-reminders',
 ];
 
 // Helpery bez importu createClient (dodajemy go raz na górze pliku)

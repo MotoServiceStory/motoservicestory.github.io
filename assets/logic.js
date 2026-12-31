@@ -317,6 +317,40 @@
     return { state: 'ok', daysLeft: daysLeft, label: 'Ważne do ' + formatDate(target) };
   }
 
+  /*
+   * Okno przypomnienia mailem PT/OC/AC względem dziś:
+   * '2m' = [termin-2 mies., termin-1 mies.),
+   * '1m' = [termin-1 mies., termin-7 dni),
+   * '7d' = [termin-7 dni, termin), null poza oknami / po terminie.
+   * Ta sama reguła działa w bazie (migracja 0015); tutaj służy
+   * opisowi ustawienia i testom.
+   */
+  function addMonthsClamped(dateStr, months) {
+    var parts = dateStr.split('-').map(Number);
+    var y = parts[0], m = parts[1] - 1 + months, d = parts[2];
+    var first = new Date(Date.UTC(y, m, 1));
+    var lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    var dt = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, lastDay)));
+    return dt.toISOString().slice(0, 10);
+  }
+
+  function deadlineReminderLead(dateValue, now) {
+    if (!dateValue || !isValidDateString(String(dateValue).slice(0, 10))) return null;
+    var target = String(dateValue).slice(0, 10);
+    var today = todayString(now);
+    if (today >= target) return null;
+    var weekBefore = new Date(Date.parse(target + 'T00:00:00Z') - 7 * 864e5)
+      .toISOString().slice(0, 10);
+    if (today >= weekBefore) return '7d';
+    if (today >= addMonthsClamped(target, -1)) return '1m';
+    if (today >= addMonthsClamped(target, -2)) return '2m';
+    return null;
+  }
+
+  function deadlineRemindersEnabled(profile) {
+    return !profile || profile.deadline_reminders_enabled !== false;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Etykiety                                                            */
   /* ------------------------------------------------------------------ */
@@ -999,6 +1033,8 @@
     formatDateTime: formatDateTime,
     formatMileage: formatMileage,
     deadlineState: deadlineState,
+    deadlineReminderLead: deadlineReminderLead,
+    deadlineRemindersEnabled: deadlineRemindersEnabled,
     statusLabel: statusLabel,
     authorLabel: authorLabel,
     typeLabel: typeLabel,

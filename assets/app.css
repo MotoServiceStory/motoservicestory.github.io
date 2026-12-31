@@ -3697,3 +3697,13 @@ body.app .workshop-benefits span {
 body.app #screen-workshopTab .menu-list { margin-top: calc(3.2 * var(--u)); }
 body.app #workshopTabLocked .primary,
 body.app #workshopTabError .primary { margin-top: calc(2.4 * var(--u)); }
+
+/* Przypomnienia mailem PT/OC/AC: ustawienie w koncie (v46). */
+body.app .reminder-settings { text-align: left; margin-top: calc(2.4 * var(--u)); }
+body.app .reminder-settings .checkbox-row {
+  margin: 0 0 calc(1.2 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  font-weight: 650;
+  color: #e8d5a8;
+}
+body.app .reminder-settings .message { margin: calc(1 * var(--u)) 0 0; }

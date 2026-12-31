@@ -805,3 +805,28 @@ test('validateTaxId: format i suma kontrolna NIP', () => {
   assert.equal(L.validateTaxId('abcdefghij').ok, false);
   assert.equal(L.formatTaxId('1234567883'), '123-456-78-83');
 });
+
+
+test('deadlineReminderLead: okna 2 mies., 1 mies. i tydzień przed terminem', () => {
+  const at = (iso) => new Date(iso + 'T12:00:00');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-10-30')), null);
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-10-31')), '2m');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-11-29')), '2m');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-11-30')), '1m');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-12-23')), '1m');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-12-24')), '7d');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-12-30')), '7d');
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2026-12-31')), null);
+  assert.equal(L.deadlineReminderLead('2026-12-31', at('2027-01-05')), null);
+  assert.equal(L.deadlineReminderLead(null, at('2026-12-24')), null);
+  // Koniec miesiąca: termin 31.03, miesiąc wcześniej to 28.02.
+  assert.equal(L.deadlineReminderLead('2027-03-31', at('2027-02-27')), '2m');
+  assert.equal(L.deadlineReminderLead('2027-03-31', at('2027-02-28')), '1m');
+});
+
+test('deadlineRemindersEnabled: domyślnie włączone, wyłączenie w koncie', () => {
+  assert.equal(L.deadlineRemindersEnabled(null), true);
+  assert.equal(L.deadlineRemindersEnabled({}), true);
+  assert.equal(L.deadlineRemindersEnabled({ deadline_reminders_enabled: true }), true);
+  assert.equal(L.deadlineRemindersEnabled({ deadline_reminders_enabled: false }), false);
+});
