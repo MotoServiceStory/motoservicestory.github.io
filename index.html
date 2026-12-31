@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=41">
+<link rel="stylesheet" href="assets/app.css?v=42">
 </head>
 <body class="app">
 
@@ -344,8 +344,8 @@
 
   <section id="screen-workshopAppointmentAdd" class="card screen hidden" data-screen="workshopAppointmentAdd">
     <button type="button" class="back-btn" data-back>← Wróć do kalendarza</button>
-    <h2 class="screen-title">Dodaj wizytę</h2>
-    <p class="muted">Wizyta w 30 sekund. Wybierz klienta z bazy albo wpisz samo imię.</p>
+    <h2 class="screen-title" id="appointmentFormTitle">Dodaj wizytę</h2>
+    <p class="muted" id="appointmentFormIntro">Wizyta w 30 sekund. Wybierz klienta z bazy albo wpisz samo imię.</p>
     <label for="appointmentClientSelect">Klient z bazy (opcjonalnie)</label>
     <select id="appointmentClientSelect"></select>
     <p class="field-error" id="err-appointmentClientSelect"></p>
@@ -379,7 +379,14 @@
     <textarea id="appointmentNote" maxlength="1000" placeholder="np. klient przywiezie własne opony"></textarea>
     <p class="field-error" id="err-appointmentNote"></p>
 
+    <div id="appointmentStatusFields" class="hidden">
+      <label for="appointmentStatus">Status wizyty</label>
+      <select id="appointmentStatus"></select>
+      <p class="field-error" id="err-appointmentStatus"></p>
+    </div>
+
     <button id="addAppointmentSaveBtn" class="primary">Zapisz wizytę</button>
+    <button type="button" id="deleteAppointmentBtn" class="small ghost danger hidden">Usuń wizytę</button>
     <p id="addAppointmentMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
@@ -615,7 +622,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=41"></script>
+<script src="assets/pwa.js?v=42"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -628,9 +635,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=41"></script>
-<script src="assets/code-scanner.js?v=41"></script>
-<script src="assets/qrcode.js?v=41"></script>
+<script src="assets/logic.js?v=42"></script>
+<script src="assets/code-scanner.js?v=42"></script>
+<script src="assets/qrcode.js?v=42"></script>
 <script>
 'use strict';
 
@@ -657,6 +664,7 @@ var workshopHoursDirty = false;
 var workshopClients = [];
 var currentWorkshopClient = null;
 var workshopAppointments = [];
+var editingAppointment = null;
 
 /* Jeden ekran = jedno zadanie: aktywna jest dokładnie jedna sekcja
    [data-screen], reszta ukryta. Menu otwiera zadanie, „Wróć” cofa. */
@@ -2775,7 +2783,7 @@ function renderWorkshopCalendar() {
   list.replaceChildren();
   $('workshopCalendarCount').textContent = myWorkshop
     ? 'Warsztat „' + myWorkshop.name + '” · dziś i najbliższe 7 dni. ' +
-      'Status wizyty zmieniasz jednym tapnięciem.'
+      'Kliknij wizytę, aby ją edytować. Status zmieniasz jednym tapnięciem.'
     : 'Najpierw utwórz warsztat w ekranie „Mój warsztat”, potem dodasz wizyty.';
   if (!myWorkshop) {
     list.appendChild(el('p', 'muted',
@@ -2823,8 +2831,15 @@ function appointmentRow(appt) {
   head.appendChild(main);
   head.appendChild(el('span', 'badge appointment-badge badge-' + appt.status,
     L.appointmentStatusLabel(appt.status)));
+  head.title = 'Kliknij, aby edytować wizytę';
+  head.addEventListener('click', function () { openAppointmentEdit(appt); });
   row.appendChild(head);
-  if (appt.note) row.appendChild(el('p', 'appointment-note', appt.note));
+  if (appt.note) {
+    var note = el('p', 'appointment-note', appt.note);
+    note.title = 'Kliknij, aby edytować wizytę';
+    note.addEventListener('click', function () { openAppointmentEdit(appt); });
+    row.appendChild(note);
+  }
 
   var actions = el('div', 'appointment-actions');
   L.APPOINTMENT_STATUSES.forEach(function (status) {
@@ -2838,6 +2853,11 @@ function appointmentRow(appt) {
     actions.appendChild(btn);
   });
   row.appendChild(actions);
+
+  var editBtn = el('button', 'small ghost appointment-edit-btn', 'Edytuj wizytę');
+  editBtn.type = 'button';
+  editBtn.addEventListener('click', function () { openAppointmentEdit(appt); });
+  row.appendChild(editBtn);
 
   if (appt.client_email &&
       (appt.status === 'scheduled' || appt.status === 'confirmed')) {
@@ -2903,7 +2923,11 @@ async function sendAppointmentReminder(appt) {
     ' — wyślij ją ze swojej poczty.', 'success');
 }
 
-function prepareAppointmentAdd() {
+/* Formularz wizyty działa w dwóch trybach: dodawanie nowej
+   i edycja istniejącej (kliknięcie wizyty w kalendarzu).
+   Edycja pokazuje dodatkowo status i przycisk usunięcia. */
+function prepareAppointmentAdd(appt) {
+  editingAppointment = appt || null;
   var clientSelect = $('appointmentClientSelect');
   clientSelect.replaceChildren();
   var manual = document.createElement('option');
@@ -2926,21 +2950,73 @@ function prepareAppointmentAdd() {
       timeSelect.appendChild(option);
     });
   }
-  $('appointmentClientName').value = '';
-  $('appointmentClientEmail').value = '';
-  $('appointmentDate').value = L.todayString();
-  $('appointmentTime').value = '9:00';
-  $('appointmentNote').value = '';
+  var statusSelect = $('appointmentStatus');
+  if (!statusSelect.options.length) {
+    L.APPOINTMENT_STATUSES.forEach(function (status) {
+      var option = document.createElement('option');
+      option.value = status.value;
+      option.textContent = status.label;
+      statusSelect.appendChild(option);
+    });
+  }
+  if (appt) {
+    $('appointmentFormTitle').textContent = 'Edytuj wizytę';
+    $('appointmentFormIntro').textContent =
+      'Zmień dane wizyty i zapisz. Status możesz też zmienić ' +
+      'jednym tapnięciem w kalendarzu.';
+    clientSelect.value = appt.client_id || '';
+    if (clientSelect.value !== (appt.client_id || '')) clientSelect.value = '';
+    $('appointmentClientName').value = appt.client_name || '';
+    $('appointmentClientEmail').value = appt.client_email || '';
+    $('appointmentDate').value = appt.appointment_date || L.todayString();
+    var time = L.normalizeAppointmentTime(appt.start_time) || '9:00';
+    if (!Array.prototype.some.call(timeSelect.options, function (o) {
+      return o.value === time;
+    })) {
+      var extra = document.createElement('option');
+      extra.value = time;
+      extra.textContent = time;
+      timeSelect.appendChild(extra);
+    }
+    timeSelect.value = time;
+    $('appointmentServiceType').value = appt.service_type || '';
+    $('appointmentNote').value = appt.note || '';
+    statusSelect.value = L.isAppointmentStatus(appt.status)
+      ? appt.status : 'scheduled';
+    show('appointmentStatusFields', true);
+    show('deleteAppointmentBtn', true);
+    $('addAppointmentSaveBtn').textContent = 'Zapisz zmiany';
+  } else {
+    $('appointmentFormTitle').textContent = 'Dodaj wizytę';
+    $('appointmentFormIntro').textContent =
+      'Wizyta w 30 sekund. Wybierz klienta z bazy albo wpisz samo imię.';
+    clientSelect.value = '';
+    $('appointmentClientName').value = '';
+    $('appointmentClientEmail').value = '';
+    $('appointmentDate').value = L.todayString();
+    timeSelect.value = '9:00';
+    $('appointmentServiceType').selectedIndex = 0;
+    $('appointmentNote').value = '';
+    statusSelect.value = 'scheduled';
+    show('appointmentStatusFields', false);
+    show('deleteAppointmentBtn', false);
+    $('addAppointmentSaveBtn').textContent = 'Zapisz wizytę';
+  }
   clearFieldErrors(['appointmentClientSelect', 'appointmentClientName',
     'appointmentClientEmail', 'appointmentDate', 'appointmentTime',
-    'appointmentServiceType', 'appointmentNote']);
+    'appointmentServiceType', 'appointmentNote', 'appointmentStatus']);
   setMessage('addAppointmentMessage', '');
+}
+
+function openAppointmentEdit(appt) {
+  prepareAppointmentAdd(appt);
+  showScreen('workshopAppointmentAdd');
 }
 
 async function addAppointment() {
   clearFieldErrors(['appointmentClientSelect', 'appointmentClientName',
     'appointmentClientEmail', 'appointmentDate', 'appointmentTime',
-    'appointmentServiceType', 'appointmentNote']);
+    'appointmentServiceType', 'appointmentNote', 'appointmentStatus']);
   setMessage('addAppointmentMessage', '');
   if (!DEMO && !workshopLoaded) await loadWorkshop();
   if (!myWorkshop) {
@@ -2956,6 +3032,11 @@ async function addAppointment() {
     serviceType: $('appointmentServiceType').value,
     note: $('appointmentNote').value
   });
+  var status = editingAppointment ? $('appointmentStatus').value : 'scheduled';
+  if (editingAppointment && !L.isAppointmentStatus(status)) {
+    check.ok = false;
+    check.errors.status = 'Wybierz status wizyty.';
+  }
   if (!check.ok) {
     if (check.errors.clientName) {
       setFieldError('appointmentClientName', check.errors.clientName);
@@ -2969,11 +3050,53 @@ async function addAppointment() {
       setFieldError('appointmentServiceType', check.errors.serviceType);
     }
     if (check.errors.note) setFieldError('appointmentNote', check.errors.note);
+    if (check.errors.status) {
+      setFieldError('appointmentStatus', check.errors.status);
+    }
     return;
   }
   var clientId = $('appointmentClientSelect').value || null;
   busy($('addAppointmentSaveBtn'), true, 'Zapisywanie…');
   try {
+    if (editingAppointment) {
+      var appt = editingAppointment;
+      /* Zmiana terminu albo adresu kasuje znacznik przypomnienia,
+         żeby przycisk przypomnienia pokazał się od nowa. */
+      var reminderReset =
+        appt.client_email !== check.values.clientEmail ||
+        appt.appointment_date !== check.values.date ||
+        L.normalizeAppointmentTime(appt.start_time) !== check.values.time;
+      var changes = {
+        client_id: clientId,
+        client_name: check.values.clientName,
+        client_email: check.values.clientEmail,
+        appointment_date: check.values.date,
+        start_time: check.values.time,
+        service_type: check.values.serviceType,
+        note: check.values.note,
+        status: status
+      };
+      if (reminderReset) changes.reminder_sent_at = null;
+      if (!DEMO) {
+        var updateResult = await db.from('workshop_appointments')
+          .update(changes).eq('id', appt.id)
+          .eq('workshop_id', myWorkshop.id);
+        if (updateResult.error) throw updateResult.error;
+      }
+      Object.assign(appt, changes);
+      editingAppointment = null;
+      goBack();
+      renderWorkshopCalendar();
+      var today = L.todayString();
+      var outside = appt.appointment_date < today ||
+        appt.appointment_date > addDaysString(today, 7);
+      setMessage('workshopCalendarMessage',
+        'Wizyta zaktualizowana: ' + appt.client_name + ', ' +
+        L.formatDate(appt.appointment_date) + ' o ' + appt.start_time +
+        ' — ' + L.typeLabel(appt.service_type) +
+        (outside ? ' (poza widokiem dziś + 7 dni)' : '') + '.', 'success');
+      return;
+    }
     var saved = {
       workshop_id: myWorkshop.id,
       client_id: clientId,
@@ -3005,9 +3128,42 @@ async function addAppointment() {
   } catch (e) {
     console.error(e);
     setMessage('addAppointmentMessage',
-      'Nie udało się zapisać wizyty. Spróbuj ponownie.', 'error');
+      editingAppointment
+        ? 'Nie udało się zapisać zmian. Spróbuj ponownie.'
+        : 'Nie udało się zapisać wizyty. Spróbuj ponownie.', 'error');
   } finally {
     busy($('addAppointmentSaveBtn'), false);
+  }
+}
+
+async function deleteAppointment() {
+  var appt = editingAppointment;
+  if (!appt) return;
+  if (!window.confirm('Usunąć wizytę: ' + appt.client_name + ', ' +
+      L.formatDate(appt.appointment_date) + ' o ' +
+      (L.normalizeAppointmentTime(appt.start_time) || appt.start_time) +
+      '? Tej operacji nie da się cofnąć.')) return;
+  busy($('deleteAppointmentBtn'), true, 'Usuwanie…');
+  try {
+    if (!DEMO) {
+      var result = await db.from('workshop_appointments')
+        .delete().eq('id', appt.id).eq('workshop_id', myWorkshop.id);
+      if (result.error) throw result.error;
+    }
+    workshopAppointments = workshopAppointments.filter(function (a) {
+      return a.id !== appt.id;
+    });
+    editingAppointment = null;
+    goBack();
+    renderWorkshopCalendar();
+    setMessage('workshopCalendarMessage',
+      'Wizyta usunięta: ' + appt.client_name + '.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('addAppointmentMessage',
+      'Nie udało się usunąć wizyty. Spróbuj ponownie.', 'error');
+  } finally {
+    busy($('deleteAppointmentBtn'), false);
   }
 }
 
@@ -3108,6 +3264,7 @@ function bindEvents() {
   $('workshopEntrySaveBtn').addEventListener('click', saveWorkshopEntry);
   $('workshopClientSearch').addEventListener('input', renderWorkshopClients);
   $('addAppointmentSaveBtn').addEventListener('click', addAppointment);
+  $('deleteAppointmentBtn').addEventListener('click', deleteAppointment);
   $('appointmentClientSelect').addEventListener('change', function () {
     var client = workshopClients.filter(function (c) {
       return c.id === $('appointmentClientSelect').value;
