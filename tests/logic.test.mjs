@@ -928,3 +928,21 @@ test('photoResizePlan: zdjęcie z aparatu zmniejszane do 1920 px', () => {
   assert.equal(L.photoResizePlan(0, 900), null);
   assert.equal(L.SERVICE_PHOTO_MAX_EDGE, 1920);
 });
+
+test('validateServiceNote: wiele notatek, tytuł opcjonalny', () => {
+  const ok = L.validateServiceNote({ title: ' Łańcuch ', body: ' Do kontroli po 500 km. ' });
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.values, { title: 'Łańcuch', body: 'Do kontroli po 500 km.' });
+  assert.equal(L.validateServiceNote({ body: 'Sama treść' }).values.title, null);
+  assert.equal(L.validateServiceNote({ title: 'x', body: '' }).ok, false);
+  assert.equal(L.validateServiceNote({ body: 'x'.repeat(4001) }).ok, false);
+});
+test('serviceTileSummary: liczniki kafli usługi', () => {
+  const summary = L.serviceTileSummary(
+    [{ done: true }, { done: false }], [{}, {}], [{}], [{}, {}, {}]);
+  assert.equal(summary.tasks, '1/2 zrobione');
+  assert.equal(summary.notes, '2 notatek');
+  assert.equal(summary.photos, '1 zdjęć');
+  assert.equal(summary.documents, '3 dokumentów');
+  assert.equal(L.serviceTileSummary([], [], [], []).tasks, 'Brak zadań');
+});

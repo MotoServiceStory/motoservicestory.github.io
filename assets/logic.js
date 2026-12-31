@@ -853,6 +853,34 @@
              values: { category: category, title: title } };
   }
 
+  /* Osobna notatka mechanika: kafel w Notatkach, zdjęcia tylko do
+     tej notatki. Tytuł opcjonalny, treść obowiązkowa. */
+  function validateServiceNote(input) {
+    var data = input || {};
+    var title = typeof data.title === 'string' ? data.title.trim() : '';
+    var body = typeof data.body === 'string' ? data.body.trim() : '';
+    var errors = {};
+    if (title.length > 120) errors.title = 'Tytuł notatki może mieć najwyżej 120 znaków.';
+    if (!body) errors.body = 'Wpisz treść notatki.';
+    else if (body.length > 4000) errors.body = 'Notatka może mieć najwyżej 4000 znaków.';
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: { title: title || null, body: body }
+    };
+  }
+
+  function serviceTileSummary(tasks, notes, photos, documents) {
+    var taskList = tasks || [];
+    var done = taskList.filter(function (t) { return t && t.done; }).length;
+    return {
+      tasks: taskList.length ? done + '/' + taskList.length + ' zrobione' : 'Brak zadań',
+      notes: (notes || []).length ? String((notes || []).length) + ' notatek' : 'Brak notatek',
+      photos: (photos || []).length ? String((photos || []).length) + ' zdjęć' : 'Galeria przed i po',
+      documents: (documents || []).length ? String((documents || []).length) + ' dokumentów' : 'Zdjęcie albo plik'
+    };
+  }
+
   /* Pozycje własnego dokumentu: jedna linia = „nazwa | kwota”.
      Kwota opcjonalna (sama nazwa też przechodzi), przecinek dozwolony. */
   function parseInvoiceItems(text) {
@@ -1265,6 +1293,8 @@
     isWorkshopServiceStatus: isWorkshopServiceStatus,
     validateWorkshopService: validateWorkshopService,
     validateServiceTask: validateServiceTask,
+    validateServiceNote: validateServiceNote,
+    serviceTileSummary: serviceTileSummary,
     parseInvoiceItems: parseInvoiceItems,
     formatMoney: formatMoney,
     buildServiceCloseNote: buildServiceCloseNote,

@@ -3866,3 +3866,111 @@ body.app #screen-workshopService label {
 body.app #screen-workshopService textarea { min-height: calc(13 * var(--u)); }
 body.app .service-close-section .primary { margin-top: calc(2 * var(--u)); }
 body.app #deleteWorkshopServiceBtn { margin-top: calc(2 * var(--u)); }
+
+/* ===== v50 2026-12-31: porządek w ekranie usługi warsztatu =====
+   Główna usługa to tylko spokojne kafle. Zadania, notatki, zdjęcia,
+   faktury/rachunki, rachunek, naklejka i zamknięcie mają osobne
+   ekrany. Notatki w kaflach, każda ze swoimi zdjęciami. */
+body.app .service-tile-menu {
+  gap: calc(1.6 * var(--u));
+  margin-top: calc(2.4 * var(--u));
+}
+body.app .service-tile-menu button.menu-btn {
+  min-height: calc(13 * var(--u));
+  text-align: left;
+}
+body.app #screen-workshopServiceTasks label,
+body.app #screen-workshopServiceNote label,
+body.app #screen-workshopServiceReceipt label,
+body.app #screen-workshopServiceClose label {
+  margin: calc(1.9 * var(--u)) 0 calc(1 * var(--u));
+}
+body.app #screen-workshopServiceNote textarea,
+body.app #screen-workshopServiceReceipt textarea {
+  min-height: calc(15 * var(--u));
+}
+body.app #addServiceNoteBtn { margin-top: calc(2 * var(--u)); }
+body.app .service-note-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(2 * var(--u));
+  margin-top: calc(2.4 * var(--u));
+  text-align: left;
+}
+body.app .service-note-grid > .muted { grid-column: 1 / -1; }
+body.app button.service-note-tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: calc(28 * var(--u));
+  padding: calc(2.2 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.30);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(216, 179, 106, 0.045);
+  color: #e9e2d0;
+  text-align: left;
+  overflow: hidden;
+}
+body.app .service-note-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  margin-bottom: calc(1.6 * var(--u));
+  border-radius: calc(1.6 * var(--u));
+}
+body.app .service-note-tile-title {
+  display: block;
+  font-size: calc(3.5 * var(--u));
+  font-weight: 720;
+  color: #e8d5a8;
+  overflow-wrap: anywhere;
+}
+body.app .service-note-tile-body {
+  display: -webkit-box;
+  margin-top: calc(0.8 * var(--u));
+  font-size: calc(3.1 * var(--u));
+  line-height: 1.35;
+  color: #d8cfb8;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+body.app .service-note-tile-meta {
+  display: block;
+  margin-top: calc(1.2 * var(--u));
+  font-size: calc(2.8 * var(--u));
+  color: #a79e8c;
+}
+body.app #screen-workshopServiceNote .client-history-title {
+  margin-top: calc(3.2 * var(--u));
+}
+body.app #deleteServiceNoteBtn { margin-top: calc(2.4 * var(--u)); }
+body.app .service-document-list { margin-top: calc(2 * var(--u)); text-align: left; }
+body.app .service-document-row {
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--u));
+  padding: calc(2 * var(--u)) 0;
+  border-bottom: 1px solid rgba(216, 179, 106, 0.16);
+  font-size: calc(3.3 * var(--u));
+  color: #e9e2d0;
+}
+body.app .service-document-main { flex: 1; min-width: 0; }
+body.app .service-document-title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+body.app .service-document-sub {
+  display: block;
+  font-size: calc(2.8 * var(--u));
+  color: #a79e8c;
+}
+body.app .service-document-row .small { flex: 0 0 auto; width: auto; }
+body.app #screen-workshopServicePhotos .checkbox-row {
+  font-size: calc(3.2 * var(--u));
+  color: #cfc4ab;
+  margin: calc(2.4 * var(--u)) 0;
+}
+body.app #screen-workshopServiceClose .primary { margin-top: calc(2 * var(--u)); }

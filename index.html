@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=49">
+<link rel="stylesheet" href="assets/app.css?v=50">
 </head>
 <body class="app">
 
@@ -485,92 +485,141 @@
     <p class="muted" id="workshopServiceMeta"></p>
     <div id="workshopServiceStatus" class="appointment-actions"></div>
     <p id="workshopServiceMessage" class="message" role="status" aria-live="polite"></p>
+    <nav class="menu-list service-tile-menu" aria-label="Usługa warsztatu">
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceTasks"><span class="menu-label menu-label-stack"><span>Lista zadań</span><span class="menu-sub" id="serviceTasksTileSub">Brak zadań</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceNotes"><span class="menu-label menu-label-stack"><span>Notatki</span><span class="menu-sub" id="serviceNotesTileSub">Brak notatek</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServicePhotos"><span class="menu-label menu-label-stack"><span>Zdjęcia</span><span class="menu-sub" id="servicePhotosTileSub">Galeria przed i po</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceDocuments"><span class="menu-label menu-label-stack"><span>Faktury i rachunki</span><span class="menu-sub" id="serviceDocumentsTileSub">Zdjęcie albo plik</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceReceipt"><span class="menu-label menu-label-stack"><span>Utwórz rachunek</span><span class="menu-sub">Własny dokument, kwota opcjonalna</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceSticker"><span class="menu-label menu-label-stack"><span>Naklejka</span><span class="menu-sub">Wydrukuj naklejkę dla klienta</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="menu-btn menu-wide" data-go="workshopServiceClose"><span class="menu-label menu-label-stack"><span>Zamknij usługę</span><span class="menu-sub">Wpis do historii pojazdu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+    </nav>
+  </section>
 
-    <details class="service-details">
-      <summary>Dane usługi</summary>
-      <label for="serviceDetailCode">Kod pojazdu (opcjonalnie)</label>
-      <input id="serviceDetailCode" type="text" maxlength="12" autocomplete="off"
-        autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
-      <label for="serviceDetailDate">Data przyjęcia</label>
-      <input id="serviceDetailDate" type="date">
-      <label for="serviceDetailMileage">Przebieg (km, opcjonalnie)</label>
-      <input id="serviceDetailMileage" type="number" inputmode="numeric" min="0">
-      <button type="button" id="saveServiceDetailsBtn" class="small ghost">Zapisz dane usługi</button>
-    </details>
+  <section id="screen-workshopServiceTasks" class="card screen hidden" data-screen="workshopServiceTasks">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Lista zadań</h2>
+    <p class="muted" id="serviceTasksMeta"></p>
+    <div id="workshopServiceTasks"></div>
+    <label for="serviceTaskCategory">Kategoria zadania</label>
+    <select id="serviceTaskCategory"></select>
+    <label for="serviceTaskTitle">Zadanie</label>
+    <input id="serviceTaskTitle" type="text" maxlength="160" placeholder="np. Wymiana oleju i filtra">
+    <button type="button" id="addServiceTaskBtn" class="primary">Dodaj zadanie</button>
+    <p id="serviceTasksMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section">
-      <h3 class="client-history-title">Zadania</h3>
-      <div id="workshopServiceTasks"></div>
-      <label for="serviceTaskCategory">Kategoria zadania</label>
-      <select id="serviceTaskCategory"></select>
-      <label for="serviceTaskTitle">Zadanie</label>
-      <input id="serviceTaskTitle" type="text" maxlength="160" placeholder="np. Wymiana oleju i filtra">
-      <button type="button" id="addServiceTaskBtn" class="small ghost">Dodaj zadanie</button>
-    </section>
+  <section id="screen-workshopServiceNotes" class="card screen hidden" data-screen="workshopServiceNotes">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Notatki</h2>
+    <p class="muted">Tylko dla warsztatu. Każda notatka osobno, ze swoimi zdjęciami. Nie trafiają do historii pojazdu.</p>
+    <button type="button" id="addServiceNoteBtn" class="primary">Dodaj notatkę</button>
+    <div id="workshopServiceNotes" class="service-note-grid"></div>
+    <p id="serviceNotesMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section">
-      <h3 class="client-history-title">Notatki</h3>
-      <p class="muted">Tylko dla warsztatu. Nie trafiają do historii pojazdu.</p>
-      <textarea id="serviceInternalNotes" maxlength="4000" placeholder="Co widać, co sprawdzić, co na później…"></textarea>
-      <button type="button" id="saveServiceNotesBtn" class="small ghost">Zapisz notatki</button>
-    </section>
+  <section id="screen-workshopServiceNote" class="card screen hidden" data-screen="workshopServiceNote">
+    <button type="button" class="back-btn" data-back>← Wróć do notatek</button>
+    <h2 class="screen-title" id="serviceNoteTitleHeading">Notatka</h2>
+    <label for="serviceNoteTitle">Tytuł (opcjonalnie)</label>
+    <input id="serviceNoteTitle" type="text" maxlength="120" placeholder="np. Łańcuch, hamulce, do sprawdzenia">
+    <label for="serviceNoteBody">Treść notatki</label>
+    <textarea id="serviceNoteBody" maxlength="4000" placeholder="Co widać, co sprawdzić, co na później…"></textarea>
+    <button type="button" id="saveServiceNoteBtn" class="primary">Zapisz notatkę</button>
+    <h3 class="client-history-title">Zdjęcia do tej notatki</h3>
+    <div id="workshopServiceNotePhotos"></div>
+    <div class="service-photo-actions">
+      <button type="button" class="small ghost" id="notePhotoCameraBtn">Zrób zdjęcie</button>
+      <button type="button" class="small ghost" id="notePhotoLibraryBtn">Wybierz z biblioteki</button>
+    </div>
+    <input id="serviceNotePhotoCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie do notatki aparatem">
+    <input id="serviceNotePhotoLibrary" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie do notatki z biblioteki">
+    <p class="muted">Zdjęcie należy tylko do tej notatki. Duże zdjęcie aplikacja sama zmniejszy przed wgraniem.</p>
+    <button type="button" id="deleteServiceNoteBtn" class="small ghost danger">Usuń notatkę</button>
+    <p id="serviceNoteMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section">
-      <h3 class="client-history-title">Zdjęcia</h3>
-      <div id="workshopServicePhotos"></div>
-      <div class="service-photo-add">
-        <p class="service-photo-kind">Przed</p>
-        <div class="service-photo-actions">
-          <button type="button" class="small ghost" data-photo-button="before-camera">Zrób zdjęcie</button>
-          <button type="button" class="small ghost" data-photo-button="before-library">Wybierz z biblioteki</button>
-        </div>
-        <input id="servicePhotoBeforeCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie przed usługą aparatem">
-        <input id="servicePhotoBefore" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie przed usługą z biblioteki">
+  <section id="screen-workshopServicePhotos" class="card screen hidden" data-screen="workshopServicePhotos">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Zdjęcia</h2>
+    <div id="workshopServicePhotos"></div>
+    <div class="service-photo-add">
+      <p class="service-photo-kind">Przed</p>
+      <div class="service-photo-actions">
+        <button type="button" class="small ghost" data-photo-button="before-camera">Zrób zdjęcie</button>
+        <button type="button" class="small ghost" data-photo-button="before-library">Wybierz z biblioteki</button>
       </div>
-      <div class="service-photo-add">
-        <p class="service-photo-kind">Po</p>
-        <div class="service-photo-actions">
-          <button type="button" class="small ghost" data-photo-button="after-camera">Zrób zdjęcie</button>
-          <button type="button" class="small ghost" data-photo-button="after-library">Wybierz z biblioteki</button>
-        </div>
-        <input id="servicePhotoAfterCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie po usłudze aparatem">
-        <input id="servicePhotoAfter" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie po usłudze z biblioteki">
+      <input id="servicePhotoBeforeCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie przed usługą aparatem">
+      <input id="servicePhotoBefore" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie przed usługą z biblioteki">
+    </div>
+    <div class="service-photo-add">
+      <p class="service-photo-kind">Po</p>
+      <div class="service-photo-actions">
+        <button type="button" class="small ghost" data-photo-button="after-camera">Zrób zdjęcie</button>
+        <button type="button" class="small ghost" data-photo-button="after-library">Wybierz z biblioteki</button>
       </div>
-      <p class="muted">Aparat otwiera się od razu na telefonie. Duże zdjęcie aplikacja sama zmniejszy przed wgraniem (limit 5 MB). Jeśli aparat jest niedostępny, telefon pokaże wybór pliku — wtedy wybierz zdjęcie z biblioteki.</p>
-      <label class="checkbox-row"><input id="serviceSharePhotos" type="checkbox">
-        <span>Po zamknięciu usługi klient widzi zdjęcia pod kodem pojazdu</span></label>
-    </section>
+      <input id="servicePhotoAfterCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie po usłudze aparatem">
+      <input id="servicePhotoAfter" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie po usłudze z biblioteki">
+    </div>
+    <label class="checkbox-row"><input id="serviceSharePhotos" type="checkbox">
+      <span>Po zamknięciu usługi klient widzi zdjęcia pod kodem pojazdu</span></label>
+    <p id="servicePhotosMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section">
-      <h3 class="client-history-title">Faktura/rachunek</h3>
-      <p class="muted">Opcjonalnie. Bez faktury usługa też działa, kwota nie jest wymagana.</p>
-      <p class="muted" id="serviceInvoiceCurrent"></p>
-      <button type="button" id="attachServiceInvoiceBtn" class="small ghost">Podepnij fakturę lub rachunek</button>
-      <p class="muted">PDF/JPG/PNG/WebP, max 5 MB.</p>
-      <input id="serviceInvoiceFile" class="hidden-file-input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" aria-label="Podepnij fakturę lub rachunek">
-      <button type="button" id="viewServiceInvoiceBtn" class="small ghost hidden">Zobacz podpięty dokument</button>
-      <label for="serviceInvoiceNumber">Albo wystaw własny dokument — numer (opcjonalnie)</label>
-      <input id="serviceInvoiceNumber" type="text" maxlength="80" placeholder="np. FV 12/2026">
-      <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa | kwota</label>
-      <textarea id="serviceInvoiceItems" placeholder="Olej i filtr | 250&#10;Robocizna | 300"></textarea>
-      <p class="muted" id="serviceInvoiceTotal"></p>
-      <button type="button" id="saveServiceInvoiceBtn" class="small ghost">Zapisz własny dokument</button>
-      <button type="button" id="downloadServiceInvoiceBtn" class="small ghost">Pobierz własny dokument</button>
-    </section>
+  <section id="screen-workshopServiceDocuments" class="card screen hidden" data-screen="workshopServiceDocuments">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Faktury i rachunki</h2>
+    <p class="muted">Zdjęcie aparatem albo plik. Widzi je tylko warsztat.</p>
+    <div class="service-photo-actions">
+      <button type="button" class="small ghost" id="documentCameraBtn">Zrób zdjęcie</button>
+      <button type="button" class="small ghost" id="documentFileBtn">Wgraj plik</button>
+    </div>
+    <input id="serviceDocumentCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie faktury lub rachunku aparatem">
+    <input id="serviceDocumentFile" class="hidden-file-input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" aria-label="Wgraj fakturę lub rachunek">
+    <p class="muted">PDF/JPG/PNG/WebP, max 5 MB.</p>
+    <div id="workshopServiceDocuments" class="service-document-list"></div>
+    <p id="serviceDocumentsMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section">
-      <h3 class="client-history-title">Naklejka</h3>
-      <p class="muted">Logo MSS, duży QR, nazwa pojazdu i kod. Druk z przeglądarki albo telefonu, bez zamawiania.</p>
-      <button type="button" id="printServiceStickerBtn" class="small ghost">Wydrukuj naklejkę dla klienta</button>
-    </section>
+  <section id="screen-workshopServiceReceipt" class="card screen hidden" data-screen="workshopServiceReceipt">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Utwórz rachunek</h2>
+    <p class="muted">Własny prosty dokument usługi. Kwota opcjonalna, bez KSeF.</p>
+    <label for="serviceInvoiceNumber">Numer (opcjonalnie)</label>
+    <input id="serviceInvoiceNumber" type="text" maxlength="80" placeholder="np. FV 12/2026">
+    <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa | kwota</label>
+    <textarea id="serviceInvoiceItems" placeholder="Olej i filtr | 250&#10;Robocizna | 300"></textarea>
+    <p class="muted" id="serviceInvoiceTotal"></p>
+    <button type="button" id="saveServiceInvoiceBtn" class="primary">Zapisz rachunek</button>
+    <button type="button" id="downloadServiceInvoiceBtn" class="small ghost">Pobierz rachunek</button>
+    <p id="serviceReceiptMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
 
-    <section class="service-section service-close-section">
-      <h3 class="client-history-title">Zamknięcie</h3>
-      <p class="muted">Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
-        Klient zobaczy wpis pod QR/kodem. Notatki wewnętrzne nie wychodzą.</p>
-      <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę i dodaj wpis do historii</button>
-      <button type="button" id="deleteWorkshopServiceBtn" class="small ghost danger">Usuń usługę</button>
-    </section>
+  <section id="screen-workshopServiceSticker" class="card screen hidden" data-screen="workshopServiceSticker">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Naklejka</h2>
+    <p class="muted">Logo MSS, duży QR, nazwa pojazdu i kod. Druk z przeglądarki albo telefonu, bez zamawiania.</p>
+    <button type="button" id="printServiceStickerBtn" class="primary">Wydrukuj naklejkę dla klienta</button>
+    <p id="serviceStickerMessage" class="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="screen-workshopServiceClose" class="card screen hidden" data-screen="workshopServiceClose">
+    <button type="button" class="back-btn" data-back>← Wróć do usługi</button>
+    <h2 class="screen-title">Zamknij usługę</h2>
+    <p class="muted" id="serviceCloseSummary"></p>
+    <label for="serviceDetailCode">Kod pojazdu</label>
+    <input id="serviceDetailCode" type="text" maxlength="12" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
+    <label for="serviceDetailDate">Data przyjęcia</label>
+    <input id="serviceDetailDate" type="date">
+    <label for="serviceDetailMileage">Przebieg (km, opcjonalnie)</label>
+    <input id="serviceDetailMileage" type="number" inputmode="numeric" min="0">
+    <button type="button" id="saveServiceDetailsBtn" class="small ghost">Zapisz dane usługi</button>
+    <p class="muted">Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
+      Klient zobaczy wpis pod QR/kodem. Notatki i dokumenty nie wychodzą.</p>
+    <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę i dodaj wpis do historii</button>
+    <button type="button" id="deleteWorkshopServiceBtn" class="small ghost danger">Usuń usługę</button>
+    <p id="serviceCloseMessage" class="message" role="status" aria-live="polite"></p>
   </section>
 
   <section id="screen-workshopCalendar" class="card screen hidden" data-screen="workshopCalendar">
@@ -862,7 +911,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=49"></script>
+<script src="assets/pwa.js?v=50"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -875,9 +924,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=49"></script>
-<script src="assets/code-scanner.js?v=49"></script>
-<script src="assets/qrcode.js?v=49"></script>
+<script src="assets/logic.js?v=50"></script>
+<script src="assets/code-scanner.js?v=50"></script>
+<script src="assets/qrcode.js?v=50"></script>
 <script>
 'use strict';
 
@@ -910,6 +959,10 @@ var workshopServices = [];
 var currentWorkshopService = null;
 var currentServiceTasks = [];
 var currentServicePhotos = [];
+var currentServiceNotes = [];
+var currentServiceNote = null;
+var currentServiceNotePhotos = [];
+var currentServiceDocuments = [];
 var serviceStartMode = 'existing';
 var serviceStartPendingCode = null;
 
@@ -918,7 +971,10 @@ var serviceStartPendingCode = null;
 var nav = L.createNavigator(
   ['home', 'account', 'workshopTab', 'addVehicle', 'accept', 'workshop', 'workshopClients',
    'workshopClientAdd', 'workshopClient', 'workshopEntry', 'workshopServiceStart', 'workshopServiceAdd',
-   'workshopService', 'workshopCalendar',
+   'workshopService', 'workshopServiceTasks', 'workshopServiceNotes',
+   'workshopServiceNote', 'workshopServicePhotos', 'workshopServiceDocuments',
+   'workshopServiceReceipt', 'workshopServiceSticker', 'workshopServiceClose',
+   'workshopCalendar',
    'workshopAppointmentAdd', 'premium', 'vehicleMenu',
    'vehicleMore', 'editVehicle', 'history', 'pending', 'addEntry', 'deadlines', 'qr', 'pdf', 'transfer'],
   'home');
@@ -1133,7 +1189,18 @@ function demoData() {
         { id: 'demo-task-2', service_id: 'demo-service-1', workshop_id: 'demo-workshop',
           category: 'hamulce', title: 'Klocki hamulcowe przód', done: false, sort_order: 1 }
       ],
-      demoPhotos: []
+      demoPhotos: [],
+      demoNotes: [
+        { id: 'demo-note-1', service_id: 'demo-service-1', workshop_id: 'demo-workshop',
+          title: 'Łańcuch', body: 'Łańcuch do kontroli, klient wie o oponach.',
+          created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          demoPhotos: [] },
+        { id: 'demo-note-2', service_id: 'demo-service-1', workshop_id: 'demo-workshop',
+          title: 'Hamulce', body: 'Klocki przód do wymiany, tarcze w normie.',
+          created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          demoPhotos: [] }
+      ],
+      demoDocuments: []
     }
   ];
   workshopAppointments = [
@@ -1950,9 +2017,8 @@ async function printServiceSticker() {
   if (!client || !service) return;
   var ok = await printStickerForClient(
     client.vehicle_name || client.name,
-    $('serviceDetailCode').value || service.vehicle_code || client.vehicle_code,
-    'workshopServiceMessage');
-  if (!ok) $('serviceDetailCode').focus();
+    service.vehicle_code || client.vehicle_code,
+    'serviceStickerMessage');
 }
 
 /* ---------------- krótki kod pojazdu ---------------- */
@@ -3594,15 +3660,31 @@ async function createWorkshopService() {
   }
 }
 
+async function signServiceFiles(rows) {
+  for (var i = 0; i < (rows || []).length; i++) {
+    var row = rows[i];
+    if (!row.storage_path || row.signedUrl) continue;
+    var signed = await db.storage.from('workshop-service-files')
+      .createSignedUrl(row.storage_path, 3600);
+    if (!signed.error && signed.data) row.signedUrl = signed.data.signedUrl;
+  }
+}
+
 async function openWorkshopService(service) {
   currentWorkshopService = service;
   currentServiceTasks = [];
   currentServicePhotos = [];
+  currentServiceNotes = [];
+  currentServiceNote = null;
+  currentServiceNotePhotos = [];
+  currentServiceDocuments = [];
   showScreen('workshopService');
   renderWorkshopService();
   if (DEMO) {
     currentServiceTasks = service.demoTasks || [];
     currentServicePhotos = service.demoPhotos || [];
+    currentServiceNotes = service.demoNotes || [];
+    currentServiceDocuments = service.demoDocuments || [];
     renderWorkshopService();
     return;
   }
@@ -3615,12 +3697,20 @@ async function openWorkshopService(service) {
     .select('*').eq('service_id', service.id)
     .order('created_at', { ascending: true });
   if (!photosResult.error) currentServicePhotos = photosResult.data || [];
-  for (var i = 0; i < currentServicePhotos.length; i++) {
-    var photo = currentServicePhotos[i];
-    var signed = await db.storage.from('workshop-service-files')
-      .createSignedUrl(photo.storage_path, 3600);
-    if (!signed.error && signed.data) photo.signedUrl = signed.data.signedUrl;
-  }
+  var notesResult = await db.from('workshop_service_notes')
+    .select('*').eq('service_id', service.id)
+    .order('created_at', { ascending: false });
+  if (!notesResult.error) currentServiceNotes = notesResult.data || [];
+  var notePhotosResult = await db.from('workshop_service_note_photos')
+    .select('*').eq('service_id', service.id)
+    .order('created_at', { ascending: true });
+  if (!notePhotosResult.error) currentServiceNotePhotos = notePhotosResult.data || [];
+  var documentsResult = await db.from('workshop_service_documents')
+    .select('*').eq('service_id', service.id)
+    .order('created_at', { ascending: false });
+  if (!documentsResult.error) currentServiceDocuments = documentsResult.data || [];
+  await signServiceFiles(currentServicePhotos);
+  await signServiceFiles(currentServiceNotePhotos);
   renderWorkshopService();
 }
 
@@ -3654,7 +3744,6 @@ function renderWorkshopService() {
   $('serviceDetailDate').value = service.received_date || L.todayString();
   $('serviceDetailMileage').value =
     service.mileage === null || service.mileage === undefined ? '' : service.mileage;
-  $('serviceInternalNotes').value = service.internal_notes || '';
   $('serviceSharePhotos').checked = !!service.share_photos;
   $('serviceInvoiceNumber').value = service.invoice_number || '';
   $('serviceInvoiceItems').value = (service.invoice_items || []).map(function (item) {
@@ -3662,18 +3751,26 @@ function renderWorkshopService() {
       ? ' | ' + String(item.amount).replace('.', ',') : '');
   }).join('\n');
   updateServiceInvoiceTotal();
-  $('serviceInvoiceCurrent').textContent = service.invoice_file_name
-    ? 'Podpięty dokument: ' + service.invoice_file_name
-    : (service.invoice_kind === 'own'
-        ? 'Własny dokument zapisany poniżej.'
-        : 'Brak faktury/rachunku. Możesz podpiąć plik albo wystawić własny dokument.');
-  show('viewServiceInvoiceBtn', !!service.invoice_file_path);
+  var summary = L.serviceTileSummary(currentServiceTasks, currentServiceNotes,
+    currentServicePhotos, currentServiceDocuments);
+  $('serviceTasksTileSub').textContent = summary.tasks;
+  $('serviceNotesTileSub').textContent = summary.notes;
+  $('servicePhotosTileSub').textContent = summary.photos;
+  $('serviceDocumentsTileSub').textContent = summary.documents;
+  $('serviceTasksMeta').textContent = summary.tasks + '. Odhacz zrobione zadania.';
+  var doneCount = currentServiceTasks.filter(function (t) { return t.done; }).length;
+  $('serviceCloseSummary').textContent = doneCount
+    ? 'Zrobione zadania: ' + doneCount + '. Trafią do historii pojazdu.'
+    : 'Najpierw odhacz co najmniej jedno zrobione zadanie w Liście zadań.';
   $('closeWorkshopServiceBtn').disabled = !!service.closed_at;
   $('closeWorkshopServiceBtn').textContent = service.closed_at
     ? 'Usługa zamknięta — wpis jest w historii pojazdu'
     : 'Zamknij usługę i dodaj wpis do historii';
   renderServiceTasks();
+  renderServiceNotes();
   renderServicePhotos();
+  renderServiceDocuments();
+  if (currentServiceNote) renderServiceNote();
 }
 
 async function updateWorkshopService(changes) {
@@ -3710,7 +3807,7 @@ async function saveServiceDetails() {
     mileage: $('serviceDetailMileage').value
   });
   if (!check.ok) {
-    setMessage('workshopServiceMessage',
+    setMessage('serviceCloseMessage',
       check.errors.vehicleCode || check.errors.receivedDate || check.errors.mileage, 'error');
     return;
   }
@@ -3722,9 +3819,9 @@ async function saveServiceDetails() {
       mileage: check.values.mileage
     });
     renderWorkshopService();
-    setMessage('workshopServiceMessage', 'Dane usługi zapisane.', 'success');
+    setMessage('serviceCloseMessage', 'Dane usługi zapisane.', 'success');
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się zapisać danych usługi.', 'error');
+    setMessage('serviceCloseMessage', 'Nie udało się zapisać danych usługi.', 'error');
   } finally { busy($('saveServiceDetailsBtn'), false); }
 }
 
@@ -3767,7 +3864,7 @@ async function addServiceTask() {
     title: $('serviceTaskTitle').value
   });
   if (!check.ok) {
-    setMessage('workshopServiceMessage',
+    setMessage('serviceTasksMessage',
       check.errors.category || check.errors.title, 'error');
     return;
   }
@@ -3792,9 +3889,10 @@ async function addServiceTask() {
     else currentServiceTasks = service.demoTasks;
     $('serviceTaskTitle').value = '';
     renderServiceTasks();
-    setMessage('workshopServiceMessage', 'Zadanie dodane: ' + task.title + '.', 'success');
+    renderWorkshopService();
+    setMessage('serviceTasksMessage', 'Zadanie dodane: ' + task.title + '.', 'success');
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się dodać zadania.', 'error');
+    setMessage('serviceTasksMessage', 'Nie udało się dodać zadania.', 'error');
   } finally { busy($('addServiceTaskBtn'), false); }
 }
 
@@ -3809,7 +3907,7 @@ async function toggleServiceTask(task, done) {
     renderServiceTasks();
   } catch (e) {
     renderServiceTasks();
-    setMessage('workshopServiceMessage', 'Nie udało się zmienić zadania.', 'error');
+    setMessage('serviceTasksMessage', 'Nie udało się zmienić zadania.', 'error');
   }
 }
 
@@ -3827,22 +3925,284 @@ async function deleteServiceTask(task) {
     }
     renderServiceTasks();
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się usunąć zadania.', 'error');
+    setMessage('serviceTasksMessage', 'Nie udało się usunąć zadania.', 'error');
   }
 }
 
-async function saveServiceNotes() {
-  busy($('saveServiceNotesBtn'), true, 'Zapisywanie…');
+async function saveServiceSharePhotos() {
   try {
-    await updateWorkshopService({
-      internal_notes: $('serviceInternalNotes').value.trim() || null,
-      share_photos: $('serviceSharePhotos').checked
-    });
-    setMessage('workshopServiceMessage',
-      'Notatki zapisane. Widzi je tylko warsztat.', 'success');
+    await updateWorkshopService({ share_photos: $('serviceSharePhotos').checked });
+    setMessage('servicePhotosMessage',
+      $('serviceSharePhotos').checked
+        ? 'Po zamknięciu usługi klient zobaczy zdjęcia pod kodem pojazdu.'
+        : 'Zdjęcia zostają tylko dla warsztatu.', 'success');
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się zapisać notatek.', 'error');
-  } finally { busy($('saveServiceNotesBtn'), false); }
+    $('serviceSharePhotos').checked = !!(currentWorkshopService &&
+      currentWorkshopService.share_photos);
+    setMessage('servicePhotosMessage', 'Nie udało się zapisać ustawienia zdjęć.', 'error');
+  }
+}
+
+function notePhotos(note) {
+  if (!note) return [];
+  if (DEMO) return note.demoPhotos || [];
+  return currentServiceNotePhotos.filter(function (photo) {
+    return photo.note_id === note.id;
+  });
+}
+
+function renderServiceNotes() {
+  var box = $('workshopServiceNotes');
+  if (!box) return;
+  box.replaceChildren();
+  if (!currentServiceNotes.length) {
+    box.appendChild(el('p', 'muted',
+      'Brak notatek. Dodaj pierwszą — np. co widać, co sprawdzić, co na później.'));
+    return;
+  }
+  currentServiceNotes.forEach(function (note) {
+    var photos = notePhotos(note);
+    var tile = el('button', 'service-note-tile');
+    tile.type = 'button';
+    if (photos.length && (photos[0].signedUrl || photos[0].demoUrl)) {
+      var img = document.createElement('img');
+      img.src = photos[0].signedUrl || photos[0].demoUrl;
+      img.alt = 'Zdjęcie do notatki';
+      tile.appendChild(img);
+    }
+    tile.appendChild(el('span', 'service-note-tile-title',
+      note.title || 'Notatka'));
+    tile.appendChild(el('span', 'service-note-tile-body', note.body));
+    tile.appendChild(el('span', 'service-note-tile-meta',
+      L.formatDate(String(note.created_at || '').slice(0, 10)) +
+      (photos.length ? ' · zdjęć: ' + photos.length : ' · bez zdjęć')));
+    tile.addEventListener('click', function () { openServiceNote(note); });
+    box.appendChild(tile);
+  });
+}
+
+function openServiceNote(note) {
+  currentServiceNote = note;
+  renderServiceNote();
+  showScreen('workshopServiceNote');
+}
+
+function addServiceNote() {
+  currentServiceNote = null;
+  $('serviceNoteTitleHeading').textContent = 'Nowa notatka';
+  $('serviceNoteTitle').value = '';
+  $('serviceNoteBody').value = '';
+  $('workshopServiceNotePhotos').replaceChildren(el('p', 'muted',
+    'Najpierw zapisz notatkę, potem dodaj zdjęcia tylko do niej.'));
+  show('deleteServiceNoteBtn', false);
+  setMessage('serviceNoteMessage', '');
+  showScreen('workshopServiceNote');
+  $('serviceNoteBody').focus();
+}
+
+function renderServiceNote() {
+  var note = currentServiceNote;
+  if (!note) return;
+  $('serviceNoteTitleHeading').textContent = note.title || 'Notatka';
+  $('serviceNoteTitle').value = note.title || '';
+  $('serviceNoteBody').value = note.body || '';
+  show('deleteServiceNoteBtn', true);
+  var box = $('workshopServiceNotePhotos');
+  box.replaceChildren();
+  var photos = notePhotos(note);
+  if (!photos.length) {
+    box.appendChild(el('p', 'muted', 'Brak zdjęć do tej notatki.'));
+    return;
+  }
+  var grid = el('div', 'service-photos');
+  photos.forEach(function (photo) {
+    var figure = el('figure', 'service-photo');
+    if (photo.signedUrl || photo.demoUrl) {
+      var img = document.createElement('img');
+      img.src = photo.signedUrl || photo.demoUrl;
+      img.alt = 'Zdjęcie do notatki';
+      figure.appendChild(img);
+    }
+    figure.appendChild(el('figcaption', null, photo.file_name || 'Zdjęcie'));
+    var del = el('button', 'small ghost danger', 'Usuń zdjęcie');
+    del.type = 'button';
+    del.addEventListener('click', function () { deleteServiceNotePhoto(photo); });
+    figure.appendChild(del);
+    grid.appendChild(figure);
+  });
+  box.appendChild(grid);
+}
+
+async function saveServiceNote() {
+  var service = currentWorkshopService;
+  if (!service) return;
+  var check = L.validateServiceNote({
+    title: $('serviceNoteTitle').value,
+    body: $('serviceNoteBody').value
+  });
+  if (!check.ok) {
+    setMessage('serviceNoteMessage', check.errors.title || check.errors.body, 'error');
+    return;
+  }
+  busy($('saveServiceNoteBtn'), true, 'Zapisywanie…');
+  try {
+    if (currentServiceNote) {
+      if (!DEMO) {
+        var update = await db.from('workshop_service_notes')
+          .update(check.values).eq('id', currentServiceNote.id)
+          .eq('workshop_id', myWorkshop.id).select('*').single();
+        if (update.error) throw update.error;
+        Object.assign(currentServiceNote, update.data);
+      } else {
+        Object.assign(currentServiceNote, check.values);
+      }
+    } else {
+      var note = {
+        service_id: service.id, workshop_id: myWorkshop.id,
+        title: check.values.title, body: check.values.body
+      };
+      if (DEMO) {
+        note.id = 'demo-note-' + Date.now();
+        note.created_at = new Date().toISOString();
+        note.updated_at = note.created_at;
+        note.demoPhotos = [];
+        service.demoNotes = service.demoNotes || [];
+        service.demoNotes.unshift(note);
+        currentServiceNotes = service.demoNotes;
+      } else {
+        var insert = await db.from('workshop_service_notes')
+          .insert(note).select('*').single();
+        if (insert.error) throw insert.error;
+        note = insert.data;
+        currentServiceNotes.unshift(note);
+      }
+      currentServiceNote = note;
+    }
+    renderServiceNotes();
+    renderServiceNote();
+    renderWorkshopService();
+    setMessage('serviceNoteMessage',
+      'Notatka zapisana. Widzi ją tylko warsztat. Możesz dodać zdjęcia do tej notatki.',
+      'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('serviceNoteMessage', 'Nie udało się zapisać notatki.', 'error');
+  } finally { busy($('saveServiceNoteBtn'), false); }
+}
+
+async function deleteServiceNote() {
+  var note = currentServiceNote;
+  if (!note) return;
+  if (!window.confirm('Usunąć tę notatkę ze zdjęciami?')) return;
+  try {
+    var photos = notePhotos(note).slice();
+    if (!DEMO) {
+      var result = await db.from('workshop_service_notes')
+        .delete().eq('id', note.id).eq('workshop_id', myWorkshop.id);
+      if (result.error) throw result.error;
+      var paths = photos.map(function (photo) { return photo.storage_path; });
+      if (paths.length) {
+        await db.storage.from('workshop-service-files').remove(paths);
+      }
+      currentServiceNotePhotos = currentServiceNotePhotos.filter(function (photo) {
+        return photo.note_id !== note.id;
+      });
+    }
+    currentServiceNotes = currentServiceNotes.filter(function (n) {
+      return n.id !== note.id;
+    });
+    if (DEMO && currentWorkshopService.demoNotes) {
+      currentWorkshopService.demoNotes = currentServiceNotes;
+    }
+    currentServiceNote = null;
+    renderServiceNotes();
+    renderWorkshopService();
+    goBack();
+    setMessage('serviceNotesMessage', 'Notatka usunięta.', 'success');
+  } catch (e) {
+    setMessage('serviceNoteMessage', 'Nie udało się usunąć notatki.', 'error');
+  }
+}
+
+async function uploadServiceNotePhoto(input) {
+  var service = currentWorkshopService;
+  var note = currentServiceNote;
+  var picked = input.files && input.files[0];
+  if (!service || !picked) return;
+  if (!note) {
+    setMessage('serviceNoteMessage',
+      'Najpierw zapisz notatkę, potem dodaj zdjęcie tylko do niej.', 'error');
+    input.value = '';
+    return;
+  }
+  setMessage('serviceNoteMessage', 'Przygotowanie zdjęcia…');
+  var file = await prepareServicePhoto(picked);
+  var check = L.validateServiceFile(file, 'photo');
+  if (!check.ok) {
+    setMessage('serviceNoteMessage', check.error, 'error');
+    input.value = '';
+    return;
+  }
+  setMessage('serviceNoteMessage', 'Wgrywanie zdjęcia do notatki…');
+  try {
+    var photo = {
+      note_id: note.id, service_id: service.id, workshop_id: myWorkshop.id,
+      storage_path: DEMO ? 'demo/' + file.name : serviceFilePath(file, 'notatka'),
+      file_name: file.name, mime_type: file.type, size_bytes: file.size
+    };
+    if (DEMO) {
+      photo.id = 'demo-note-photo-' + Date.now();
+      photo.demoUrl = URL.createObjectURL(file);
+      note.demoPhotos = note.demoPhotos || [];
+      note.demoPhotos.push(photo);
+    } else {
+      var upload = await db.storage.from('workshop-service-files')
+        .upload(photo.storage_path, file, { contentType: file.type, upsert: false });
+      if (upload.error) throw upload.error;
+      var result = await db.from('workshop_service_note_photos')
+        .insert(photo).select('*').single();
+      if (result.error) {
+        await db.storage.from('workshop-service-files').remove([photo.storage_path]);
+        throw result.error;
+      }
+      photo = result.data;
+      var signed = await db.storage.from('workshop-service-files')
+        .createSignedUrl(photo.storage_path, 3600);
+      if (!signed.error && signed.data) photo.signedUrl = signed.data.signedUrl;
+      currentServiceNotePhotos.push(photo);
+    }
+    input.value = '';
+    renderServiceNote();
+    renderServiceNotes();
+    setMessage('serviceNoteMessage', 'Zdjęcie dodane do tej notatki.', 'success');
+  } catch (e) {
+    console.error(e);
+    setMessage('serviceNoteMessage',
+      'Nie udało się wgrać zdjęcia do notatki. Spróbuj ponownie.', 'error');
+  }
+}
+
+async function deleteServiceNotePhoto(photo) {
+  if (!window.confirm('Usunąć to zdjęcie z notatki?')) return;
+  try {
+    if (!DEMO) {
+      var result = await db.from('workshop_service_note_photos')
+        .delete().eq('id', photo.id);
+      if (result.error) throw result.error;
+      await db.storage.from('workshop-service-files').remove([photo.storage_path]);
+      currentServiceNotePhotos = currentServiceNotePhotos.filter(function (p) {
+        return p.id !== photo.id;
+      });
+    } else if (currentServiceNote && currentServiceNote.demoPhotos) {
+      currentServiceNote.demoPhotos = currentServiceNote.demoPhotos.filter(function (p) {
+        return p.id !== photo.id;
+      });
+    }
+    renderServiceNote();
+    renderServiceNotes();
+  } catch (e) {
+    setMessage('serviceNoteMessage', 'Nie udało się usunąć zdjęcia z notatki.', 'error');
+  }
 }
 
 function renderServicePhotos() {
@@ -3938,15 +4298,15 @@ async function uploadServicePhoto(kind, input) {
   var service = currentWorkshopService;
   var picked = input.files && input.files[0];
   if (!service || !picked) return;
-  setMessage('workshopServiceMessage', 'Przygotowanie zdjęcia…');
+  setMessage('servicePhotosMessage', 'Przygotowanie zdjęcia…');
   var file = await prepareServicePhoto(picked);
   var check = L.validateServiceFile(file, 'photo');
   if (!check.ok) {
-    setMessage('workshopServiceMessage', check.error, 'error');
+    setMessage('servicePhotosMessage', check.error, 'error');
     input.value = '';
     return;
   }
-  setMessage('workshopServiceMessage', 'Wgrywanie zdjęcia…');
+  setMessage('servicePhotosMessage', 'Wgrywanie zdjęcia…');
   try {
     var photo = {
       service_id: service.id, workshop_id: myWorkshop.id, kind: kind,
@@ -3977,11 +4337,12 @@ async function uploadServicePhoto(kind, input) {
     else currentServicePhotos = service.demoPhotos;
     input.value = '';
     renderServicePhotos();
-    setMessage('workshopServiceMessage',
+    renderWorkshopService();
+    setMessage('servicePhotosMessage',
       'Zdjęcie ' + (kind === 'before' ? 'przed' : 'po') + ' dodane.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('workshopServiceMessage',
+    setMessage('servicePhotosMessage',
       'Nie udało się wgrać zdjęcia. Sprawdź połączenie i spróbuj ponownie.', 'error');
   }
 }
@@ -4000,8 +4361,9 @@ async function deleteServicePhoto(photo) {
       currentWorkshopService.demoPhotos = currentServicePhotos;
     }
     renderServicePhotos();
+    renderWorkshopService();
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się usunąć zdjęcia.', 'error');
+    setMessage('servicePhotosMessage', 'Nie udało się usunąć zdjęcia.', 'error');
   }
 }
 
@@ -4016,63 +4378,135 @@ function updateServiceInvoiceTotal() {
   return parsed;
 }
 
-async function uploadServiceInvoice(input) {
+function renderServiceDocuments() {
+  var box = $('workshopServiceDocuments');
+  if (!box) return;
+  box.replaceChildren();
+  if (!currentServiceDocuments.length) {
+    box.appendChild(el('p', 'muted',
+      'Brak faktur i rachunków. Zrób zdjęcie aparatem albo wgraj plik.'));
+    return;
+  }
+  currentServiceDocuments.forEach(function (doc) {
+    var row = el('div', 'service-document-row');
+    var main = el('span', 'service-document-main');
+    main.appendChild(el('span', 'service-document-title',
+      doc.file_name || 'Dokument'));
+    main.appendChild(el('span', 'service-document-sub',
+      L.formatDate(String(doc.created_at || '').slice(0, 10)) +
+      (doc.mime_type === 'application/pdf' ? ' · PDF' : ' · zdjęcie')));
+    row.appendChild(main);
+    var view = el('button', 'small ghost', 'Zobacz');
+    view.type = 'button';
+    view.addEventListener('click', function () { viewServiceDocument(doc); });
+    row.appendChild(view);
+    var del = el('button', 'small ghost danger', 'Usuń');
+    del.type = 'button';
+    del.addEventListener('click', function () { deleteServiceDocument(doc); });
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+async function uploadServiceDocument(input, fromCamera) {
   var service = currentWorkshopService;
-  var file = input.files && input.files[0];
-  if (!service || !file) return;
+  var picked = input.files && input.files[0];
+  if (!service || !picked) return;
+  var file = fromCamera ? await prepareServicePhoto(picked) : picked;
   var check = L.validateServiceFile(file, 'invoice');
   if (!check.ok) {
-    setMessage('workshopServiceMessage', check.error, 'error');
+    setMessage('serviceDocumentsMessage', check.error, 'error');
     input.value = '';
     return;
   }
-  setMessage('workshopServiceMessage', 'Wgrywanie dokumentu…');
+  setMessage('serviceDocumentsMessage', 'Wgrywanie dokumentu…');
   try {
+    var doc = {
+      service_id: service.id, workshop_id: myWorkshop.id,
+      storage_path: DEMO ? 'demo/' + file.name : serviceFilePath(file, 'dokument'),
+      file_name: file.name, mime_type: file.type, size_bytes: file.size
+    };
     if (DEMO) {
-      await updateWorkshopService({
-        invoice_kind: 'attached', invoice_file_path: 'demo/' + file.name,
-        invoice_file_name: file.name
-      });
+      doc.id = 'demo-document-' + Date.now();
+      doc.created_at = new Date().toISOString();
+      doc.demoUrl = URL.createObjectURL(file);
+      service.demoDocuments = service.demoDocuments || [];
+      service.demoDocuments.unshift(doc);
+      currentServiceDocuments = service.demoDocuments;
     } else {
-      var path = serviceFilePath(file, 'faktura');
       var upload = await db.storage.from('workshop-service-files')
-        .upload(path, file, { contentType: file.type, upsert: false });
+        .upload(doc.storage_path, file, { contentType: file.type, upsert: false });
       if (upload.error) throw upload.error;
+      var result = await db.from('workshop_service_documents')
+        .insert(doc).select('*').single();
+      if (result.error) {
+        await db.storage.from('workshop-service-files').remove([doc.storage_path]);
+        throw result.error;
+      }
+      doc = result.data;
+      currentServiceDocuments.unshift(doc);
+      /* Zgodność ze starym polem: ostatni dokument też w invoice_file_*. */
       await updateWorkshopService({
-        invoice_kind: 'attached', invoice_file_path: path,
-        invoice_file_name: file.name
+        invoice_kind: 'attached', invoice_file_path: doc.storage_path,
+        invoice_file_name: doc.file_name
       });
     }
     input.value = '';
+    renderServiceDocuments();
     renderWorkshopService();
-    setMessage('workshopServiceMessage',
-      'Dokument podpięty: ' + file.name + '. Widzi go tylko warsztat.', 'success');
+    setMessage('serviceDocumentsMessage',
+      'Dokument dodany: ' + file.name + '. Widzi go tylko warsztat.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('workshopServiceMessage', 'Nie udało się podpiąć dokumentu.', 'error');
+    setMessage('serviceDocumentsMessage', 'Nie udało się dodać dokumentu.', 'error');
   }
 }
 
-async function viewServiceInvoice() {
-  var service = currentWorkshopService;
-  if (!service || !service.invoice_file_path) return;
+async function viewServiceDocument(doc) {
+  if (!doc) return;
   if (DEMO) {
-    setMessage('workshopServiceMessage', 'W demo dokument nie jest wysyłany na serwer.', 'info');
+    if (doc.demoUrl) window.open(doc.demoUrl, '_blank', 'noopener');
+    else setMessage('serviceDocumentsMessage',
+      'W demo dokument nie jest wysyłany na serwer.', 'info');
     return;
   }
   var signed = await db.storage.from('workshop-service-files')
-    .createSignedUrl(service.invoice_file_path, 3600);
+    .createSignedUrl(doc.storage_path, 3600);
   if (signed.error || !signed.data) {
-    setMessage('workshopServiceMessage', 'Nie udało się otworzyć dokumentu.', 'error');
+    setMessage('serviceDocumentsMessage', 'Nie udało się otworzyć dokumentu.', 'error');
     return;
   }
   window.open(signed.data.signedUrl, '_blank', 'noopener');
 }
 
+async function deleteServiceDocument(doc) {
+  if (!doc || !window.confirm('Usunąć dokument „' +
+      (doc.file_name || 'Dokument') + '”?')) return;
+  try {
+    if (!DEMO) {
+      var result = await db.from('workshop_service_documents')
+        .delete().eq('id', doc.id).eq('workshop_id', myWorkshop.id);
+      if (result.error) throw result.error;
+      await db.storage.from('workshop-service-files').remove([doc.storage_path]);
+    }
+    currentServiceDocuments = currentServiceDocuments.filter(function (d) {
+      return d.id !== doc.id;
+    });
+    if (DEMO && currentWorkshopService.demoDocuments) {
+      currentWorkshopService.demoDocuments = currentServiceDocuments;
+    }
+    renderServiceDocuments();
+    renderWorkshopService();
+    setMessage('serviceDocumentsMessage', 'Dokument usunięty.', 'success');
+  } catch (e) {
+    setMessage('serviceDocumentsMessage', 'Nie udało się usunąć dokumentu.', 'error');
+  }
+}
+
 async function saveServiceInvoice() {
   var parsed = updateServiceInvoiceTotal();
   if (!parsed.ok) {
-    setMessage('workshopServiceMessage', parsed.errors[0], 'error');
+    setMessage('serviceReceiptMessage', parsed.errors[0], 'error');
     return;
   }
   busy($('saveServiceInvoiceBtn'), true, 'Zapisywanie…');
@@ -4081,16 +4515,15 @@ async function saveServiceInvoice() {
       invoice_kind: parsed.items.length ? 'own' : currentWorkshopService.invoice_kind,
       invoice_number: $('serviceInvoiceNumber').value.trim() || null,
       invoice_items: parsed.items,
-      invoice_total: parsed.total,
-      share_photos: $('serviceSharePhotos').checked
+      invoice_total: parsed.total
     });
     renderWorkshopService();
-    setMessage('workshopServiceMessage',
-      'Własny dokument zapisany' +
+    setMessage('serviceReceiptMessage',
+      'Rachunek zapisany' +
       (parsed.total === null ? ' bez kwoty.' : ': ' + L.formatMoney(parsed.total) + '.'),
       'success');
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się zapisać dokumentu.', 'error');
+    setMessage('serviceReceiptMessage', 'Nie udało się zapisać rachunku.', 'error');
   } finally { busy($('saveServiceInvoiceBtn'), false); }
 }
 
@@ -4133,13 +4566,13 @@ async function closeWorkshopService() {
   if (!service || service.closed_at) return;
   var done = currentServiceTasks.filter(function (t) { return t.done; });
   if (!done.length) {
-    setMessage('workshopServiceMessage',
+    setMessage('serviceCloseMessage',
       'Odhacz co najmniej jedno zrobione zadanie, żeby wpis miał opis.', 'error');
     return;
   }
   var code = L.normalizeVehicleCode($('serviceDetailCode').value || service.vehicle_code || '');
   if (!code) {
-    setMessage('workshopServiceMessage',
+    setMessage('serviceCloseMessage',
       'Wpisz kod pojazdu klienta w danych usługi. Bez kodu wpis nie ma dokąd trafić.', 'error');
     $('serviceDetailCode').focus();
     return;
@@ -4150,7 +4583,6 @@ async function closeWorkshopService() {
   try {
     await updateWorkshopService({
       vehicle_code: code,
-      internal_notes: $('serviceInternalNotes').value.trim() || null,
       share_photos: $('serviceSharePhotos').checked
     });
     var title = done.map(function (t) { return t.title; }).join(', ').slice(0, 120);
@@ -4180,12 +4612,12 @@ async function closeWorkshopService() {
       status: 'picked_up', closed_at: new Date().toISOString()
     });
     renderWorkshopService();
-    setMessage('workshopServiceMessage',
+    setMessage('serviceCloseMessage',
       'Usługa zamknięta. Wpis jest już w historii pojazdu pod kodem ' + code +
       ', podpisany nazwą warsztatu.', 'success');
   } catch (e) {
     console.error(e);
-    setMessage('workshopServiceMessage',
+    setMessage('serviceCloseMessage',
       e.message || 'Nie udało się zamknąć usługi. Wpis nie został dodany.', 'error');
   } finally {
     busy($('closeWorkshopServiceBtn'), false);
@@ -4202,7 +4634,12 @@ async function deleteWorkshopService() {
   try {
     if (!DEMO) {
       var paths = currentServicePhotos.map(function (p) { return p.storage_path; });
-      if (service.invoice_file_path) paths.push(service.invoice_file_path);
+      currentServiceNotePhotos.forEach(function (p) { paths.push(p.storage_path); });
+      currentServiceDocuments.forEach(function (d) { paths.push(d.storage_path); });
+      if (service.invoice_file_path &&
+          paths.indexOf(service.invoice_file_path) === -1) {
+        paths.push(service.invoice_file_path);
+      }
       var result = await db.from('workshop_services')
         .delete().eq('id', service.id).eq('workshop_id', myWorkshop.id);
       if (result.error) throw result.error;
@@ -4216,7 +4653,7 @@ async function deleteWorkshopService() {
     renderClientServices();
     setMessage('workshopClientMessage', 'Usługa usunięta.', 'success');
   } catch (e) {
-    setMessage('workshopServiceMessage', 'Nie udało się usunąć usługi.', 'error');
+    setMessage('serviceCloseMessage', 'Nie udało się usunąć usługi.', 'error');
   } finally { busy($('deleteWorkshopServiceBtn'), false); }
 }
 
@@ -4780,7 +5217,21 @@ function bindEvents() {
   $('startServiceCodeInput').addEventListener('input', previewStartServiceClient);
   $('saveServiceDetailsBtn').addEventListener('click', saveServiceDetails);
   $('addServiceTaskBtn').addEventListener('click', addServiceTask);
-  $('saveServiceNotesBtn').addEventListener('click', saveServiceNotes);
+  $('addServiceNoteBtn').addEventListener('click', addServiceNote);
+  $('saveServiceNoteBtn').addEventListener('click', saveServiceNote);
+  $('deleteServiceNoteBtn').addEventListener('click', deleteServiceNote);
+  $('notePhotoCameraBtn').addEventListener('click', function () {
+    $('serviceNotePhotoCamera').click();
+  });
+  $('notePhotoLibraryBtn').addEventListener('click', function () {
+    $('serviceNotePhotoLibrary').click();
+  });
+  $('serviceNotePhotoCamera').addEventListener('change', function () {
+    uploadServiceNotePhoto($('serviceNotePhotoCamera'));
+  });
+  $('serviceNotePhotoLibrary').addEventListener('change', function () {
+    uploadServiceNotePhoto($('serviceNotePhotoLibrary'));
+  });
   /* Zdjęcia usługi: osobno aparat (capture) i biblioteka, przed i po.
      Na telefonie „Zrób zdjęcie” otwiera aparat; jak aparat jest
      niedostępny, przeglądarka pokazuje wybór pliku (fallback). */
@@ -4802,14 +5253,19 @@ function bindEvents() {
       if (target) $(target).click();
     });
   });
-  $('serviceSharePhotos').addEventListener('change', saveServiceNotes);
-  $('attachServiceInvoiceBtn').addEventListener('click', function () {
-    $('serviceInvoiceFile').click();
+  $('serviceSharePhotos').addEventListener('change', saveServiceSharePhotos);
+  $('documentCameraBtn').addEventListener('click', function () {
+    $('serviceDocumentCamera').click();
   });
-  $('serviceInvoiceFile').addEventListener('change', function () {
-    uploadServiceInvoice($('serviceInvoiceFile'));
+  $('documentFileBtn').addEventListener('click', function () {
+    $('serviceDocumentFile').click();
   });
-  $('viewServiceInvoiceBtn').addEventListener('click', viewServiceInvoice);
+  $('serviceDocumentCamera').addEventListener('change', function () {
+    uploadServiceDocument($('serviceDocumentCamera'), true);
+  });
+  $('serviceDocumentFile').addEventListener('change', function () {
+    uploadServiceDocument($('serviceDocumentFile'), false);
+  });
   $('serviceInvoiceItems').addEventListener('input', updateServiceInvoiceTotal);
   $('saveServiceInvoiceBtn').addEventListener('click', saveServiceInvoice);
   $('downloadServiceInvoiceBtn').addEventListener('click', downloadServiceInvoice);
