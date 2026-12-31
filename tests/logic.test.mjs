@@ -772,11 +772,26 @@ test('validateAppointment: braki i błędy pól', () => {
   assert.ok(check.errors.time);
   assert.ok(check.errors.serviceType);
 });
-test('workshopTabState: wnętrze tylko dla właściciela warsztatu', () => {
+test('workshopTabState: wnętrze dla właściciela warsztatu i administratora', () => {
   assert.equal(L.workshopTabState(null, false), 'loading');
   assert.equal(L.workshopTabState({ id: 'w1' }, false), 'loading');
   assert.equal(L.workshopTabState(null, true), 'locked');
+  assert.equal(L.workshopTabState(null, true, false), 'locked');
   assert.equal(L.workshopTabState({ id: 'w1', name: 'Moto Serwis' }, true), 'inside');
+  assert.equal(L.workshopTabState(null, true, true), 'inside');
+  assert.equal(L.workshopTabState({ id: 'w1' }, true, true), 'inside');
+});
+
+test('validateWorkshopTaxId: NIP wymagany poza administratorem aplikacji', () => {
+  assert.equal(L.validateWorkshopTaxId('', false).ok, false);
+  assert.equal(L.validateWorkshopTaxId('', undefined).ok, false);
+  assert.deepEqual(L.validateWorkshopTaxId('', true), { ok: true, value: null });
+  assert.deepEqual(L.validateWorkshopTaxId('  ', true), { ok: true, value: null });
+  assert.deepEqual(L.validateWorkshopTaxId('123-456-78-83', true),
+    { ok: true, value: '1234567883' });
+  assert.equal(L.validateWorkshopTaxId('1234567884', true).ok, false);
+  assert.deepEqual(L.validateWorkshopTaxId('1234567883', false),
+    { ok: true, value: '1234567883' });
 });
 
 test('validateTaxId: format i suma kontrolna NIP', () => {

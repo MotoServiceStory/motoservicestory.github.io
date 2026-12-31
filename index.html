@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=43">
+<link rel="stylesheet" href="assets/app.css?v=44">
 </head>
 <body class="app">
 
@@ -219,10 +219,10 @@
     <input id="workshopNameInput" type="text" maxlength="120" placeholder="np. Moto Serwis Kowalski">
     <p class="field-error" id="err-workshopNameInput"></p>
 
-    <label for="workshopTaxIdInput">NIP firmy (wymagany)</label>
+    <label for="workshopTaxIdInput" id="workshopTaxIdLabel">NIP firmy (wymagany)</label>
     <input id="workshopTaxIdInput" type="text" inputmode="numeric" maxlength="13"
            autocomplete="off" placeholder="np. 123-456-78-83">
-    <p class="muted">NIP jest niepubliczny. W historii pojazdu widać tylko nazwę
+    <p class="muted" id="workshopTaxIdHint">NIP jest niepubliczny. W historii pojazdu widać tylko nazwę
       warsztatu — NIP widzi wyłącznie właściciel warsztatu.</p>
     <p class="field-error" id="err-workshopTaxIdInput"></p>
 
@@ -668,7 +668,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=43"></script>
+<script src="assets/pwa.js?v=44"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -681,9 +681,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=43"></script>
-<script src="assets/code-scanner.js?v=43"></script>
-<script src="assets/qrcode.js?v=43"></script>
+<script src="assets/logic.js?v=44"></script>
+<script src="assets/code-scanner.js?v=44"></script>
+<script src="assets/qrcode.js?v=44"></script>
 <script>
 'use strict';
 
@@ -703,6 +703,7 @@ var currentVehicle = null;
 var reports = [];
 var profile = null;
 var myWorkshop = null;
+var isAppAdmin = false;
 var workshopLoaded = false;
 var workshopFormFilled = false;
 var workshopHoursOriginal = null;
@@ -2163,18 +2164,23 @@ function updateWorkshopTabTile() {
   if (!sub) return;
   sub.textContent = myWorkshop
     ? myWorkshop.name + ' · kalendarz i klienci'
-    : 'Tylko dla warsztatów · klienci i kalendarz';
+    : (isAppAdmin
+        ? 'Pełny dostęp · kalendarz i klienci'
+        : 'Tylko dla warsztatów · klienci i kalendarz');
 }
 
 function renderWorkshopTab() {
-  var state = L.workshopTabState(myWorkshop, DEMO || workshopLoaded);
+  var state = L.workshopTabState(myWorkshop, DEMO || workshopLoaded, isAppAdmin);
   show('workshopTabLoading', state === 'loading');
   show('workshopTabError', false);
   show('workshopTabLocked', state === 'locked');
   show('workshopTabInside', state === 'inside');
   if (state === 'inside') {
-    $('workshopTabName').textContent =
-      'Warsztat „' + myWorkshop.name + '”. Tylko Ty widzisz te dane.';
+    $('workshopTabName').textContent = myWorkshop
+      ? 'Warsztat „' + myWorkshop.name + '”. Tylko Ty widzisz te dane.' +
+        (isAppAdmin ? ' Pełny dostęp właściciela aplikacji.' : '')
+      : 'Pełny dostęp właściciela aplikacji. Utwórz warsztat testowy ' +
+        'w „Mój warsztat”, aby sprawdzić kalendarz i klientów.';
   }
   updateWorkshopTabTile();
 }
@@ -2211,6 +2217,10 @@ async function loadWorkshop(force) {
     fillWorkshopForm();
     return myWorkshop;
   }
+  /* Pełny dostęp potwierdza baza (is_app_admin), nie e-mail w kodzie.
+     Błąd RPC = brak pełnego dostępu, aplikacja działa jak dotychczas. */
+  var adminResult = await db.rpc('is_app_admin');
+  isAppAdmin = !adminResult.error && adminResult.data === true;
   var result = await db.from('workshops')
     .select('id, name, tax_id, address, phone, hours, services, is_active')
     .eq('owner_user_id', currentUser.id)
@@ -2322,13 +2332,25 @@ function fillWorkshopForm() {
   fillWorkshopHours(w ? (w.hours || null) : null);
   $('workshopServicesInput').value = w ? (w.services || '') : '';
   $('workshopPinInput').value = '';
+  $('workshopTaxIdLabel').textContent = isAppAdmin
+    ? 'NIP firmy (opcjonalnie — pełny dostęp)'
+    : 'NIP firmy (wymagany)';
+  $('workshopTaxIdHint').textContent = isAppAdmin
+    ? 'Masz pełny dostęp właściciela aplikacji: NIP możesz zostawić pusty. ' +
+      'Wpisany NIP jest niepubliczny i nie pokazuje się w historii pojazdu.'
+    : 'NIP jest niepubliczny. W historii pojazdu widać tylko nazwę ' +
+      'warsztatu — NIP widzi wyłącznie właściciel warsztatu.';
   $('workshopStatus').textContent = w
     ? 'Warsztat „' + w.name + '” jest aktywny, a PIN jest ustawiony. ' +
       'Jako zalogowany właściciel dodajesz wpisy bez PIN-u, z podpisem warsztatu.' +
-      (w.tax_id ? '' : ' Uzupełnij jeszcze NIP firmy poniżej i zapisz — ' +
+      (w.tax_id || isAppAdmin ? '' : ' Uzupełnij jeszcze NIP firmy poniżej i zapisz — ' +
         'kalendarz i klienci działają dalej bez zmian.')
-    : 'Ustaw nazwę, NIP firmy i 6-cyfrowy PIN. PIN jest tylko dla mechanika ' +
-      'bez konta po zeskanowaniu kodu QR klienta.';
+    : (isAppAdmin
+        ? 'Pełny dostęp właściciela aplikacji. Ustaw nazwę i 6-cyfrowy PIN; ' +
+          'NIP możesz zostawić pusty. PIN jest tylko dla mechanika bez konta ' +
+          'po zeskanowaniu kodu QR klienta.'
+        : 'Ustaw nazwę, NIP firmy i 6-cyfrowy PIN. PIN jest tylko dla mechanika ' +
+          'bez konta po zeskanowaniu kodu QR klienta.');
   $('workshopPinLabel').textContent = w
     ? 'Nowy PIN warsztatu (opcjonalnie, 6 cyfr)'
     : 'PIN warsztatu (6 cyfr)';
@@ -2371,7 +2393,7 @@ async function saveWorkshop() {
     hours: 'workshopHours', services: 'workshopServicesInput' };
   var valid = true;
   if (!nameCheck.ok) { setFieldError('workshopNameInput', nameCheck.error); valid = false; }
-  var taxIdCheck = L.validateTaxId($('workshopTaxIdInput').value);
+  var taxIdCheck = L.validateWorkshopTaxId($('workshopTaxIdInput').value, isAppAdmin);
   if (!taxIdCheck.ok) { setFieldError('workshopTaxIdInput', taxIdCheck.error); valid = false; }
   else profileValues.tax_id = taxIdCheck.value;
   if (workshopHoursDirty) {

@@ -806,13 +806,27 @@
       digits.slice(6, 8) + '-' + digits.slice(8);
   }
 
+  /* NIP przy zapisie warsztatu: wymagany dla każdego konta poza
+     administratorem aplikacji (pełny dostęp właściciela do testów).
+     Administrator może zostawić pole puste; wpisany NIP nadal musi
+     mieć poprawny format i sumę kontrolną. Egzekwuje to też baza
+     (trigger) i Edge Function create-workshop — tu jest tylko ekran. */
+  function validateWorkshopTaxId(value, isAppAdmin) {
+    var raw = String(value == null ? '' : value).trim();
+    if (!raw && isAppAdmin) return { ok: true, value: null };
+    return validateTaxId(raw);
+  }
+
   /* Zakładka dla Warsztatów: wnętrze (kalendarz, klienci, profil)
-     otwiera się tylko właścicielowi warsztatu. Bez warsztatu ekran
-     jest zablokowany i pokazuje tylko opis oraz założenie warsztatu.
-     Danych i tak broni RLS w bazie — to jest tylko stan ekranu. */
-  function workshopTabState(workshop, loaded) {
+     otwiera się właścicielowi warsztatu oraz administratorowi
+     aplikacji (pełny dostęp do sprawdzania). Bez warsztatu i bez
+     pełnego dostępu ekran jest zablokowany i pokazuje tylko opis
+     oraz założenie warsztatu. Danych broni RLS w bazie, a status
+     administratora potwierdza funkcja is_app_admin() w bazie —
+     to jest tylko stan ekranu. */
+  function workshopTabState(workshop, loaded, isAppAdmin) {
     if (!loaded) return 'loading';
-    return workshop ? 'inside' : 'locked';
+    return (workshop || isAppAdmin) ? 'inside' : 'locked';
   }
 
   function createNavigator(screens, initial) {
@@ -1009,6 +1023,7 @@
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,
     validateTaxId: validateTaxId,
+    validateWorkshopTaxId: validateWorkshopTaxId,
     formatTaxId: formatTaxId,
     workshopTabState: workshopTabState,
     createNavigator: createNavigator

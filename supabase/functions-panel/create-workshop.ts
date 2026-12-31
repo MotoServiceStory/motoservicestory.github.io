@@ -632,6 +632,10 @@ const PREMIUM_REQUIRED_MESSAGE =
 // właściciel; w historii pojazdu widać tylko nazwę warsztatu).
 // Przy rotacji PIN-u istniejącego warsztatu NIP opcjonalny — pozwala
 // uzupełnić go warsztatom założonym przed wymogiem.
+// Wyjątek: administrator aplikacji (public.app_admins, pełny dostęp
+// właściciela do sprawdzania) może założyć/zapisać warsztat bez NIP.
+// Status sprawdza baza po user.id z JWT, nigdy e-mail z żądania.
+// Pozostałe konta nadal muszą podać poprawny NIP.
 // Konto ma jeden warsztat: kolejne wywołanie aktualizuje nazwę i PIN
 // istniejącego warsztatu konta (rotacja; stary PIN przestaje działać).
 // PIN zajęty przez inny warsztat: 409. PIN 6 cyfr, trywialne odrzucane.
@@ -678,6 +682,18 @@ serve(async (req) => {
     if (!user) {
       return errorResponse("Zaloguj się, aby wykonać tę operację.", 401);
     }
+
+    // Pełny dostęp: wyłącznie konto wpisane do public.app_admins.
+    const { data: adminRow, error: adminError } = await supabase
+      .from("app_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (adminError) {
+      console.error("create-workshop admin lookup error:", adminError.message);
+      return errorResponse("Błąd serwera. Spróbuj ponownie.", 500);
+    }
+    const isAppAdmin = Boolean(adminRow);
 
     const lookup = await pinLookup(pin);
     const salt = randomSaltHex();
@@ -754,7 +770,7 @@ serve(async (req) => {
       return jsonResponse({ ok: true, workshop_id: existing.id }, 201);
     }
 
-    if (!taxId) {
+    if (!taxId && !isAppAdmin) {
       return errorResponse(
         "Podaj NIP firmy (10 cyfr). NIP jest niepubliczny — w historii " +
           "pojazdu widać tylko nazwę warsztatu.",
@@ -766,7 +782,7 @@ serve(async (req) => {
       .from("workshops")
       .insert({
         name: name.value,
-        tax_id: taxId.value,
+        tax_id: taxId ? taxId.value : null,
         owner_user_id: user.id,
         is_active: true,
       })
