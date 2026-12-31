@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=48">
+<link rel="stylesheet" href="assets/app.css?v=49">
 </head>
 <body class="app">
 
@@ -169,8 +169,8 @@
       <p class="muted" id="workshopTabName"></p>
       <nav class="menu-list" aria-label="Zakładka dla Warsztatów">
         <button type="button" class="menu-btn menu-wide service-start-cta" data-go="workshopServiceStart"><span class="menu-label menu-label-stack"><span>Utwórz usługę</span><span class="menu-sub">Nowy klient albo stary po kodzie MSS / QR</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz warsztatu</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci warsztatu</span><span class="menu-sub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci</span><span class="menu-sub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="menu-btn menu-wide" data-go="workshop"><span class="menu-label menu-label-stack"><span>Mój warsztat</span><span class="menu-sub">Nazwa, NIP, adres, godziny, PIN</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       </nav>
     </div>
@@ -280,11 +280,6 @@
 
     <button id="createWorkshopBtn" class="primary">Utwórz warsztat</button>
     <p id="workshopMessage" class="message" role="status" aria-live="polite"></p>
-
-    <nav class="menu-list" aria-label="Klienci i kalendarz warsztatu">
-      <button type="button" class="menu-btn menu-wide" data-go="workshopClients"><span class="menu-label menu-label-stack"><span>Klienci warsztatu</span><span class="menu-sub" id="workshopClientsSub">Baza klientów i ich motocykli</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="menu-btn menu-wide" data-go="workshopCalendar"><span class="menu-label menu-label-stack"><span>Kalendarz warsztatu</span><span class="menu-sub">Wizyty: dziś i najbliższe 7 dni</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
-    </nav>
   </section>
 
   <section id="screen-workshopClients" class="card screen hidden" data-screen="workshopClients">
@@ -338,14 +333,18 @@
       <button type="button" class="menu-btn menu-wide" data-go="workshopServiceAdd"><span class="menu-label menu-label-stack"><span>Utwórz usługę</span><span class="menu-sub">Pojazd wjechał na warsztat: zadania, zdjęcia, faktura</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="menu-btn menu-wide" data-go="workshopEntry"><span class="menu-label menu-label-stack"><span>Dodaj wpis serwisowy</span><span class="menu-sub">Wpis w 30 sekund, z podpisem warsztatu</span></span><span class="menu-arrow" aria-hidden="true">›</span></button>
     </nav>
-    <h3 class="client-history-title">Naklejka dla klienta</h3>
-    <p class="muted" id="clientStickerHint">Wydrukuj naklejkę z logo MSS i kodem QR pojazdu klienta. Klient przykleja ją pod siedzeniem.</p>
-    <label for="clientStickerCode">Kod pojazdu klienta</label>
-    <input id="clientStickerCode" type="text" maxlength="12" autocomplete="off"
-      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
-    <button type="button" id="printClientStickerBtn" class="primary">Wydrukuj naklejkę dla klienta</button>
-    <h3 class="client-history-title">Usługi klienta</h3>
-    <div id="workshopClientServices" class="menu-list"></div>
+    <section class="service-section">
+      <h3 class="client-history-title">Usługi</h3>
+      <div id="workshopClientServices" class="menu-list"></div>
+    </section>
+    <section class="service-section">
+      <h3 class="client-history-title">Naklejka</h3>
+      <p class="muted" id="clientStickerHint">Logo MSS i kod QR pojazdu. Klient przykleja ją pod siedzeniem.</p>
+      <label for="clientStickerCode">Kod pojazdu klienta</label>
+      <input id="clientStickerCode" type="text" maxlength="12" autocomplete="off"
+        autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
+      <button type="button" id="printClientStickerBtn" class="small ghost">Wydrukuj naklejkę dla klienta</button>
+    </section>
     <h3 class="client-history-title">Historia pojazdu</h3>
     <div id="workshopClientHistory"></div>
     <p id="workshopClientMessage" class="message" role="status" aria-live="polite"></p>
@@ -487,59 +486,91 @@
     <div id="workshopServiceStatus" class="appointment-actions"></div>
     <p id="workshopServiceMessage" class="message" role="status" aria-live="polite"></p>
 
-    <h3 class="client-history-title">Dane usługi</h3>
-    <label for="serviceDetailCode">Kod pojazdu (opcjonalnie)</label>
-    <input id="serviceDetailCode" type="text" maxlength="12" autocomplete="off"
-      autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
-    <label for="serviceDetailDate">Data przyjęcia</label>
-    <input id="serviceDetailDate" type="date">
-    <label for="serviceDetailMileage">Przebieg (km, opcjonalnie)</label>
-    <input id="serviceDetailMileage" type="number" inputmode="numeric" min="0">
-    <button type="button" id="saveServiceDetailsBtn" class="small ghost">Zapisz dane usługi</button>
-    <button type="button" id="printServiceStickerBtn" class="primary">Wydrukuj naklejkę dla klienta</button>
-    <p class="muted">Ta sama naklejka co u właściciela: logo MSS, duży QR, nazwa pojazdu i kod. Druk z przeglądarki albo telefonu, bez zamawiania.</p>
+    <details class="service-details">
+      <summary>Dane usługi</summary>
+      <label for="serviceDetailCode">Kod pojazdu (opcjonalnie)</label>
+      <input id="serviceDetailCode" type="text" maxlength="12" autocomplete="off"
+        autocapitalize="characters" spellcheck="false" placeholder="MSS-XXXXX">
+      <label for="serviceDetailDate">Data przyjęcia</label>
+      <input id="serviceDetailDate" type="date">
+      <label for="serviceDetailMileage">Przebieg (km, opcjonalnie)</label>
+      <input id="serviceDetailMileage" type="number" inputmode="numeric" min="0">
+      <button type="button" id="saveServiceDetailsBtn" class="small ghost">Zapisz dane usługi</button>
+    </details>
 
-    <h3 class="client-history-title">Lista zadań</h3>
-    <div id="workshopServiceTasks"></div>
-    <label for="serviceTaskCategory">Kategoria zadania</label>
-    <select id="serviceTaskCategory"></select>
-    <label for="serviceTaskTitle">Zadanie</label>
-    <input id="serviceTaskTitle" type="text" maxlength="160" placeholder="np. Wymiana oleju i filtra">
-    <button type="button" id="addServiceTaskBtn" class="small ghost">Dodaj zadanie</button>
+    <section class="service-section">
+      <h3 class="client-history-title">Zadania</h3>
+      <div id="workshopServiceTasks"></div>
+      <label for="serviceTaskCategory">Kategoria zadania</label>
+      <select id="serviceTaskCategory"></select>
+      <label for="serviceTaskTitle">Zadanie</label>
+      <input id="serviceTaskTitle" type="text" maxlength="160" placeholder="np. Wymiana oleju i filtra">
+      <button type="button" id="addServiceTaskBtn" class="small ghost">Dodaj zadanie</button>
+    </section>
 
-    <h3 class="client-history-title">Notatki mechanika</h3>
-    <p class="muted">Tylko dla warsztatu. Nie trafiają do historii pojazdu.</p>
-    <textarea id="serviceInternalNotes" maxlength="4000" placeholder="Co widać, co sprawdzić, co na później…"></textarea>
-    <button type="button" id="saveServiceNotesBtn" class="small ghost">Zapisz notatki</button>
+    <section class="service-section">
+      <h3 class="client-history-title">Notatki</h3>
+      <p class="muted">Tylko dla warsztatu. Nie trafiają do historii pojazdu.</p>
+      <textarea id="serviceInternalNotes" maxlength="4000" placeholder="Co widać, co sprawdzić, co na później…"></textarea>
+      <button type="button" id="saveServiceNotesBtn" class="small ghost">Zapisz notatki</button>
+    </section>
 
-    <h3 class="client-history-title">Zdjęcia przed / po</h3>
-    <div id="workshopServicePhotos"></div>
-    <label for="servicePhotoBefore">Zdjęcie przed (JPG/PNG/WebP, max 5 MB)</label>
-    <input id="servicePhotoBefore" type="file" accept="image/jpeg,image/png,image/webp">
-    <label for="servicePhotoAfter">Zdjęcie po (JPG/PNG/WebP, max 5 MB)</label>
-    <input id="servicePhotoAfter" type="file" accept="image/jpeg,image/png,image/webp">
-    <label class="checkbox-row"><input id="serviceSharePhotos" type="checkbox">
-      <span>Po zamknięciu usługi klient widzi zdjęcia pod kodem pojazdu</span></label>
+    <section class="service-section">
+      <h3 class="client-history-title">Zdjęcia</h3>
+      <div id="workshopServicePhotos"></div>
+      <div class="service-photo-add">
+        <p class="service-photo-kind">Przed</p>
+        <div class="service-photo-actions">
+          <button type="button" class="small ghost" data-photo-button="before-camera">Zrób zdjęcie</button>
+          <button type="button" class="small ghost" data-photo-button="before-library">Wybierz z biblioteki</button>
+        </div>
+        <input id="servicePhotoBeforeCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie przed usługą aparatem">
+        <input id="servicePhotoBefore" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie przed usługą z biblioteki">
+      </div>
+      <div class="service-photo-add">
+        <p class="service-photo-kind">Po</p>
+        <div class="service-photo-actions">
+          <button type="button" class="small ghost" data-photo-button="after-camera">Zrób zdjęcie</button>
+          <button type="button" class="small ghost" data-photo-button="after-library">Wybierz z biblioteki</button>
+        </div>
+        <input id="servicePhotoAfterCamera" class="hidden-file-input" type="file" accept="image/*" capture="environment" aria-label="Zrób zdjęcie po usłudze aparatem">
+        <input id="servicePhotoAfter" class="hidden-file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Wybierz zdjęcie po usłudze z biblioteki">
+      </div>
+      <p class="muted">Aparat otwiera się od razu na telefonie. Duże zdjęcie aplikacja sama zmniejszy przed wgraniem (limit 5 MB). Jeśli aparat jest niedostępny, telefon pokaże wybór pliku — wtedy wybierz zdjęcie z biblioteki.</p>
+      <label class="checkbox-row"><input id="serviceSharePhotos" type="checkbox">
+        <span>Po zamknięciu usługi klient widzi zdjęcia pod kodem pojazdu</span></label>
+    </section>
 
-    <h3 class="client-history-title">Faktura / rachunek</h3>
-    <p class="muted">Opcjonalnie. Bez faktury usługa też działa, kwota nie jest wymagana.</p>
-    <p class="muted" id="serviceInvoiceCurrent"></p>
-    <label for="serviceInvoiceFile">Podepnij fakturę lub rachunek (PDF/JPG/PNG/WebP, max 5 MB)</label>
-    <input id="serviceInvoiceFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
-    <button type="button" id="viewServiceInvoiceBtn" class="small ghost hidden">Zobacz podpięty dokument</button>
-    <label for="serviceInvoiceNumber">Albo wystaw własny dokument — numer (opcjonalnie)</label>
-    <input id="serviceInvoiceNumber" type="text" maxlength="80" placeholder="np. FV 12/2026">
-    <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa | kwota</label>
-    <textarea id="serviceInvoiceItems" placeholder="Olej i filtr | 250&#10;Robocizna | 300"></textarea>
-    <p class="muted" id="serviceInvoiceTotal"></p>
-    <button type="button" id="saveServiceInvoiceBtn" class="small ghost">Zapisz własny dokument</button>
-    <button type="button" id="downloadServiceInvoiceBtn" class="small ghost">Pobierz własny dokument</button>
+    <section class="service-section">
+      <h3 class="client-history-title">Faktura/rachunek</h3>
+      <p class="muted">Opcjonalnie. Bez faktury usługa też działa, kwota nie jest wymagana.</p>
+      <p class="muted" id="serviceInvoiceCurrent"></p>
+      <button type="button" id="attachServiceInvoiceBtn" class="small ghost">Podepnij fakturę lub rachunek</button>
+      <p class="muted">PDF/JPG/PNG/WebP, max 5 MB.</p>
+      <input id="serviceInvoiceFile" class="hidden-file-input" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" aria-label="Podepnij fakturę lub rachunek">
+      <button type="button" id="viewServiceInvoiceBtn" class="small ghost hidden">Zobacz podpięty dokument</button>
+      <label for="serviceInvoiceNumber">Albo wystaw własny dokument — numer (opcjonalnie)</label>
+      <input id="serviceInvoiceNumber" type="text" maxlength="80" placeholder="np. FV 12/2026">
+      <label for="serviceInvoiceItems">Pozycje, jedna w linii: nazwa | kwota</label>
+      <textarea id="serviceInvoiceItems" placeholder="Olej i filtr | 250&#10;Robocizna | 300"></textarea>
+      <p class="muted" id="serviceInvoiceTotal"></p>
+      <button type="button" id="saveServiceInvoiceBtn" class="small ghost">Zapisz własny dokument</button>
+      <button type="button" id="downloadServiceInvoiceBtn" class="small ghost">Pobierz własny dokument</button>
+    </section>
 
-    <h3 class="client-history-title">Zamknięcie usługi</h3>
-    <p class="muted">Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
-      Klient zobaczy wpis pod QR/kodem. Notatki wewnętrzne nie wychodzą.</p>
-    <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę i dodaj wpis do historii</button>
-    <button type="button" id="deleteWorkshopServiceBtn" class="small ghost danger">Usuń usługę</button>
+    <section class="service-section">
+      <h3 class="client-history-title">Naklejka</h3>
+      <p class="muted">Logo MSS, duży QR, nazwa pojazdu i kod. Druk z przeglądarki albo telefonu, bez zamawiania.</p>
+      <button type="button" id="printServiceStickerBtn" class="small ghost">Wydrukuj naklejkę dla klienta</button>
+    </section>
+
+    <section class="service-section service-close-section">
+      <h3 class="client-history-title">Zamknięcie</h3>
+      <p class="muted">Zrobione zadania trafią do historii pojazdu, podpisane nazwą warsztatu.
+        Klient zobaczy wpis pod QR/kodem. Notatki wewnętrzne nie wychodzą.</p>
+      <button type="button" id="closeWorkshopServiceBtn" class="primary">Zamknij usługę i dodaj wpis do historii</button>
+      <button type="button" id="deleteWorkshopServiceBtn" class="small ghost danger">Usuń usługę</button>
+    </section>
   </section>
 
   <section id="screen-workshopCalendar" class="card screen hidden" data-screen="workshopCalendar">
@@ -831,7 +862,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=48"></script>
+<script src="assets/pwa.js?v=49"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -844,9 +875,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=48"></script>
-<script src="assets/code-scanner.js?v=48"></script>
-<script src="assets/qrcode.js?v=48"></script>
+<script src="assets/logic.js?v=49"></script>
+<script src="assets/code-scanner.js?v=49"></script>
+<script src="assets/qrcode.js?v=49"></script>
 <script>
 'use strict';
 
@@ -2673,9 +2704,6 @@ function fillWorkshopForm() {
     : 'PIN jest tylko dla mechanika bez konta po zeskanowaniu kodu QR klienta. ' +
       'Ty, zalogowany, dodasz wpisy bez PIN-u.';
   $('createWorkshopBtn').textContent = w ? 'Zapisz warsztat' : 'Utwórz warsztat';
-  $('workshopClientsSub').textContent = w
-    ? 'Baza klientów i ich motocykli'
-    : 'Najpierw utwórz warsztat powyżej';
 }
 
 function workshopProfileValues() {
@@ -3853,10 +3881,65 @@ function serviceFilePath(file, prefix) {
     currentWorkshopService.id + '/' + prefix + '-' + Date.now() + '.' + ext;
 }
 
+/* Zdjęcie z aparatu: duże zdjęcie zmniejszamy w telefonie do
+   maks. 1920 px i JPG, zanim trafi do prywatnego bucketa (limit 5 MB).
+   Jak przeglądarka nie umie odczytać zdjęcia, zwracamy oryginał
+   i dalsza walidacja powie wprost, co jest nie tak. */
+async function prepareServicePhoto(file) {
+  if (!file || !/^image\//.test(file.type || '')) return file;
+  try {
+    var bitmap = null;
+    if (window.createImageBitmap) {
+      try { bitmap = await createImageBitmap(file); } catch (e) { bitmap = null; }
+    }
+    var width = bitmap ? bitmap.width : 0;
+    var height = bitmap ? bitmap.height : 0;
+    var img = null;
+    var objectUrl = null;
+    if (!bitmap) {
+      objectUrl = URL.createObjectURL(file);
+      img = new Image();
+      await new Promise(function (resolve, reject) {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+      width = img.naturalWidth;
+      height = img.naturalHeight;
+    }
+    var plan = L.photoResizePlan(width, height);
+    var needsConvert = ['image/jpeg', 'image/png', 'image/webp']
+      .indexOf(file.type) === -1;
+    if (!plan || (!plan.resized && !needsConvert &&
+        file.size <= L.SERVICE_FILE_MAX_BYTES)) {
+      if (bitmap && bitmap.close) bitmap.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      return file;
+    }
+    var canvas = document.createElement('canvas');
+    canvas.width = plan.width;
+    canvas.height = plan.height;
+    canvas.getContext('2d').drawImage(bitmap || img, 0, 0, plan.width, plan.height);
+    if (bitmap && bitmap.close) bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    var blob = await new Promise(function (resolve) {
+      canvas.toBlob(resolve, 'image/jpeg', 0.82);
+    });
+    if (!blob) return file;
+    var base = String(file.name || 'zdjecie').replace(/\.[^.]+$/, '') || 'zdjecie';
+    return new File([blob], base + '.jpg',
+      { type: 'image/jpeg', lastModified: Date.now() });
+  } catch (e) {
+    return file;
+  }
+}
+
 async function uploadServicePhoto(kind, input) {
   var service = currentWorkshopService;
-  var file = input.files && input.files[0];
-  if (!service || !file) return;
+  var picked = input.files && input.files[0];
+  if (!service || !picked) return;
+  setMessage('workshopServiceMessage', 'Przygotowanie zdjęcia…');
+  var file = await prepareServicePhoto(picked);
   var check = L.validateServiceFile(file, 'photo');
   if (!check.ok) {
     setMessage('workshopServiceMessage', check.error, 'error');
@@ -4698,13 +4781,31 @@ function bindEvents() {
   $('saveServiceDetailsBtn').addEventListener('click', saveServiceDetails);
   $('addServiceTaskBtn').addEventListener('click', addServiceTask);
   $('saveServiceNotesBtn').addEventListener('click', saveServiceNotes);
-  $('servicePhotoBefore').addEventListener('change', function () {
-    uploadServicePhoto('before', $('servicePhotoBefore'));
-  });
-  $('servicePhotoAfter').addEventListener('change', function () {
-    uploadServicePhoto('after', $('servicePhotoAfter'));
+  /* Zdjęcia usługi: osobno aparat (capture) i biblioteka, przed i po.
+     Na telefonie „Zrób zdjęcie” otwiera aparat; jak aparat jest
+     niedostępny, przeglądarka pokazuje wybór pliku (fallback). */
+  [['before', 'servicePhotoBeforeCamera'], ['before', 'servicePhotoBefore'],
+   ['after', 'servicePhotoAfterCamera'], ['after', 'servicePhotoAfter']]
+    .forEach(function (pair) {
+      $(pair[1]).addEventListener('change', function () {
+        uploadServicePhoto(pair[0], $(pair[1]));
+      });
+    });
+  document.querySelectorAll('[data-photo-button]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = {
+        'before-camera': 'servicePhotoBeforeCamera',
+        'before-library': 'servicePhotoBefore',
+        'after-camera': 'servicePhotoAfterCamera',
+        'after-library': 'servicePhotoAfter'
+      }[button.dataset.photoButton];
+      if (target) $(target).click();
+    });
   });
   $('serviceSharePhotos').addEventListener('change', saveServiceNotes);
+  $('attachServiceInvoiceBtn').addEventListener('click', function () {
+    $('serviceInvoiceFile').click();
+  });
   $('serviceInvoiceFile').addEventListener('change', function () {
     uploadServiceInvoice($('serviceInvoiceFile'));
   });

@@ -3807,3 +3807,62 @@ body.app #screen-workshopTab .menu-list {
 body.app #screen-workshopTab .menu-list button.menu-btn {
   align-self: start;
 }
+
+/* ===== v49 2026-12-31: porządek w Zakładce dla Warsztatów =====
+   Jeden ekran, jedna robota: na górze „Utwórz usługę”, poniżej spokojna
+   lista Kalendarz / Klienci / Mój warsztat. Ekran usługi sekcjami:
+   Zadania, Notatki, Zdjęcia, Faktura/rachunek, Naklejka, Zamknięcie.
+   Zdjęcia: osobno aparat i biblioteka, przed i po. */
+body.app #screen-workshopTab .menu-list { gap: calc(1.6 * var(--u)); }
+body.app #workshopTabName {
+  margin: calc(1 * var(--u)) 0 calc(2 * var(--u));
+  font-size: calc(3.1 * var(--u));
+  color: #cfc4ab;
+}
+body.app .service-section {
+  margin-top: calc(3.2 * var(--u));
+  padding-top: calc(2.2 * var(--u));
+  border-top: 1px solid rgba(216, 179, 106, 0.22);
+  text-align: left;
+}
+body.app .service-section .client-history-title { margin-top: 0; }
+body.app .service-section .menu-list { margin-top: calc(1.6 * var(--u)); }
+body.app .service-details {
+  margin-top: calc(2.4 * var(--u));
+  padding: calc(2 * var(--u)) calc(3 * var(--u));
+  border: 1px solid rgba(216, 179, 106, 0.22);
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(216, 179, 106, 0.03);
+  text-align: left;
+}
+body.app .service-details summary {
+  font-size: calc(3.3 * var(--u));
+  font-weight: 650;
+  color: #e8d5a8;
+  cursor: pointer;
+}
+body.app .service-photo-add { margin-top: calc(2.4 * var(--u)); }
+body.app .service-photo-kind {
+  margin: 0 0 calc(1.2 * var(--u));
+  font-size: calc(3.2 * var(--u));
+  font-weight: 650;
+  color: #e8d5a8;
+}
+body.app .service-photo-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(1.6 * var(--u));
+}
+body.app .service-photo-actions button { width: 100%; margin: 0; }
+body.app .hidden-file-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+body.app #screen-workshopService label {
+  margin: calc(1.9 * var(--u)) 0 calc(1 * var(--u));
+}
+body.app #screen-workshopService textarea { min-height: calc(13 * var(--u)); }
+body.app .service-close-section .primary { margin-top: calc(2 * var(--u)); }
+body.app #deleteWorkshopServiceBtn { margin-top: calc(2 * var(--u)); }

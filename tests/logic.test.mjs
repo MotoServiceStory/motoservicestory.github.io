@@ -915,3 +915,16 @@ test('validateNewClientService: nowy klient i usługa w jednym flow', () => {
   assert.ok(bad.errors.vehicleCode);
   assert.ok(bad.errors.receivedDate);
 });
+test('photoResizePlan: zdjęcie z aparatu zmniejszane do 1920 px', () => {
+  const big = L.photoResizePlan(4032, 3024);
+  assert.equal(big.resized, true);
+  assert.equal(big.width, 1920);
+  assert.equal(big.height, 1440);
+  const portrait = L.photoResizePlan(3024, 4032);
+  assert.equal(portrait.width, 1440);
+  assert.equal(portrait.height, 1920);
+  const small = L.photoResizePlan(1200, 900);
+  assert.deepEqual(small, { width: 1200, height: 900, resized: false });
+  assert.equal(L.photoResizePlan(0, 900), null);
+  assert.equal(L.SERVICE_PHOTO_MAX_EDGE, 1920);
+});

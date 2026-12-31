@@ -921,6 +921,26 @@
     return { ok: true, error: null };
   }
 
+  /* Zdjęcie z aparatu telefonu bywa większe niż limit 5 MB i ma
+     kilka tysięcy pikseli. Przed wgraniem zmniejszamy je w przeglądarce
+     do maks. 1920 px dłuższego boku (proporcje bez zmian), więc limit
+     bucketa zostaje, a mechanik nie musi nic robić ręcznie. */
+  var SERVICE_PHOTO_MAX_EDGE = 1920;
+  function photoResizePlan(width, height, maxEdge) {
+    var w = Math.floor(Number(width) || 0);
+    var h = Math.floor(Number(height) || 0);
+    var max = Math.floor(Number(maxEdge) || SERVICE_PHOTO_MAX_EDGE);
+    if (w <= 0 || h <= 0 || max <= 0) return null;
+    var longest = Math.max(w, h);
+    if (longest <= max) return { width: w, height: h, resized: false };
+    var scale = max / longest;
+    return {
+      width: Math.max(1, Math.round(w * scale)),
+      height: Math.max(1, Math.round(h * scale)),
+      resized: true
+    };
+  }
+
   /* Naklejka dla klienta drukowana przez mechanika: ten sam układ co
      u właściciela, QR prowadzi do publicznej historii po kodzie. */
   function stickerPrintData(vehicleName, vehicleCode) {
@@ -1249,6 +1269,8 @@
     formatMoney: formatMoney,
     buildServiceCloseNote: buildServiceCloseNote,
     validateServiceFile: validateServiceFile,
+    photoResizePlan: photoResizePlan,
+    SERVICE_PHOTO_MAX_EDGE: SERVICE_PHOTO_MAX_EDGE,
     stickerPrintData: stickerPrintData,
     findWorkshopClientsByCode: findWorkshopClientsByCode,
     validateNewClientService: validateNewClientService,
