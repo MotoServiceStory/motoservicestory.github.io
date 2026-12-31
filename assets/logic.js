@@ -1246,16 +1246,27 @@
     return validateTaxId(raw);
   }
 
-  /* Zakładka dla Warsztatów: wnętrze (kalendarz, klienci, profil)
-     otwiera się właścicielowi warsztatu oraz administratorowi
-     aplikacji (pełny dostęp do sprawdzania). Bez warsztatu i bez
-     pełnego dostępu ekran jest zablokowany i pokazuje tylko opis
-     oraz założenie warsztatu. Danych broni RLS w bazie, a status
-     administratora potwierdza funkcja is_app_admin() w bazie —
-     to jest tylko stan ekranu. */
-  function workshopTabState(workshop, loaded, isAppAdmin) {
+  /* Zakładka dla Warsztatów (plan Warsztat 199,99 zł/rok):
+     wnętrze (klienci, kalendarz, usługi) otwiera się przy aktywnym
+     planie oraz administratorowi aplikacji (pełny dostęp bez
+     płatności). Warsztat bez planu widzi ekran zakupu ('pay'),
+     konto bez warsztatu opis i założenie warsztatu ('locked').
+     Danych broni RLS w bazie (has_workshop_plan), a statusy
+     potwierdzają funkcje bazy — to jest tylko stan ekranu. */
+  function workshopTabState(workshop, loaded, isAppAdmin, hasWorkshopPlan) {
     if (!loaded) return 'loading';
-    return (workshop || isAppAdmin) ? 'inside' : 'locked';
+    if (isAppAdmin) return 'inside';
+    if (!workshop) return 'locked';
+    return hasWorkshopPlan ? 'inside' : 'pay';
+  }
+
+  /* Czy plan Warsztat jest aktywny na dany dzień (data końca
+     włącznie, jak has_workshop_plan() w bazie). */
+  function workshopPlanActive(profile, today) {
+    var expires = profile && profile.workshop_plan_expires_at;
+    if (!expires) return false;
+    var day = today || new Date().toISOString().slice(0, 10);
+    return String(expires).slice(0, 10) >= day;
   }
 
   function createNavigator(screens, initial) {
@@ -1478,6 +1489,7 @@
     validateWorkshopTaxId: validateWorkshopTaxId,
     formatTaxId: formatTaxId,
     workshopTabState: workshopTabState,
+    workshopPlanActive: workshopPlanActive,
     createNavigator: createNavigator
   };
 });

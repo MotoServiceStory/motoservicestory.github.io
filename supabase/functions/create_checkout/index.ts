@@ -1,5 +1,9 @@
-// create_checkout — sesja Stripe Checkout dla Premium (sprzedaż B2C).
-// POST (JWT użytkownika) {plan:"premium_year"|"lifetime"} -> {url}
+// create_checkout — sesja Stripe Checkout: Premium (B2C) i Warsztat.
+// POST (JWT użytkownika)
+// {plan:"premium_year"|"lifetime"|"workshop_year"} -> {url}
+// Warsztat: mode=subscription, cena 199,99 zł/rok z sekretu
+// STRIPE_PRICE_WORKSHOP; plan trzymany osobno od Premium
+// (profiles.workshop_plan_expires_at), webhook nadaje po płatności.
 // Premium roczne: mode=subscription, istniejąca cena 24,99 zł/rok
 // z sekretu STRIPE_PRICE_ID (produkt „MotoServiceStory - Premium”);
 // STRIPE_PRICE_PREMIUM_YEAR, jeśli ustawiony, ma pierwszeństwo.
@@ -35,17 +39,23 @@ serve(async (req) => {
     const body = await parseJsonBody(req);
     if (!body) return errorResponse("Nieprawidłowe dane żądania.", 400);
 
-    const plan = body.plan === "lifetime" ? "lifetime" : "premium_year";
+    const plan = body.plan === "lifetime"
+      ? "lifetime"
+      : body.plan === "workshop_year"
+      ? "workshop_year"
+      : "premium_year";
 
     const supabase = createServiceClient();
     const user = await requireUser(req, supabase);
     if (!user) {
-      return errorResponse("Zaloguj się, aby kupić Premium.", 401);
+      return errorResponse("Zaloguj się, aby kupić plan.", 401);
     }
 
     const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
     const priceId = plan === "lifetime"
       ? Deno.env.get("STRIPE_PRICE_LIFETIME")
+      : plan === "workshop_year"
+      ? Deno.env.get("STRIPE_PRICE_WORKSHOP")
       : (Deno.env.get("STRIPE_PRICE_PREMIUM_YEAR") ??
         Deno.env.get("STRIPE_PRICE_ID"));
     if (!secretKey || !priceId) {
@@ -62,7 +72,9 @@ serve(async (req) => {
     // żeby subskrypcje i faktury trzymały się jednego customer.
     const { data: profile } = await supabase
       .from("profiles")
-      .select("stripe_customer_id, plan, subscription_expires_at")
+      .select(
+        "stripe_customer_id, plan, subscription_expires_at, workshop_plan_expires_at",
+      )
       .eq("id", user.id)
       .maybeSingle();
 
@@ -93,6 +105,21 @@ serve(async (req) => {
       }
     }
 
+    if (plan === "workshop_year") {
+      const today = new Date().toISOString().slice(0, 10);
+      if (
+        profile?.workshop_plan_expires_at &&
+        profile.workshop_plan_expires_at >= today
+      ) {
+        return errorResponse(
+          "Masz już aktywny plan Warsztat do " +
+            profile.workshop_plan_expires_at +
+            ". Odnowienie pobierze się automatycznie.",
+          409,
+        );
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: plan === "lifetime" ? "payment" : "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
@@ -100,11 +127,15 @@ serve(async (req) => {
       customer: profile?.stripe_customer_id ?? undefined,
       customer_email: profile?.stripe_customer_id ? undefined : user.email,
       metadata: { user_id: user.id, plan },
-      subscription_data: plan === "premium_year"
+      subscription_data: plan !== "lifetime"
         ? { metadata: { user_id: user.id, plan } }
         : undefined,
-      success_url: `${APP_URL}?payment=success`,
-      cancel_url: `${APP_URL}?payment=cancel`,
+      success_url: plan === "workshop_year"
+        ? `${APP_URL}?payment=workshop-success`
+        : `${APP_URL}?payment=success`,
+      cancel_url: plan === "workshop_year"
+        ? `${APP_URL}?payment=workshop-cancel`
+        : `${APP_URL}?payment=cancel`,
     });
 
     if (!session.url) {

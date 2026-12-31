@@ -1,5 +1,7 @@
 // rapid-processor — webhook Stripe (nazwa historyczna, endpoint zostaje).
-// Weryfikuje podpis (STRIPE_WEBHOOK_SECRET), nadaje/odbiera Premium:
+// Weryfikuje podpis (STRIPE_WEBHOOK_SECRET), nadaje/odbiera Premium
+// oraz plan Warsztat 199,99 zł/rok (metadata plan='workshop_year',
+// profiles.workshop_plan_expires_at — osobno od Premium):
 //  - checkout.session.completed: Premium rok (subscription) albo
 //    na zawsze (payment/lifetime, subscription_expires_at=NULL),
 //    a przy metadata type=stickers tworzy zamówienie naklejek
@@ -114,6 +116,91 @@ async function endPremium(
   }
 }
 
+
+/** Ustawia plan Warsztat na profilu i wiersz w subscriptions.
+ *  Osobno od Premium: nie rusza plan/subscription_expires_at. */
+async function grantWorkshop(
+  supabase: SupabaseClient,
+  opts: {
+    userId: string;
+    expiresAt: string;
+    customerId?: string | null;
+    subscriptionId?: string | null;
+    sessionId?: string | null;
+    status: string;
+  },
+): Promise<void> {
+  const profileUpdate: Record<string, unknown> = {
+    workshop_plan_expires_at: opts.expiresAt,
+  };
+  if (opts.customerId) profileUpdate.stripe_customer_id = opts.customerId;
+  if (opts.subscriptionId) {
+    profileUpdate.workshop_stripe_subscription_id = opts.subscriptionId;
+  }
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update(profileUpdate)
+    .eq("id", opts.userId);
+  if (profileError) throw new Error(profileError.message);
+
+  const row: Record<string, unknown> = {
+    user_id: opts.userId,
+    plan: "workshop_year",
+    status: opts.status,
+    expires_at: opts.expiresAt,
+    stripe_customer_id: opts.customerId ?? null,
+    stripe_subscription_id: opts.subscriptionId ?? null,
+    stripe_session_id: opts.sessionId ?? null,
+  };
+  const conflict = opts.sessionId
+    ? "stripe_session_id"
+    : "stripe_subscription_id";
+  const { error: subError } = await supabase
+    .from("subscriptions")
+    .upsert(row, { onConflict: conflict, ignoreDuplicates: false });
+  if (subError) throw new Error(subError.message);
+}
+
+/** Kończy plan Warsztat po okresie (data końca zostaje na profilu,
+ *  bramka has_workshop_plan() sama przestaje wpuszczać). */
+async function endWorkshop(
+  supabase: SupabaseClient,
+  userId: string,
+  expiresAt: string | null,
+  status: string,
+  subscriptionId?: string | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from("profiles")
+    .update({ workshop_plan_expires_at: expiresAt })
+    .eq("id", userId);
+  if (error) throw new Error(error.message);
+  if (subscriptionId) {
+    await supabase
+      .from("subscriptions")
+      .update({ status, expires_at: expiresAt })
+      .eq("stripe_subscription_id", subscriptionId);
+  }
+}
+
+/** Który plan obsługuje subskrypcja: metadata, a w razie jej braku
+ *  powiązanie na profilu (workshop vs premium). */
+async function planForSubscription(
+  supabase: SupabaseClient,
+  subscription: Stripe.Subscription,
+  userId: string,
+): Promise<string> {
+  if (subscription.metadata?.plan) return subscription.metadata.plan;
+  const { data } = await supabase
+    .from("profiles")
+    .select("workshop_stripe_subscription_id")
+    .eq("id", userId)
+    .maybeSingle();
+  return data?.workshop_stripe_subscription_id === subscription.id
+    ? "workshop_year"
+    : "premium_year";
+}
+
 async function userIdForSubscription(
   supabase: SupabaseClient,
   subscription: Stripe.Subscription,
@@ -126,6 +213,12 @@ async function userIdForSubscription(
     .eq("stripe_subscription_id", subscription.id)
     .maybeSingle();
   if (data?.id) return data.id;
+  const { data: byWorkshopSub } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("workshop_stripe_subscription_id", subscription.id)
+    .maybeSingle();
+  if (byWorkshopSub?.id) return byWorkshopSub.id;
   const customerId = typeof subscription.customer === "string"
     ? subscription.customer
     : subscription.customer?.id;
@@ -243,15 +336,26 @@ serve(async (req) => {
             }
           }
         }
-        await grantPremium(supabase, {
-          userId,
-          plan,
-          expiresAt,
-          customerId,
-          subscriptionId,
-          sessionId: session.id,
-          status: "active",
-        });
+        if (plan === "workshop_year") {
+          await grantWorkshop(supabase, {
+            userId,
+            expiresAt: expiresAt ?? addOneYear(new Date()),
+            customerId,
+            subscriptionId,
+            sessionId: session.id,
+            status: "active",
+          });
+        } else {
+          await grantPremium(supabase, {
+            userId,
+            plan,
+            expiresAt,
+            customerId,
+            subscriptionId,
+            sessionId: session.id,
+            status: "active",
+          });
+        }
         break;
       }
 
@@ -267,16 +371,28 @@ serve(async (req) => {
         const customerId = typeof sub.customer === "string"
           ? sub.customer
           : sub.customer?.id ?? null;
-        await grantPremium(supabase, {
-          userId,
-          plan: sub.metadata?.plan ?? "premium_year",
-          expiresAt: sub.current_period_end
-            ? dateOnly(sub.current_period_end)
-            : addOneYear(new Date()),
-          customerId,
-          subscriptionId,
-          status: sub.status,
-        });
+        const paidPlan = await planForSubscription(supabase, sub, userId);
+        const paidExpires = sub.current_period_end
+          ? dateOnly(sub.current_period_end)
+          : addOneYear(new Date());
+        if (paidPlan === "workshop_year") {
+          await grantWorkshop(supabase, {
+            userId,
+            expiresAt: paidExpires,
+            customerId,
+            subscriptionId,
+            status: sub.status,
+          });
+        } else {
+          await grantPremium(supabase, {
+            userId,
+            plan: paidPlan,
+            expiresAt: paidExpires,
+            customerId,
+            subscriptionId,
+            status: sub.status,
+          });
+        }
         break;
       }
 
@@ -289,14 +405,18 @@ serve(async (req) => {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
         const userId = await userIdForSubscription(supabase, sub);
         if (!userId) break;
-        // Premium trwa do końca opłaconego okresu; potem plan=free.
-        await endPremium(
-          supabase,
-          userId,
-          sub.current_period_end ? dateOnly(sub.current_period_end) : null,
-          "past_due",
-          subscriptionId,
-        );
+        // Plan trwa do końca opłaconego okresu; potem bramka zamyka.
+        const failedPlan = await planForSubscription(supabase, sub, userId);
+        const failedExpires = sub.current_period_end
+          ? dateOnly(sub.current_period_end)
+          : null;
+        if (failedPlan === "workshop_year") {
+          await endWorkshop(
+            supabase, userId, failedExpires, "past_due", subscriptionId);
+        } else {
+          await endPremium(
+            supabase, userId, failedExpires, "past_due", subscriptionId);
+        }
         break;
       }
 
@@ -309,24 +429,39 @@ serve(async (req) => {
         const expiresAt = sub.current_period_end
           ? dateOnly(sub.current_period_end)
           : null;
+        const subPlan = await planForSubscription(supabase, sub, userId);
         if (
           event.type === "customer.subscription.deleted" ||
           sub.status === "canceled" || sub.status === "unpaid" ||
           sub.status === "incomplete_expired"
         ) {
-          await endPremium(supabase, userId, expiresAt, sub.status, sub.id);
+          if (subPlan === "workshop_year") {
+            await endWorkshop(supabase, userId, expiresAt, sub.status, sub.id);
+          } else {
+            await endPremium(supabase, userId, expiresAt, sub.status, sub.id);
+          }
         } else if (sub.status === "active" || sub.status === "trialing") {
           const customerId = typeof sub.customer === "string"
             ? sub.customer
             : sub.customer?.id ?? null;
-          await grantPremium(supabase, {
-            userId,
-            plan: sub.metadata?.plan ?? "premium_year",
-            expiresAt,
-            customerId,
-            subscriptionId: sub.id,
-            status: sub.status,
-          });
+          if (subPlan === "workshop_year") {
+            await grantWorkshop(supabase, {
+              userId,
+              expiresAt: expiresAt ?? addOneYear(new Date()),
+              customerId,
+              subscriptionId: sub.id,
+              status: sub.status,
+            });
+          } else {
+            await grantPremium(supabase, {
+              userId,
+              plan: subPlan,
+              expiresAt,
+              customerId,
+              subscriptionId: sub.id,
+              status: sub.status,
+            });
+          }
         }
         break;
       }

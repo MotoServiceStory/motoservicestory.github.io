@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSS">
-<link rel="stylesheet" href="assets/app.css?v=52">
+<link rel="stylesheet" href="assets/app.css?v=53">
 </head>
 <body class="app">
 
@@ -162,11 +162,41 @@
         albo nazwę warsztatu, który go dodał.</p>
       <p class="muted">Przy zakładaniu warsztatu podajesz NIP firmy. Jest
         niepubliczny i nie pokazuje się w historii pojazdu.</p>
+      <div class="plan-box">
+        <p class="plan-name">Plan Warsztat · 199,99 zł rocznie</p>
+        <p class="plan-points">Klienci, kalendarz, usługi, zdjęcia, faktury
+          i rachunki w telefonie. Większość pieniędzy z subskrypcji idzie
+          na rozwój projektu.</p>
+      </div>
       <button type="button" class="primary" data-go="workshop">Załóż warsztat</button>
+      <p class="muted">Po założeniu warsztatu opłacasz plan i zakładka
+        otwiera się od razu po płatności.</p>
+    </div>
+
+    <div id="workshopTabPay" class="hidden">
+      <p class="muted" id="workshopTabPayName"></p>
+      <div class="plan-box">
+        <p class="plan-name">Plan Warsztat · 199,99 zł rocznie</p>
+        <p class="plan-points">W środku: klienci warsztatu, kalendarz wizyt,
+          usługi z listą zadań, notatki ze zdjęciami, zdjęcia przed/po,
+          faktury i rachunki oraz naklejka z kodem dla klienta.</p>
+        <p class="plan-points">Większość pieniędzy z subskrypcji idzie
+          na rozwój projektu — w stronę giełdy motocykli z historią
+          serwisową z aplikacji.</p>
+        <p class="plan-points">Płatność kartą przez Stripe, odnowienie
+          automatyczne co rok. Możesz zrezygnować przed odnowieniem.</p>
+      </div>
+      <button type="button" class="primary" id="workshopPayBtn">Opłać plan Warsztat — 199,99 zł/rok</button>
+      <p id="workshopPayMessage" class="message" role="status" aria-live="polite"></p>
+      <p class="muted">Kupując plan Warsztat, akceptujesz
+        <a href="regulamin-sprzedazy.html">regulamin sprzedaży</a>.
+        Wpis z PIN-em po zeskanowaniu kodu QR klienta działa także
+        bez planu.</p>
     </div>
 
     <div id="workshopTabInside" class="hidden">
       <p class="muted" id="workshopTabName"></p>
+      <p class="muted" id="workshopPlanStatus"></p>
       <section class="open-services" aria-labelledby="openServicesTitle">
         <h3 class="client-history-title" id="openServicesTitle">Otwarte usługi</h3>
         <p class="muted">Niezakończone usługi zapisują się od razu. Kliknij, żeby wrócić do tej samej usługi.</p>
@@ -715,9 +745,9 @@
       <p class="plan-name">Premium · 24,99 zł/rok</p>
       <p class="plan-points">Pojazdy bez limitu · wpisy bez limitu · PT/OC/AC z przypomnieniami mailem · PDF · przekazanie pojazdu</p>
     </div>
-    <p class="muted">Premium to nie tylko funkcje. Pieniądze z subskrypcji idą
-      na rozwój aplikacji — docelowo na giełdę motocykli z historią serwisową,
-      bezpieczne miejsce do zakupów tworzone jako społeczność.</p>
+    <p class="muted">Premium to nie tylko funkcje. Większość pieniędzy
+      z subskrypcji idzie na rozwój projektu — docelowo na giełdę motocykli
+      z historią serwisową z aplikacji, tworzoną jako społeczność.</p>
     <button id="buyPremiumBtn" class="primary">Kup Premium — 24,99 zł/rok</button>
     <button id="buyLifetimeBtn">Premium na zawsze — 49,99 zł (pierwszych 50)</button>
     <p class="muted">Płatność przez Stripe, anulowanie w każdej chwili.
@@ -935,7 +965,7 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/pwa.js?v=52"></script>
+<script src="assets/pwa.js?v=53"></script>
 
 <div id="mechanicOverlay" class="mechanic-overlay hidden" role="dialog" aria-label="Kod pojazdu dla mechanika">
   <img class="mechanic-logo" src="assets/icons/icon-192.png" alt="Logo Moto Service Story" width="192" height="192">
@@ -948,9 +978,9 @@
   <button type="button" id="mechanicCloseBtn" class="mechanic-close">Zamknij</button>
 </div>
 
-<script src="assets/logic.js?v=52"></script>
-<script src="assets/code-scanner.js?v=52"></script>
-<script src="assets/qrcode.js?v=52"></script>
+<script src="assets/logic.js?v=53"></script>
+<script src="assets/code-scanner.js?v=53"></script>
+<script src="assets/qrcode.js?v=53"></script>
 <script>
 'use strict';
 
@@ -971,6 +1001,7 @@ var reports = [];
 var profile = null;
 var myWorkshop = null;
 var isAppAdmin = false;
+var hasWorkshopPlan = false;
 var workshopLoaded = false;
 var workshopFormFilled = false;
 var workshopHoursOriginal = null;
@@ -1183,6 +1214,7 @@ function demoData() {
     is_active: true
   };
   workshopLoaded = true;
+  hasWorkshopPlan = true;
   workshopClients = [
     {
       id: 'demo-client-1', workshop_id: 'demo-workshop', name: 'Jan Kowalski',
@@ -1417,7 +1449,7 @@ function enterApp(user) {
 async function loadProfile() {
   if (DEMO) { renderPlan(); return; }
   var result = await db.from('profiles')
-    .select('plan, subscription_expires_at, deadline_reminders_enabled')
+    .select('plan, subscription_expires_at, deadline_reminders_enabled, workshop_plan_expires_at')
     .eq('id', currentUser.id)
     .maybeSingle();
   if (!result.error && result.data) profile = result.data;
@@ -1501,6 +1533,20 @@ function handlePaymentReturn() {
   } else if (payment === 'cancel') {
     showScreen('premium');
     setMessage('premiumMessage', 'Płatność anulowana. Nic nie zostało pobrane.', 'info');
+  } else if (payment === 'workshop-success') {
+    showScreen('workshopTab');
+    setMessage('workshopPayMessage',
+      'Płatność przyjęta. Plan Warsztat włącza się automatycznie — jeśli zakładka się nie otworzyła, odśwież stronę za chwilę.',
+      'success');
+    setTimeout(function () {
+      workshopLoaded = false;
+      loadProfile();
+      openWorkshopTab();
+    }, 3000);
+  } else if (payment === 'workshop-cancel') {
+    showScreen('workshopTab');
+    setMessage('workshopPayMessage',
+      'Płatność anulowana. Nic nie zostało pobrane.', 'info');
   } else if (payment === 'stickers-success') {
     showScreen('home');
     setMessage('vehicleListMessage',
@@ -1559,6 +1605,23 @@ async function buyPremium(plan, button) {
   }
 }
 
+async function buyWorkshopPlan(button) {
+  if (DEMO) {
+    setMessage('workshopPayMessage', 'W trybie demo płatności są wyłączone.', 'info');
+    return;
+  }
+  busy(button, true, 'Przekierowanie do płatności…');
+  setMessage('workshopPayMessage', '');
+  try {
+    var data = await callFunction('create_checkout',
+      { plan: 'workshop_year' }, true);
+    if (!data.url) throw new Error('Nie udało się rozpocząć płatności.');
+    window.location.href = data.url;
+  } catch (e) {
+    setMessage('workshopPayMessage', e.message, 'error');
+    busy(button, false);
+  }
+}
 
 /* ---------------- pojazdy ---------------- */
 /* Ikona typu pojazdu (motocykl/samochód), jak na reklamie.
@@ -2623,24 +2686,39 @@ function updateWorkshopTabTile() {
   var sub = $('workshopTabTileSub');
   if (!sub) return;
   sub.textContent = myWorkshop
-    ? myWorkshop.name + ' · kalendarz i klienci'
+    ? myWorkshop.name + (hasWorkshopPlan || isAppAdmin
+        ? ' · kalendarz i klienci'
+        : ' · plan Warsztat 199,99 zł/rok')
     : (isAppAdmin
         ? 'Pełny dostęp · kalendarz i klienci'
-        : 'Tylko dla warsztatów · klienci i kalendarz');
+        : 'Tylko dla warsztatów · 199,99 zł/rok');
 }
 
 function renderWorkshopTab() {
-  var state = L.workshopTabState(myWorkshop, DEMO || workshopLoaded, isAppAdmin);
+  var state = L.workshopTabState(myWorkshop, DEMO || workshopLoaded,
+    isAppAdmin, hasWorkshopPlan);
   show('workshopTabLoading', state === 'loading');
   show('workshopTabError', false);
   show('workshopTabLocked', state === 'locked');
+  show('workshopTabPay', state === 'pay');
   show('workshopTabInside', state === 'inside');
+  if (state === 'pay' && myWorkshop) {
+    $('workshopTabPayName').textContent = 'Warsztat „' + myWorkshop.name +
+      '” jest założony. Opłać plan, aby otworzyć zakładkę.';
+  }
   if (state === 'inside') {
     $('workshopTabName').textContent = myWorkshop
       ? 'Warsztat „' + myWorkshop.name + '”. Tylko Ty widzisz te dane.' +
         (isAppAdmin ? ' Pełny dostęp właściciela aplikacji.' : '')
       : 'Pełny dostęp właściciela aplikacji. Utwórz warsztat testowy ' +
         'w „Mój warsztat”, aby sprawdzić kalendarz i klientów.';
+    $('workshopPlanStatus').textContent = isAppAdmin
+      ? 'Pełny dostęp właściciela aplikacji — bez płatności.'
+      : (profile && profile.workshop_plan_expires_at
+          ? 'Plan Warsztat aktywny do ' +
+            L.formatDate(profile.workshop_plan_expires_at) +
+            '. Odnowienie automatyczne co rok.'
+          : 'Plan Warsztat aktywny.');
     renderOpenWorkshopServices();
     if (!DEMO && myWorkshop && !openServicesLoading) {
       loadOpenWorkshopServices();
@@ -2656,6 +2734,7 @@ async function openWorkshopTab() {
   if (!workshopLoaded) {
     show('workshopTabLoading', false);
     show('workshopTabLocked', false);
+    show('workshopTabPay', false);
     show('workshopTabInside', false);
     show('workshopTabError', true);
     return;
@@ -2775,6 +2854,10 @@ async function loadWorkshop(force) {
      Błąd RPC = brak pełnego dostępu, aplikacja działa jak dotychczas. */
   var adminResult = await db.rpc('is_app_admin');
   isAppAdmin = !adminResult.error && adminResult.data === true;
+  /* Plan Warsztat potwierdza baza (has_workshop_plan: opłacony plan
+     albo pełny dostęp). Błąd RPC = brak planu, ekran zakupu. */
+  var planResult = await db.rpc('has_workshop_plan');
+  hasWorkshopPlan = !planResult.error && planResult.data === true;
   var result = await db.from('workshops')
     .select('id, name, tax_id, address, phone, hours, services, is_active')
     .eq('owner_user_id', currentUser.id)
@@ -5649,6 +5732,9 @@ function bindEvents() {
   $('acceptVehicleBtn').addEventListener('click', acceptVehicle);
   $('createWorkshopBtn').addEventListener('click', saveWorkshop);
   $('workshopTabRetryBtn').addEventListener('click', openWorkshopTab);
+  $('workshopPayBtn').addEventListener('click', function () {
+    buyWorkshopPlan($('workshopPayBtn'));
+  });
   $('addWorkshopClientSaveBtn').addEventListener('click', addWorkshopClient);
   $('deleteWorkshopClientBtn').addEventListener('click', deleteWorkshopClient);
   $('printClientStickerBtn').addEventListener('click', printClientSticker);
@@ -5758,6 +5844,19 @@ function bindEvents() {
         showScreen('premium');
         setMessage('premiumMessage',
           'Terminy PT/OC/AC z ostrzeżeniami są dostępne w Premium (24,99 zł/rok).', 'info');
+        return;
+      }
+      /* Wnętrze zakładki tylko z planem Warsztat (albo pełnym
+         dostępem); bez planu ekran zakupu. Profil warsztatu
+         ('workshop') zostaje dostępny przed płatnością. */
+      var workshopInsideScreens = ['workshopClients', 'workshopClientAdd',
+        'workshopClient', 'workshopEntry', 'workshopServiceStart',
+        'workshopServiceAdd', 'workshopService', 'workshopCalendar',
+        'workshopAppointmentAdd'];
+      if (!DEMO && workshopInsideScreens.indexOf(button.dataset.go) >= 0 &&
+          workshopLoaded && !isAppAdmin && !hasWorkshopPlan) {
+        showScreen('workshopTab');
+        renderWorkshopTab();
         return;
       }
       if (button.dataset.replace) nav.back();

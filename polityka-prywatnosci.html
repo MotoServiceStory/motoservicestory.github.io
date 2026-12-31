@@ -36,7 +36,9 @@ Kontakt: motoservicestory@gmail.com</p>
 <li>Adres e-mail użytkownika (logowanie)</li>
 <li>Dane dotyczące pojazdu (nazwa, przebieg, historia serwisowa), w tym terminy przeglądu technicznego (PT) oraz ubezpieczeń OC i AC wpisane przez użytkownika</li>
 <li>Dane warsztatu podane przez jego właściciela: nazwa, adres, telefon, godziny otwarcia, usługi oraz NIP firmy. NIP jest wymagany przy zakładaniu warsztatu i służy wyłącznie identyfikacji warsztatu. Jest niepubliczny: widzi go tylko właściciel warsztatu, nie pokazuje się w historii pojazdu ani w publicznym widoku po kodzie QR — tam widać wyłącznie nazwę warsztatu</li>
+<li>Dane klientów i wizyt warsztatu wpisane przez mechanika: imię i nazwisko lub nazwa klienta, telefon, motocykl, kod pojazdu, notatka oraz termin i status wizyty w kalendarzu</li>
 <li>Dane usługi warsztatu wpisane przez mechanika: klient, pojazd, zadania, osobne notatki wewnętrzne ze zdjęciami do każdej notatki, zdjęcia przed/po, faktury/rachunki jako zdjęcia lub pliki oraz własny rachunek z pozycjami i kwotą. Notatki, ich zdjęcia i dokumenty widzi wyłącznie właściciel warsztatu. Zdjęcia klient widzi pod kodem pojazdu tylko po zamknięciu usługi i tylko, gdy mechanik włączy ich udostępnienie</li>
+<li>Dane planu i płatności: rodzaj planu (Free, Premium, Premium na zawsze albo Warsztat), okres ważności oraz identyfikatory transakcji Stripe potrzebne do włączenia i odnowienia planu. Dane karty płatniczej przetwarza Stripe, aplikacja ich nie przechowuje</li>
 <li>Dane techniczne urządzenia (w zakresie niezbędnym do działania aplikacji)</li>
 <li>Anonimowa statystyka instalacji aplikacji: wyłącznie typ zdarzenia (kliknięcie przycisku pobierania, przyjęta instalacja, uruchomienie zainstalowanej aplikacji), platforma (Android/iOS/komputer), źródło przycisku i dzień — bez danych osobowych, bez adresu IP i bez identyfikatora urządzenia, więc zdarzenia nie da się powiązać z osobą</li>
 <li>Obraz z kamery przy skanowaniu kodu pojazdu jest przetwarzany wyłącznie na Twoim telefonie i nie jest wysyłany na serwer ani zapisywany</li>
@@ -50,11 +52,11 @@ Kontakt: motoservicestory@gmail.com</p>
 
 <ul>
 <li>utworzenia i obsługi konta użytkownika,</li>
-<li>umożliwienia zapisywania historii pojazdu,</li>
+<li>umożliwienia zapisywania historii pojazdu i pokazywania jej pod kodem QR oraz kodem pojazdu,</li>
 <li>identyfikacji warsztatu w zakładce dla Warsztatów (NIP firmy),</li>
-<li>realizacji subskrypcji Premium, w tym wysyłki przypomnień mailem o zbliżających się terminach PT/OC/AC (2 miesiące, 1 miesiąc i tydzień przed terminem) na adres e-mail konta — przypomnienia są domyślnie włączone dla Premium i można je wyłączyć w koncie (Konto → Przypomnienia mailem PT/OC/AC),</li>
-<li>realizacji zamówienia naklejek QR (adres wysyłki wykorzystywany jest wyłącznie do wysłania naklejek i nie służy do żadnych innych celów),</li>
-<li>zapewnienia działania aplikacji.</li>
+<li>prowadzenia przez warsztat klientów, kalendarza wizyt i usług z zadaniami, notatkami, zdjęciami oraz fakturami i rachunkami,</li>
+<li>realizacji subskrypcji Premium i Warsztat, w tym wysyłki przypomnień mailem o zbliżających się terminach PT/OC/AC (2 miesiące, 1 miesiąc i tydzień przed terminem) na adres e-mail konta — przypomnienia są domyślnie włączone dla Premium i można je wyłączyć w koncie (Konto → Przypomnienia mailem PT/OC/AC),</li>
+<li>logowania linkiem wysyłanym mailem oraz zapewnienia działania aplikacji.</li>
 </ul>
 
 <h2>4. Podstawa prawna przetwarzania</h2>
@@ -72,28 +74,32 @@ Kontakt: motoservicestory@gmail.com</p>
 
 <ul>
 <li>Supabase – infrastruktura bazy danych i uwierzytelnianie użytkowników,</li>
-<li>Brevo – wysyłka maili transakcyjnych (linki logowania oraz przypomnienia o terminach PT/OC/AC),</li>
-<li>Stripe – obsługa płatności (Premium oraz zamówienie naklejek, w tym adres wysyłki podany przy płatności),</li>
-<li>Google (w przypadku aplikacji mobilnej dostępnej w Google Play).</li>
+<li>Brevo – wysyłka maili transakcyjnych (polskie linki logowania oraz przypomnienia o terminach PT/OC/AC),</li>
+<li>Stripe – obsługa płatności za Premium, Premium na zawsze i plan Warsztat 199,99 zł/rok; status i data ważności planu są zapisywane na koncie użytkownika lub warsztatu,</li>
+<li>Google – logowanie kontem Google, jeśli użytkownik wybierze tę metodę.</li>
 </ul>
 
 <p>Dane nie są sprzedawane osobom trzecim.</p>
 
 <h2>6. Publiczny dostęp do historii pojazdu</h2>
 
-<p>Użytkownik może wygenerować publiczny link do historii pojazdu (np. poprzez kod QR).  
-Osoba posiadająca link może przeglądać historię pojazdu i dodawać wpisy.</p>
+<p>Osoba, która zeskanuje kod QR albo wpisze kod pojazdu, widzi minimalną
+historię serwisową pojazdu wraz z autorami wpisów. Nie widzi danych konta
+właściciela, numeru VIN ani terminów PT/OC/AC. Wpis może dodać właściciel,
+warsztat z własnym PIN-em albo warsztat bez konta jako zgłoszenie do
+akceptacji właściciela.</p>
 
-<p>Użytkownik ponosi odpowiedzialność za udostępnienie publicznego linku.</p>
+<p>Notatki warsztatu, ich zdjęcia oraz faktury i rachunki nie są publiczne —
+widzi je wyłącznie właściciel warsztatu.</p>
 
 <h2>7. Okres przechowywania danych</h2>
 
 <p>Dane przechowywane są przez czas trwania konta użytkownika lub do momentu jego usunięcia.
-Dotyczy to także NIP firmy warsztatu: jest przechowywany do usunięcia konta właściciela
-warsztatu, na podstawie umowy o świadczenie usługi (art. 6 ust. 1 lit. b RODO).</p>
-<p>
-Adres wysyłki z zamówienia naklejek przechowywany jest tylko tak długo, jak jest potrzebny
-do realizacji zamówienia i rozliczeń.</p>
+Dotyczy to także NIP firmy warsztatu oraz danych klientów, wizyt i usług
+warsztatu: są przechowywane do usunięcia konta właściciela warsztatu,
+na podstawie umowy o świadczenie usługi (art. 6 ust. 1 lit. b RODO).
+Dane płatności przechowujemy tak długo, jak jest to potrzebne do obsługi
+planu i rozliczeń.</p>
 
 <h2>8. Prawa użytkownika</h2>
 

@@ -772,14 +772,27 @@ test('validateAppointment: braki i błędy pól', () => {
   assert.ok(check.errors.time);
   assert.ok(check.errors.serviceType);
 });
-test('workshopTabState: wnętrze dla właściciela warsztatu i administratora', () => {
+test('workshopTabState: wnętrze z planem Warsztat albo pełnym dostępem', () => {
   assert.equal(L.workshopTabState(null, false), 'loading');
   assert.equal(L.workshopTabState({ id: 'w1' }, false), 'loading');
   assert.equal(L.workshopTabState(null, true), 'locked');
-  assert.equal(L.workshopTabState(null, true, false), 'locked');
-  assert.equal(L.workshopTabState({ id: 'w1', name: 'Moto Serwis' }, true), 'inside');
-  assert.equal(L.workshopTabState(null, true, true), 'inside');
-  assert.equal(L.workshopTabState({ id: 'w1' }, true, true), 'inside');
+  assert.equal(L.workshopTabState(null, true, false, false), 'locked');
+  assert.equal(L.workshopTabState(null, true, false, true), 'locked');
+  assert.equal(L.workshopTabState({ id: 'w1' }, true, false, false), 'pay');
+  assert.equal(L.workshopTabState({ id: 'w1' }, true, false, true), 'inside');
+  assert.equal(L.workshopTabState(null, true, true, false), 'inside');
+  assert.equal(L.workshopTabState({ id: 'w1' }, true, true, false), 'inside');
+});
+
+test('workshopPlanActive: data końca włącznie, brak planu = false', () => {
+  assert.equal(L.workshopPlanActive(null, '2026-12-31'), false);
+  assert.equal(L.workshopPlanActive({}, '2026-12-31'), false);
+  assert.equal(L.workshopPlanActive(
+    { workshop_plan_expires_at: '2027-12-31' }, '2026-12-31'), true);
+  assert.equal(L.workshopPlanActive(
+    { workshop_plan_expires_at: '2026-12-31' }, '2026-12-31'), true);
+  assert.equal(L.workshopPlanActive(
+    { workshop_plan_expires_at: '2026-12-30' }, '2026-12-31'), false);
 });
 
 test('validateWorkshopTaxId: NIP wymagany poza administratorem aplikacji', () => {
