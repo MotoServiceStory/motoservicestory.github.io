@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moto Service Story — historia pojazdu</title>
-<link rel="stylesheet" href="assets/app.css?v=46">
+<link rel="stylesheet" href="assets/app.css?v=47">
 </head>
 <body class="app">
 
@@ -127,8 +127,8 @@
   <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>
 </footer>
 
-<script src="assets/logic.js?v=46"></script>
-<script src="assets/code-scanner.js?v=46"></script>
+<script src="assets/logic.js?v=47"></script>
+<script src="assets/code-scanner.js?v=47"></script>
 <script>
 'use strict';
 
@@ -249,7 +249,25 @@ function entryCard(report) {
   return card;
 }
 
-function renderHistory(reports) {
+function renderSharedPhotos(photos) {
+  if (!photos || !photos.length) return null;
+  var box = el('div', 'shared-photos');
+  photos.forEach(function (photo) {
+    var figure = el('figure', 'service-photo');
+    var img = document.createElement('img');
+    img.src = photo.url;
+    img.alt = photo.kind === 'before' ? 'Zdjęcie przed usługą' : 'Zdjęcie po usłudze';
+    img.loading = 'lazy';
+    figure.appendChild(img);
+    figure.appendChild(el('figcaption', null,
+      (photo.kind === 'before' ? 'Przed' : 'Po') +
+      (photo.service_date ? ' · ' + L.formatDate(photo.service_date) : '')));
+    box.appendChild(figure);
+  });
+  return box;
+}
+
+function renderHistory(reports, sharedPhotos) {
   var list = $('historyList');
   list.replaceChildren();
   if (!reports || !reports.length) {
@@ -257,6 +275,11 @@ function renderHistory(reports) {
     return;
   }
   reports.forEach(function (report) { list.appendChild(entryCard(report)); });
+  var gallery = renderSharedPhotos(sharedPhotos);
+  if (gallery) {
+    list.appendChild(el('h3', 'client-history-title', 'Zdjęcia przed / po z warsztatu'));
+    list.appendChild(gallery);
+  }
 }
 
 /* Ikona typu pojazdu (motocykl/samochód) — ten sam rysunek co
@@ -268,7 +291,7 @@ function vehicleTypeIconSvg(type) {
   return '<svg class="vehicle-type-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="6"/><circle cx="39" cy="23" r="6"/><path d="M9 23 17 12h7l4 7M17 12l-3-4h-4M24 12l5-6h5M28 19h6l5 4M15 23h9"/></svg>';
 }
 
-function renderVehicle(vehicle, reports) {
+function renderVehicle(vehicle, reports, sharedPhotos) {
   show('loadingView', false);
   show('errorView', false);
   $('vehicleTitle').innerHTML =
@@ -280,13 +303,17 @@ function renderVehicle(vehicle, reports) {
     vehicle.current_mileage !== null && vehicle.current_mileage !== undefined
       ? 'przebieg: ' + L.formatMileage(vehicle.current_mileage) : null]
     .filter(Boolean).join(' · ');
-  renderHistory(reports);
+  renderHistory(reports, sharedPhotos);
   show('vehicleView', true);
 }
 
 async function loadHistory() {
   if (DEMO) return;
   if (token) {
+    try {
+      var byToken = await callFunction('public-history-by-code', { token: token });
+      if (byToken && byToken.vehicle) return byToken;
+    } catch (e) { /* fallback do RPC poniżej */ }
     var result = await db.rpc('get_public_history', { p_token: token });
     if (result.error) throw result.error;
     if (!result.data || !result.data.vehicle) return null;
@@ -404,7 +431,7 @@ async function submitEntry() {
       var data = await callFunction('add-workshop-entry', payload);
       $('pinInput').value = '';
       var refreshed = await loadHistory();
-      if (refreshed) renderVehicle(refreshed.vehicle, refreshed.reports);
+      if (refreshed) renderVehicle(refreshed.vehicle, refreshed.reports, refreshed.shared_photos);
       showScreen('history');
       setMessage('historyMessage',
         'Wpis dodany' +
@@ -617,7 +644,7 @@ async function init() {
       show('codeEntryView', true);
       return;
     }
-    renderVehicle(data.vehicle, data.reports);
+    renderVehicle(data.vehicle, data.reports, data.shared_photos);
   } catch (e) {
     console.error(e);
     showError('Nie udało się wczytać historii',

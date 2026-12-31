@@ -67,8 +67,9 @@ serve(async (req) => {
       );
     }
 
+    const token = typeof body.token === "string" ? body.token.trim() : "";
     const code = normalizeVehicleCode(body.code);
-    if (!code) {
+    if (!code && !(token.length >= 16 && token.length <= 256)) {
       recordFailure(ip);
       return errorResponse(
         "Wpisz prawidłowy kod pojazdu, np. MSS-7K2P9.",
@@ -77,10 +78,9 @@ serve(async (req) => {
     }
 
     const supabase = createServiceClient();
-    const { data, error } = await supabase.rpc(
-      "get_public_history_by_code",
-      { p_code: code },
-    );
+    const { data, error } = code
+      ? await supabase.rpc("get_public_history_by_code", { p_code: code })
+      : await supabase.rpc("get_public_history", { p_token: token });
     if (error) {
       console.error("public-history-by-code rpc error:", error.message);
       return errorResponse("Błąd serwera. Spróbuj ponownie.", 500);
@@ -95,6 +95,45 @@ serve(async (req) => {
       );
     }
 
+    // Zdjęcia przed/po tylko z zamkniętych usług, w których mechanik
+    // włączył udostępnienie. Signed URL na godzinę, bez notatek,
+    // faktur i danych klienta.
+    try {
+      const vehicleCode = data.vehicle.short_code;
+      const { data: services } = await supabase
+        .from("workshop_services")
+        .select("id, received_date, closed_at")
+        .eq("vehicle_code", vehicleCode)
+        .eq("share_photos", true)
+        .not("closed_at", "is", null)
+        .order("closed_at", { ascending: false })
+        .limit(10);
+      const sharedPhotos = [];
+      for (const service of services ?? []) {
+        const { data: photos } = await supabase
+          .from("workshop_service_photos")
+          .select("kind, storage_path")
+          .eq("service_id", service.id)
+          .order("created_at", { ascending: true })
+          .limit(20);
+        for (const photo of photos ?? []) {
+          const { data: signed } = await supabase.storage
+            .from("workshop-service-files")
+            .createSignedUrl(photo.storage_path, 3600);
+          if (signed?.signedUrl) {
+            sharedPhotos.push({
+              kind: photo.kind,
+              url: signed.signedUrl,
+              service_date: service.received_date,
+            });
+          }
+        }
+      }
+      data.shared_photos = sharedPhotos;
+    } catch (photoError) {
+      console.error("public-history shared photos error:", photoError);
+      data.shared_photos = [];
+    }
     return jsonResponse(data, 200);
   } catch (err) {
     console.error("public-history-by-code error:", err);

@@ -791,6 +791,151 @@
     };
   }
 
+  /* Usługa warsztatu: pojazd wjechał na warsztat. Zadania, notatki
+     wewnętrzne, zdjęcia przed/po i faktura/rachunek. Kwota opcjonalna,
+     bez faktury też działa („na fuchę”), bez KSeF na tym etapie. */
+  var WORKSHOP_SERVICE_STATUSES = [
+    { value: 'accepted', label: 'Przyjęta' },
+    { value: 'in_progress', label: 'W trakcie' },
+    { value: 'ready', label: 'Gotowa' },
+    { value: 'picked_up', label: 'Odebrana' }
+  ];
+
+  function workshopServiceStatusLabel(status) {
+    for (var i = 0; i < WORKSHOP_SERVICE_STATUSES.length; i++) {
+      if (WORKSHOP_SERVICE_STATUSES[i].value === status) {
+        return WORKSHOP_SERVICE_STATUSES[i].label;
+      }
+    }
+    return 'Przyjęta';
+  }
+
+  function isWorkshopServiceStatus(status) {
+    return WORKSHOP_SERVICE_STATUSES.some(function (s) { return s.value === status; });
+  }
+
+  function validateWorkshopService(input) {
+    var data = input || {};
+    var errors = {};
+    var codeRaw = typeof data.vehicleCode === 'string' ? data.vehicleCode.trim() : '';
+    var code = codeRaw ? normalizeVehicleCode(codeRaw) : null;
+    if (codeRaw && !code) errors.vehicleCode = 'Kod pojazdu ma format MSS-XXXXX albo zostaw puste.';
+    var date = typeof data.receivedDate === 'string' ? data.receivedDate.trim() : '';
+    if (!isValidDateString(date)) errors.receivedDate = 'Wybierz datę przyjęcia.';
+    else if (isFutureDate(date)) errors.receivedDate = 'Data przyjęcia nie może być z przyszłości.';
+    var mileage = null;
+    if (data.mileage !== null && data.mileage !== undefined &&
+        String(data.mileage).trim() !== '') {
+      var parsed = Number(String(data.mileage).replace(/\s+/g, ''));
+      if (!isFinite(parsed) || Math.floor(parsed) !== parsed ||
+          parsed < 0 || parsed > LIMITS.mileageMax) {
+        errors.mileage = 'Przebieg musi być liczbą całkowitą od 0 do 2 000 000 km.';
+      } else mileage = parsed;
+    }
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      values: { vehicleCode: code, receivedDate: date, mileage: mileage }
+    };
+  }
+
+  function validateServiceTask(input) {
+    var data = input || {};
+    var category = typeof data.category === 'string' ? data.category.trim() : '';
+    var title = typeof data.title === 'string' ? data.title.trim() : '';
+    var errors = {};
+    if (!SERVICE_TYPES.some(function (t) { return t.value === category; })) {
+      errors.category = 'Wybierz kategorię zadania z listy.';
+    }
+    if (!title) title = typeLabel(category);
+    if (title.length > 160) errors.title = 'Zadanie może mieć najwyżej 160 znaków.';
+    return { ok: Object.keys(errors).length === 0, errors: errors,
+             values: { category: category, title: title } };
+  }
+
+  /* Pozycje własnego dokumentu: jedna linia = „nazwa | kwota”.
+     Kwota opcjonalna (sama nazwa też przechodzi), przecinek dozwolony. */
+  function parseInvoiceItems(text) {
+    var items = [];
+    var errors = [];
+    String(text || '').split(/\r?\n/).forEach(function (line, index) {
+      var trimmed = line.trim();
+      if (!trimmed) return;
+      var parts = trimmed.split('|');
+      var name = (parts[0] || '').trim();
+      var amountRaw = parts.length > 1 ? parts.slice(1).join('|').trim() : '';
+      if (!name) { errors.push('Linia ' + (index + 1) + ': podaj nazwę pozycji.'); return; }
+      var amount = null;
+      if (amountRaw) {
+        amount = Number(amountRaw.replace(/\s+/g, '').replace(',', '.')
+          .replace(/zł$/i, ''));
+        if (!isFinite(amount) || amount < 0) {
+          errors.push('Linia ' + (index + 1) + ': kwota ma być liczbą, np. 250 albo 250,50.');
+          return;
+        }
+        amount = Math.round(amount * 100) / 100;
+      }
+      items.push({ name: name.slice(0, 160), amount: amount });
+    });
+    if (items.length > 50) errors.push('Najwyżej 50 pozycji.');
+    var total = items.some(function (i) { return i.amount !== null; })
+      ? Math.round(items.reduce(function (sum, i) {
+          return sum + (i.amount || 0);
+        }, 0) * 100) / 100
+      : null;
+    return { ok: errors.length === 0, errors: errors, items: items, total: total };
+  }
+
+  function formatMoney(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    var n = Number(value);
+    if (!isFinite(n)) return '—';
+    return n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł';
+  }
+
+  /* Opis wpisu przy zamknięciu usługi: tylko zrobione zadania.
+     Notatki wewnętrzne nigdy tu nie trafiają. */
+  function buildServiceCloseNote(tasks, sharePhotos) {
+    var done = (tasks || []).filter(function (t) { return t && t.done; });
+    var lines = done.map(function (t) {
+      return '• ' + t.title + ' (' + typeLabel(t.category) + ')';
+    });
+    if (sharePhotos) lines.push('Zdjęcia przed/po udostępnione przez warsztat.');
+    return lines.join('\n').slice(0, LIMITS.noteMax) || null;
+  }
+
+  var SERVICE_FILE_MAX_BYTES = 5 * 1024 * 1024;
+  function validateServiceFile(file, kind) {
+    if (!file) return { ok: false, error: 'Wybierz plik.' };
+    var allowed = kind === 'photo'
+      ? ['image/jpeg', 'image/png', 'image/webp']
+      : ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (allowed.indexOf(file.type) === -1) {
+      return { ok: false, error: kind === 'photo'
+        ? 'Zdjęcie musi być JPG, PNG albo WebP.'
+        : 'Faktura/rachunek musi być PDF, JPG, PNG albo WebP.' };
+    }
+    if (!file.size || file.size > SERVICE_FILE_MAX_BYTES) {
+      return { ok: false, error: 'Plik może mieć najwyżej 5 MB.' };
+    }
+    return { ok: true, error: null };
+  }
+
+  /* Naklejka dla klienta drukowana przez mechanika: ten sam układ co
+     u właściciela, QR prowadzi do publicznej historii po kodzie. */
+  function stickerPrintData(vehicleName, vehicleCode) {
+    var code = normalizeVehicleCode(vehicleCode || '');
+    if (!code) {
+      return { ok: false, error: 'Wpisz kod pojazdu klienta, np. MSS-7K2P9. Bez kodu nie ma naklejki.' };
+    }
+    return {
+      ok: true,
+      name: String(vehicleName || 'Pojazd').trim().slice(0, 34) || 'Pojazd',
+      code: code,
+      path: 'public.html?code=' + encodeURIComponent(code)
+    };
+  }
+
   function validateDisputeReason(reason) {
     var value = typeof reason === 'string' ? reason.trim() : '';
     if (!value) return { ok: false, error: 'Podaj powód oznaczenia wpisu jako sporny.', value: value };
@@ -1056,6 +1201,17 @@
     appointmentTimeOptions: appointmentTimeOptions,
     normalizeAppointmentTime: normalizeAppointmentTime,
     validateAppointment: validateAppointment,
+    WORKSHOP_SERVICE_STATUSES: WORKSHOP_SERVICE_STATUSES,
+    workshopServiceStatusLabel: workshopServiceStatusLabel,
+    isWorkshopServiceStatus: isWorkshopServiceStatus,
+    validateWorkshopService: validateWorkshopService,
+    validateServiceTask: validateServiceTask,
+    parseInvoiceItems: parseInvoiceItems,
+    formatMoney: formatMoney,
+    buildServiceCloseNote: buildServiceCloseNote,
+    validateServiceFile: validateServiceFile,
+    stickerPrintData: stickerPrintData,
+    SERVICE_FILE_MAX_BYTES: SERVICE_FILE_MAX_BYTES,
     validateDisputeReason: validateDisputeReason,
     isValidEmail: isValidEmail,
     validateTaxId: validateTaxId,

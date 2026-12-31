@@ -3707,3 +3707,36 @@ body.app .reminder-settings .checkbox-row {
   color: #e8d5a8;
 }
 body.app .reminder-settings .message { margin: calc(1 * var(--u)) 0 0; }
+
+/* Usługa warsztatu (v47): zadania, zdjęcia, faktura. Wąskie wiersze. */
+body.app .service-task-row {
+  display: flex; align-items: center; gap: calc(2.4 * var(--u));
+  padding: calc(2 * var(--u)) 0;
+  border-bottom: 1px solid rgba(216, 179, 106, 0.16);
+  font-size: calc(3.3 * var(--u)); color: #e9e2d0; text-align: left;
+}
+body.app .service-task-row.is-done .service-task-title {
+  text-decoration: line-through; color: #a79e8c;
+}
+body.app .service-task-main { flex: 1; min-width: 0; }
+body.app .service-task-sub { display: block; font-size: calc(2.8 * var(--u)); color: #a79e8c; }
+body.app .service-photos { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2.4 * var(--u)); }
+body.app .service-photo { margin: 0; }
+body.app .service-photo img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+  border: 1px solid rgba(216, 179, 106, 0.28); border-radius: calc(2 * var(--u));
+}
+body.app .service-photo figcaption {
+  font-size: calc(2.8 * var(--u)); color: #a79e8c; margin-top: calc(0.8 * var(--u));
+}
+body.app #screen-workshopService input[type="file"] { font-size: calc(3 * var(--u)); }
+body.app #screen-workshopService .checkbox-row {
+  font-size: calc(3.2 * var(--u)); color: #cfc4ab; margin: calc(2.4 * var(--u)) 0;
+}
+body.app .shared-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+body.app .shared-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+body.app .service-task-row input[type="checkbox"] {
+  width: calc(5 * var(--u)); height: calc(5 * var(--u));
+  flex: 0 0 auto; margin: 0; accent-color: #d8b36a;
+}
+body.app .service-task-row .small { flex: 0 0 auto; width: auto; }

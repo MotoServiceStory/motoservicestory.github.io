@@ -830,3 +830,57 @@ test('deadlineRemindersEnabled: domyślnie włączone, wyłączenie w koncie', (
   assert.equal(L.deadlineRemindersEnabled({ deadline_reminders_enabled: true }), true);
   assert.equal(L.deadlineRemindersEnabled({ deadline_reminders_enabled: false }), false);
 });
+
+/* Usługa warsztatu */
+test('workshopServiceStatusLabel: statusy usługi', () => {
+  assert.equal(L.workshopServiceStatusLabel('accepted'), 'Przyjęta');
+  assert.equal(L.workshopServiceStatusLabel('in_progress'), 'W trakcie');
+  assert.equal(L.workshopServiceStatusLabel('ready'), 'Gotowa');
+  assert.equal(L.workshopServiceStatusLabel('picked_up'), 'Odebrana');
+  assert.equal(L.isWorkshopServiceStatus('ready'), true);
+  assert.equal(L.isWorkshopServiceStatus('x'), false);
+});
+test('validateWorkshopService: kod opcjonalny, przebieg i data', () => {
+  const ok = L.validateWorkshopService({ vehicleCode: 'mss7k2p9', receivedDate: '2026-12-31', mileage: '24500' });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.values.vehicleCode, 'MSS-7K2P9');
+  assert.equal(L.validateWorkshopService({ vehicleCode: 'zly', receivedDate: '2026-12-31' }).ok, false);
+  assert.equal(L.validateWorkshopService({ receivedDate: '31.12.2026' }).ok, false);
+});
+test('validateServiceTask: kategoria z listy, tytuł domyślny', () => {
+  const ok = L.validateServiceTask({ category: 'olej', title: '' });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.values.title, 'Olej i filtry');
+  assert.equal(L.validateServiceTask({ category: 'x', title: 'Coś' }).ok, false);
+});
+test('parseInvoiceItems: pozycje z kwotą i bez, suma', () => {
+  const r = L.parseInvoiceItems('Olej i filtr | 250,50\nRobocizna | 300\nKontrola');
+  assert.equal(r.ok, true);
+  assert.equal(r.items.length, 3);
+  assert.equal(r.total, 550.5);
+  assert.equal(L.parseInvoiceItems('').total, null);
+  assert.equal(L.parseInvoiceItems('X | abc').ok, false);
+});
+test('buildServiceCloseNote: tylko zrobione, bez notatek wewnętrznych', () => {
+  const note = L.buildServiceCloseNote([
+    { category: 'olej', title: 'Wymiana oleju', done: true },
+    { category: 'opony', title: 'Opony', done: false }
+  ], true);
+  assert.ok(note.includes('Wymiana oleju'));
+  assert.ok(!note.includes('Opony ('));
+  assert.ok(note.includes('Zdjęcia przed/po'));
+});
+test('validateServiceFile: typ i limit 5 MB', () => {
+  assert.equal(L.validateServiceFile({ type: 'image/jpeg', size: 1000 }, 'photo').ok, true);
+  assert.equal(L.validateServiceFile({ type: 'application/pdf', size: 1000 }, 'photo').ok, false);
+  assert.equal(L.validateServiceFile({ type: 'application/pdf', size: 1000 }, 'invoice').ok, true);
+  assert.equal(L.validateServiceFile({ type: 'image/png', size: 6 * 1024 * 1024 }, 'photo').ok, false);
+});
+test('stickerPrintData: naklejka mechanika po kodzie pojazdu', () => {
+  const ok = L.stickerPrintData('Yamaha MT-07', 'mss7k2p9');
+  assert.equal(ok.ok, true);
+  assert.equal(ok.code, 'MSS-7K2P9');
+  assert.equal(ok.path, 'public.html?code=MSS-7K2P9');
+  assert.equal(L.stickerPrintData('Yamaha', '').ok, false);
+  assert.equal(L.stickerPrintData('', 'MSS-7K2P9').name, 'Pojazd');
+});
